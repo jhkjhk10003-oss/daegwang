@@ -848,6 +848,106 @@
     .ai-status.hidden { display: none; }
     .ai-status.success { color: var(--success); }
     .ai-status.error { color: var(--danger); }
+    /* 모바일 서버 URL 미설정 상단 안내 배지 */
+    .api-unset-banner {
+      background: #1d4ed8;
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      border-bottom: 1px solid #1e40af;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .api-unset-banner:hover { background: #1e40af; }
+    .api-unset-banner.hidden { display: none; }
+
+    /* 모바일 완전호환 MediaRecorder(24kbps) 녹음 박스 */
+    .mr-box {
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1.5px solid #99f6e4;
+      border-radius: 10px;
+      background: #f0fdfa;
+    }
+    .mr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .mr-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+    .mr-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .mr-idle-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-mr-start {
+      background: #0f766e;
+      color: #fff;
+    }
+    .btn-mr-start:hover { background: #115e59; }
+    .mr-active-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mr-active-row.hidden { display: none; }
+    .mr-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mr-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #991b1b;
+      font-variant-numeric: tabular-nums;
+    }
+    .mr-size-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #ccfbf1;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .mr-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mr-hint {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.4;
+    }
+
     /* 실시간 음성인식 녹음·자동 요약 박스 */
     .sr-box {
       margin-bottom: 10px;
@@ -1116,6 +1216,9 @@
     </div>
   </header>
 
+  <div id="apiUnsetBanner" class="api-unset-banner hidden" role="button" tabindex="0" onclick="openApiModal()">
+    ⚙️ 서버 연결 필요 · 탭해서 URL 입력
+  </div>
   <div id="demoBanner" class="demo-banner hidden">
     미리보기 데모 모드 — 오른쪽 위 [⚙️ 서버] 버튼에 Apps Script 웹앱 URL을 연결하면 실제 시트 저장과 AI 요약이 동작합니다
   </div>
@@ -1232,14 +1335,40 @@
             <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약</span>
             <span class="ai-key-hint hidden" id="aiKeyHint-education">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
+          <div class="mr-box" id="mrBox-education">
+            <div class="mr-head">
+              <span class="mr-title">🎙️ 녹음 시작 (모바일 추천)</span>
+              <span class="mr-badge">24kbps 초저용량 · 모든 브라우저</span>
+            </div>
+            <div class="mr-idle-row" id="mrIdle-education">
+              <button type="button" class="btn btn-mr-start btn-sm" id="mrStartBtn-education" onclick="startMobileRec('education')">🎙️ 녹음 시작 (모바일 추천)</button>
+              <span class="mr-hint" style="margin:0;">삼성 인터넷·Chrome·iOS Safari 모두 지원. 30분 약 5.4MB로 빠르게 요약됩니다.</span>
+            </div>
+            <div class="mr-active-row hidden" id="mrActive-education">
+              <div class="mr-status-bar">
+                <span class="mr-indicator">
+                  <span class="sr-dot" id="mrDot-education"></span>
+                  <span id="mrLabel-education">녹음 중</span>
+                  <span id="mrTimer-education">00:00</span>
+                  <span class="mr-size-chip" id="mrSize-education">0KB</span>
+                </span>
+                <div class="mr-controls">
+                  <button type="button" class="btn btn-outline btn-sm" id="mrPauseBtn-education" onclick="toggleMobileRecPause('education')">⏸ 일시정지</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="mrStopBtn-education" onclick="stopMobileRecAndSummarize('education')">⏹ 종료 &amp; 자동 요약</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="mrCancelBtn-education" onclick="cancelMobileRec('education')">취소</button>
+                </div>
+              </div>
+            </div>
+            <div class="mr-hint">※ 60분도 약 10.8MB(12MB 이하)로 1회 고속 요약되며, 완료 후 드라이브에 자동 백업됩니다.</div>
+          </div>
           <div class="sr-box" id="srBox-education">
             <div class="sr-head">
-              <span class="sr-title">🎙️ 실시간 녹음 시작 (자동 변환·요약)</span>
-              <span class="sr-badge">원클릭 자동</span>
+              <span class="sr-title">⚡ 실시간 자막 녹음 (PC Chrome 추천)</span>
+              <span class="sr-badge">음성→자막→요약</span>
             </div>
             <div class="sr-idle-row" id="srIdle-education">
-              <button type="button" class="btn btn-rec-start btn-sm" id="srStartBtn-education" onclick="startSpeechRec('education')">🎙️ 실시간 녹음 시작</button>
-              <span class="sr-hint" style="margin:0;">종료하는 즉시 복사·붙여넣기 없이 자동 요약되어 본문에 입력됩니다.</span>
+              <button type="button" class="btn btn-rec-start btn-sm" id="srStartBtn-education" onclick="startSpeechRec('education')">⚡ 실시간 자막 녹음</button>
+              <span class="sr-hint" style="margin:0;">미지원 브라우저에서는 위 [녹음 시작 (모바일 추천)]으로 자동 전환됩니다.</span>
             </div>
             <div class="sr-active-row hidden" id="srActive-education">
               <div class="sr-status-bar">
@@ -1312,14 +1441,40 @@
             <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약</span>
             <span class="ai-key-hint hidden" id="aiKeyHint-notice">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
+          <div class="mr-box" id="mrBox-notice">
+            <div class="mr-head">
+              <span class="mr-title">🎙️ 녹음 시작 (모바일 추천)</span>
+              <span class="mr-badge">24kbps 초저용량 · 모든 브라우저</span>
+            </div>
+            <div class="mr-idle-row" id="mrIdle-notice">
+              <button type="button" class="btn btn-mr-start btn-sm" id="mrStartBtn-notice" onclick="startMobileRec('notice')">🎙️ 녹음 시작 (모바일 추천)</button>
+              <span class="mr-hint" style="margin:0;">삼성 인터넷·Chrome·iOS Safari 모두 지원. 30분 약 5.4MB로 빠르게 요약됩니다.</span>
+            </div>
+            <div class="mr-active-row hidden" id="mrActive-notice">
+              <div class="mr-status-bar">
+                <span class="mr-indicator">
+                  <span class="sr-dot" id="mrDot-notice"></span>
+                  <span id="mrLabel-notice">녹음 중</span>
+                  <span id="mrTimer-notice">00:00</span>
+                  <span class="mr-size-chip" id="mrSize-notice">0KB</span>
+                </span>
+                <div class="mr-controls">
+                  <button type="button" class="btn btn-outline btn-sm" id="mrPauseBtn-notice" onclick="toggleMobileRecPause('notice')">⏸ 일시정지</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="mrStopBtn-notice" onclick="stopMobileRecAndSummarize('notice')">⏹ 종료 &amp; 자동 요약</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="mrCancelBtn-notice" onclick="cancelMobileRec('notice')">취소</button>
+                </div>
+              </div>
+            </div>
+            <div class="mr-hint">※ 60분도 약 10.8MB(12MB 이하)로 1회 고속 요약되며, 완료 후 드라이브에 자동 백업됩니다.</div>
+          </div>
           <div class="sr-box" id="srBox-notice">
             <div class="sr-head">
-              <span class="sr-title">🎙️ 실시간 녹음 시작 (자동 변환·요약)</span>
-              <span class="sr-badge">원클릭 자동</span>
+              <span class="sr-title">⚡ 실시간 자막 녹음 (PC Chrome 추천)</span>
+              <span class="sr-badge">음성→자막→요약</span>
             </div>
             <div class="sr-idle-row" id="srIdle-notice">
-              <button type="button" class="btn btn-rec-start btn-sm" id="srStartBtn-notice" onclick="startSpeechRec('notice')">🎙️ 실시간 녹음 시작</button>
-              <span class="sr-hint" style="margin:0;">종료하는 즉시 복사·붙여넣기 없이 자동 요약되어 본문에 입력됩니다.</span>
+              <button type="button" class="btn btn-rec-start btn-sm" id="srStartBtn-notice" onclick="startSpeechRec('notice')">⚡ 실시간 자막 녹음</button>
+              <span class="sr-hint" style="margin:0;">미지원 브라우저에서는 위 [녹음 시작 (모바일 추천)]으로 자동 전환됩니다.</span>
             </div>
             <div class="sr-active-row hidden" id="srActive-notice">
               <div class="sr-status-bar">
@@ -1845,8 +2000,9 @@
         if (banner) banner.classList.remove('hidden');
         const saveBtn = document.getElementById('saveBtn');
         if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+        updateApiUnsetBanner();
         if (!IS_NATIVE_GAS && !getSavedApiUrl()) {
-          setTimeout(function () { openApiModal(); }, 250);
+          setTimeout(function () { openApiModal(); }, 300);
         }
         state.roster = DEMO_ROSTER.map(function (m) { return { name: m.name, note: m.note, key: m.key }; });
         const demoList = readDemoMeetings();
@@ -2244,10 +2400,12 @@
       const btn = document.getElementById('addMemberBtn');
       if (btn) btn.disabled = true;
       if (textBtn) textBtn.disabled = true;
+      if (mrStartBtn) mrStartBtn.disabled = true;
       getGasRunner()
         .withSuccessHandler(function (res) {
           if (btn) btn.disabled = false;
         if (textBtn) textBtn.disabled = false;
+        if (mrStartBtn) mrStartBtn.disabled = false;
           if (!res || !res.ok) {
             handleServerError(res);
             return;
@@ -2259,6 +2417,7 @@
         .withFailureHandler(function (err) {
           if (btn) btn.disabled = false;
         if (textBtn) textBtn.disabled = false;
+        if (mrStartBtn) mrStartBtn.disabled = false;
           showToast('제직 추가 실패: ' + (err && err.message ? err.message : err), 'error');
         })
         .addMember(state.pin, { name: input.name, note: input.note });
@@ -2941,6 +3100,7 @@
 
       const btn = document.getElementById('aiBtn-' + sectionType);
       const textBtn = document.getElementById('aiTextBtn-' + sectionType);
+      const mrStartBtn = document.getElementById('mrStartBtn-' + sectionType);
       const recCaptureLabel = document.getElementById('recCaptureLabel-' + sectionType);
       const recCaptureInput = document.getElementById('recCapture-' + sectionType);
       const appendCb = document.getElementById('aiAppend-' + sectionType);
@@ -2951,8 +3111,9 @@
       setAiBackupBadge(sectionType, '', '');
 
       if (!IS_GAS) {
-        setAiStatus(sectionType, '데모 모드에서는 AI 요약이 실행되지 않습니다. 구글 시트 웹앱으로 배포하고 Gemini API 키를 설정해 주세요.', 'error');
-        showToast('데모 모드: 배포 후 AI 요약이 동작합니다.', 'error');
+        setAiStatus(sectionType, '먼저 구글 시트 웹앱 URL을 연결해 주세요.', 'error');
+        showToast('서버 연결이 필요합니다. Apps Script 웹앱 URL을 입력해 주세요.', 'error');
+        if (!IS_NATIVE_GAS) openApiModal();
         return;
       }
 
@@ -2989,6 +3150,7 @@
       aiBusy[sectionType] = true;
       if (btn) btn.disabled = true;
       if (textBtn) textBtn.disabled = true;
+      if (mrStartBtn) mrStartBtn.disabled = true;
       if (recCaptureLabel) recCaptureLabel.classList.add('disabled');
       if (recCaptureInput) recCaptureInput.disabled = true;
 
@@ -3093,6 +3255,7 @@
         aiBusy[sectionType] = false;
         if (btn) btn.disabled = false;
         if (textBtn) textBtn.disabled = false;
+        if (mrStartBtn) mrStartBtn.disabled = false;
         if (recCaptureLabel) recCaptureLabel.classList.remove('disabled');
         if (recCaptureInput) recCaptureInput.disabled = false;
       }
@@ -3127,6 +3290,7 @@
 
       const srcEl = document.getElementById('aiTranscript-' + sectionType);
       const textBtn = document.getElementById('aiTextBtn-' + sectionType);
+      const mrStartBtn = document.getElementById('mrStartBtn-' + sectionType);
       const audioBtn = document.getElementById('aiBtn-' + sectionType);
       const appendCb = document.getElementById('aiAppend-' + sectionType);
       const ta = document.getElementById(getAiTextareaId(sectionType));
@@ -3146,8 +3310,9 @@
       }
 
       if (!IS_GAS) {
-        setAiStatus(sectionType, '데모 모드에서는 AI 요약이 실행되지 않습니다. 구글 시트 웹앱으로 배포하고 Gemini API 키를 설정해 주세요.', 'error');
-        showToast('데모 모드: 배포 후 AI 요약이 동작합니다.', 'error');
+        setAiStatus(sectionType, '먼저 구글 시트 웹앱 URL을 연결해 주세요.', 'error');
+        showToast('서버 연결이 필요합니다. Apps Script 웹앱 URL을 입력해 주세요.', 'error');
+        if (!IS_NATIVE_GAS) openApiModal();
         return;
       }
       if (!state.aiConfigured) {
@@ -3160,6 +3325,7 @@
 
       aiBusy[sectionType] = true;
       if (textBtn) textBtn.disabled = true;
+      if (mrStartBtn) mrStartBtn.disabled = true;
       if (audioBtn) audioBtn.disabled = true;
       setAiStatus(sectionType, '텍스트 즉시 AI 요약 중…', '');
 
@@ -3191,6 +3357,7 @@
       } finally {
         aiBusy[sectionType] = false;
         if (textBtn) textBtn.disabled = false;
+        if (mrStartBtn) mrStartBtn.disabled = false;
         if (audioBtn) audioBtn.disabled = false;
       }
     }
@@ -3268,6 +3435,7 @@
       IS_GAS = true;
       const banner = document.getElementById('demoBanner');
       if (banner) banner.classList.add('hidden');
+      updateApiUnsetBanner();
       const saveBtn = document.getElementById('saveBtn');
       if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
       closeApiModal();
@@ -3283,7 +3451,264 @@
       location.reload();
     }
 
-    /* ==================== 실시간 한국어 음성인식 → 종료 즉시 자동 AI 요약 ==================== */
+    function updateApiUnsetBanner() {
+      const b = document.getElementById('apiUnsetBanner');
+      if (!b) return;
+      const show = !IS_NATIVE_GAS && !getSavedApiUrl();
+      b.classList.toggle('hidden', !show);
+    }
+
+    /* ==================== 모바일 완전호환 저용량 녹음 (MediaRecorder: 16kHz 모노 · 24kbps) ==================== */
+
+    const mrState = {
+      activeSection: null,
+      mediaRecorder: null,
+      stream: null,
+      chunks: [],
+      byteSize: 0,
+      mimeType: '',
+      paused: false,
+      elapsedMs: 0,
+      lastTickMs: 0,
+      timerId: null
+    };
+
+    function detectMobileRecMime() {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+        return '';
+      }
+      const candidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus'
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        try {
+          if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function mrExtFromMime(mime) {
+      const m = String(mime || '').toLowerCase();
+      if (m.indexOf('mp4') >= 0 || m.indexOf('m4a') >= 0 || m.indexOf('aac') >= 0) return 'm4a';
+      if (m.indexOf('ogg') >= 0) return 'ogg';
+      return 'webm';
+    }
+
+    function updateMrUI() {
+      const sec = mrState.activeSection;
+      if (!sec) return;
+      const timerEl = document.getElementById('mrTimer-' + sec);
+      const sizeEl = document.getElementById('mrSize-' + sec);
+      if (timerEl) timerEl.textContent = formatSrTimer(mrState.elapsedMs);
+      if (sizeEl) sizeEl.textContent = formatAudioFileSize(mrState.byteSize);
+    }
+
+    function setMrPanelUI(sec, active, paused) {
+      const idle = document.getElementById('mrIdle-' + sec);
+      const act = document.getElementById('mrActive-' + sec);
+      const dot = document.getElementById('mrDot-' + sec);
+      const label = document.getElementById('mrLabel-' + sec);
+      const pauseBtn = document.getElementById('mrPauseBtn-' + sec);
+      if (idle) idle.classList.toggle('hidden', Boolean(active));
+      if (act) act.classList.toggle('hidden', !active);
+      if (dot) dot.classList.toggle('paused', Boolean(paused));
+      if (label) label.textContent = paused ? '일시정지' : '녹음 중';
+      if (pauseBtn) pauseBtn.textContent = paused ? '▶ 계속' : '⏸ 일시정지';
+    }
+
+    function cleanupMrState() {
+      if (mrState.timerId) {
+        clearInterval(mrState.timerId);
+        mrState.timerId = null;
+      }
+      const prevSec = mrState.activeSection;
+      if (mrState.stream) {
+        try { mrState.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      }
+      mrState.activeSection = null;
+      mrState.mediaRecorder = null;
+      mrState.stream = null;
+      mrState.chunks = [];
+      mrState.byteSize = 0;
+      mrState.mimeType = '';
+      mrState.paused = false;
+      mrState.elapsedMs = 0;
+      mrState.lastTickMs = 0;
+      if (prevSec) setMrPanelUI(prevSec, false, false);
+    }
+
+    async function startMobileRec(sectionType) {
+      if (aiBusy[sectionType]) return;
+
+      if (mrState.activeSection) {
+        const nm = mrState.activeSection === 'education' ? '교육내용' : '공지사항 및 회의내용';
+        const msg = '이미 [' + nm + '] 녹음이 진행 중입니다. 먼저 종료하거나 취소해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
+      if (srState.activeSection) {
+        const nm = srState.activeSection === 'education' ? '교육내용' : '공지사항 및 회의내용';
+        const msg = '이미 [' + nm + '] 실시간 자막 녹음이 진행 중입니다. 먼저 종료하거나 취소해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+        const msg = '이 브라우저는 직접 녹음을 지원하지 않습니다. 아래 [🎙️ 기본 녹음기 열기] 또는 [파일 선택]을 이용해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
+
+      hideAiDriveLink(sectionType);
+      setAiBackupBadge(sectionType, '', '');
+      setAiStatus(sectionType, '마이크 연결 중…', '');
+
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, sampleRate: 16000, echoCancellation: true, noiseSuppression: true }
+        });
+      } catch (err) {
+        const msg = '마이크 권한이 차단되었거나 사용할 수 없습니다. 브라우저 설정에서 마이크를 허용하거나 아래 [🎙️ 기본 녹음기 열기]를 이용해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
+
+      try {
+        const preferredMime = detectMobileRecMime();
+        const opts = { audioBitsPerSecond: 24000 }; // 24kbps: 30분 ≈ 5.4MB, 60분 ≈ 10.8MB
+        if (preferredMime) opts.mimeType = preferredMime;
+        let recorder = null;
+        try {
+          recorder = new MediaRecorder(stream, opts);
+        } catch (eOpt) {
+          recorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+        }
+
+        mrState.activeSection = sectionType;
+        mrState.mediaRecorder = recorder;
+        mrState.stream = stream;
+        mrState.chunks = [];
+        mrState.byteSize = 0;
+        mrState.mimeType = recorder.mimeType || preferredMime || 'audio/webm';
+        mrState.paused = false;
+        mrState.elapsedMs = 0;
+        mrState.lastTickMs = Date.now();
+
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) {
+            mrState.chunks.push(ev.data);
+            mrState.byteSize += ev.data.size;
+            updateMrUI();
+          }
+        };
+
+        const ta = document.getElementById(getAiTextareaId(sectionType));
+        const appendCb = document.getElementById('aiAppend-' + sectionType);
+        if (ta && appendCb) {
+          appendCb.checked = String(ta.value || '').trim().length > 0;
+        }
+
+        recorder.start(1000);
+        setMrPanelUI(sectionType, true, false);
+        updateMrUI();
+        mrState.timerId = setInterval(function () {
+          if (!mrState.activeSection || mrState.paused) return;
+          const now = Date.now();
+          mrState.elapsedMs += (now - mrState.lastTickMs);
+          mrState.lastTickMs = now;
+          updateMrUI();
+        }, 250);
+        setAiStatus(sectionType, '모바일 초저용량 녹음 중 (16kHz·24kbps 모노). 끝나면 [⏹ 종료 & 자동 요약]을 눌러 주세요.', '');
+      } catch (err) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e0) {}
+        cleanupMrState();
+        const msg = '녹음을 시작할 수 없습니다. 아래 [🎙️ 기본 녹음기 열기]를 이용해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+      }
+    }
+
+    function toggleMobileRecPause(sectionType) {
+      if (mrState.activeSection !== sectionType || !mrState.mediaRecorder) return;
+      const mr = mrState.mediaRecorder;
+      try {
+        if (mr.state === 'recording' && typeof mr.pause === 'function') {
+          mrState.elapsedMs += (Date.now() - mrState.lastTickMs);
+          mr.pause();
+          mrState.paused = true;
+          setMrPanelUI(sectionType, true, true);
+          updateMrUI();
+          setAiStatus(sectionType, '녹음이 일시정지되었습니다. [▶ 계속]을 눌러 이어서 녹음하세요.', '');
+        } else if (mr.state === 'paused' && typeof mr.resume === 'function') {
+          mr.resume();
+          mrState.paused = false;
+          mrState.lastTickMs = Date.now();
+          setMrPanelUI(sectionType, true, false);
+          setAiStatus(sectionType, '모바일 초저용량 녹음 중 (16kHz·24kbps 모노).', '');
+        }
+      } catch (e) {
+        showToast('이 브라우저는 일시정지/계속을 지원하지 않습니다.', 'error');
+      }
+    }
+
+    function cancelMobileRec(sectionType) {
+      if (mrState.activeSection !== sectionType) return;
+      const mr = mrState.mediaRecorder;
+      if (mr && mr.state !== 'inactive') {
+        try { mr.onstop = null; mr.stop(); } catch (e) {}
+      }
+      cleanupMrState();
+      setAiStatus(sectionType, '녹음이 취소되었습니다.', '');
+    }
+
+    function stopMobileRecAndSummarize(sectionType) {
+      if (mrState.activeSection !== sectionType || !mrState.mediaRecorder) return;
+      const mr = mrState.mediaRecorder;
+      const savedMime = mrState.mimeType || mr.mimeType || 'audio/webm';
+      const savedChunks = mrState.chunks;
+      setAiStatus(sectionType, '녹음을 정리하고 자동 요약을 시작합니다…', '');
+
+      const finalize = async function () {
+        const cleanMime = String(savedMime || 'audio/webm').split(';')[0] || 'audio/webm';
+        const ext = mrExtFromMime(cleanMime);
+        const blob = new Blob(savedChunks, { type: cleanMime });
+        cleanupMrState();
+
+        if (!blob || blob.size === 0) {
+          setAiStatus(sectionType, '녹음된 오디오 데이터가 없습니다. 다시 녹음해 주세요.', 'error');
+          return;
+        }
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const fileName = '모바일녹음_' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+          '_' + pad(now.getHours()) + pad(now.getMinutes()) + '.' + ext;
+        let recFile = null;
+        try {
+          recFile = new File([blob], fileName, { type: cleanMime });
+        } catch (e) {
+          blob.name = fileName;
+          recFile = blob;
+        }
+        await summarizeAudioFile(sectionType, recFile);
+      };
+
+      mr.onstop = function () { finalize(); };
+      if (mr.state === 'inactive') {
+        finalize();
+      } else {
+        try { mr.stop(); } catch (e) { finalize(); }
+      }
+    }
+
+    /* ==================== 실시간 한국어 음성인식 (PC Chrome 추천 + 안정화 & 자동 폴백) ==================== */
 
     const srState = {
       activeSection: null,
@@ -3291,11 +3716,15 @@
       paused: false,
       userStopped: false,
       finalText: '',
+      lastFinalChunk: '',
       interimText: '',
       elapsedMs: 0,
       lastTickMs: 0,
-      timerId: null
+      timerId: null,
+      restartAttempts: 0,
+      errorCount: 0
     };
+    const MAX_SR_ERRORS = 4;
 
     function getSpeechRecCtor() {
       if (typeof window === 'undefined') return null;
@@ -3309,6 +3738,16 @@
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
       return (hrs > 0 ? pad(hrs) + ':' : '') + pad(mins) + ':' + pad(secs);
+    }
+
+    function appendUniqueFinalText(chunk) {
+      const clean = String(chunk || '').trim();
+      if (!clean) return;
+      // 모바일 Chrome 중복 문장 방지: 직전 확정 문장과 동일하면 무시
+      if (clean === srState.lastFinalChunk) return;
+      if (srState.finalText && srState.finalText.endsWith(clean)) return;
+      srState.lastFinalChunk = clean;
+      srState.finalText = srState.finalText ? (srState.finalText + ' ' + clean) : clean;
     }
 
     function updateSrPreview() {
@@ -3368,10 +3807,20 @@
       srState.paused = false;
       srState.userStopped = true;
       srState.finalText = '';
+      srState.lastFinalChunk = '';
       srState.interimText = '';
       srState.elapsedMs = 0;
       srState.lastTickMs = 0;
+      srState.restartAttempts = 0;
+      srState.errorCount = 0;
       if (prevSec) setSrPanelUI(prevSec, false, false);
+    }
+
+    function fallbackToMobileRec(sectionType, reason) {
+      cleanupSrState();
+      setAiStatus(sectionType, reason + ' — [🎙️ 녹음 시작 (모바일 추천)]으로 자동 전환합니다…', '');
+      showToast(reason + ' 모바일 녹음으로 전환합니다.');
+      setTimeout(function () { startMobileRec(sectionType); }, 250);
     }
 
     function createAndBindRecognition(sectionType) {
@@ -3383,15 +3832,14 @@
 
       rec.onresult = function (event) {
         if (srState.activeSection !== sectionType) return;
+        srState.errorCount = 0;
+        srState.restartAttempts = 0;
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const r = event.results[i];
           const txt = r && r[0] ? String(r[0].transcript || '') : '';
           if (r.isFinal) {
-            const clean = txt.trim();
-            if (clean) {
-              srState.finalText = srState.finalText ? (srState.finalText + ' ' + clean) : clean;
-            }
+            appendUniqueFinalText(txt);
           } else {
             interim += txt;
           }
@@ -3405,32 +3853,37 @@
         if (err === 'no-speech' || err === 'aborted') return;
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           srState.userStopped = true;
-          const msg = '마이크 또는 음성인식 권한이 거부되었습니다. 브라우저 주소창에서 마이크 권한을 허용하거나 아래 텍스트/기본 녹음기/파일 선택을 이용해 주세요.';
-          cleanupSrState();
-          setAiStatus(sectionType, msg, 'error');
-          showToast(msg, 'error');
+          fallbackToMobileRec(sectionType, '이 브라우저는 실시간 자막을 지원하지 않습니다');
+          return;
+        }
+        srState.errorCount++;
+        if (srState.errorCount >= MAX_SR_ERRORS) {
+          srState.userStopped = true;
+          fallbackToMobileRec(sectionType, '음성인식 오류가 반복되었습니다');
         }
       };
 
       rec.onend = function () {
-        // 긴 회의(30분+) 중 브라우저가 자동 종료해도 사용자가 멈추지 않았으면 즉시 재연결
-        if (srState.activeSection === sectionType && !srState.userStopped && !srState.paused) {
-          if (srState.interimText) {
-            const t = srState.interimText.trim();
-            if (t) srState.finalText = srState.finalText ? (srState.finalText + ' ' + t) : t;
-            srState.interimText = '';
-            updateSrPreview();
-          }
+        if (srState.activeSection !== sectionType || srState.userStopped || srState.paused) return;
+        if (srState.interimText) {
+          appendUniqueFinalText(srState.interimText);
+          srState.interimText = '';
+          updateSrPreview();
+        }
+        srState.restartAttempts++;
+        const delay = Math.min(1000, 250 * srState.restartAttempts);
+        setTimeout(function () {
+          if (srState.activeSection !== sectionType || srState.userStopped || srState.paused) return;
           try {
             rec.start();
           } catch (e) {
-            setTimeout(function () {
-              if (srState.activeSection === sectionType && !srState.userStopped && !srState.paused) {
-                try { rec.start(); } catch (e2) {}
-              }
-            }, 300);
+            srState.errorCount++;
+            if (srState.errorCount >= MAX_SR_ERRORS) {
+              srState.userStopped = true;
+              fallbackToMobileRec(sectionType, '음성인식 재연결에 실패했습니다');
+            }
           }
-        }
+        }, delay);
       };
 
       return rec;
@@ -3439,9 +3892,16 @@
     function startSpeechRec(sectionType) {
       if (aiBusy[sectionType]) return;
 
+      if (mrState.activeSection) {
+        const name = mrState.activeSection === 'education' ? '교육내용' : '공지사항 및 회의내용';
+        const msg = '이미 [' + name + '] 모바일 녹음이 진행 중입니다. 먼저 종료하거나 취소해 주세요.';
+        setAiStatus(sectionType, msg, 'error');
+        showToast(msg, 'error');
+        return;
+      }
       if (srState.activeSection) {
         const name = srState.activeSection === 'education' ? '교육내용' : '공지사항 및 회의내용';
-        const msg = '이미 [' + name + '] 실시간 녹음이 진행 중입니다. 먼저 종료하거나 취소해 주세요.';
+        const msg = '이미 [' + name + '] 실시간 자막 녹음이 진행 중입니다. 먼저 종료하거나 취소해 주세요.';
         setAiStatus(sectionType, msg, 'error');
         showToast(msg, 'error');
         return;
@@ -3449,9 +3909,7 @@
 
       const Ctor = getSpeechRecCtor();
       if (!Ctor) {
-        const msg = '이 브라우저는 실시간 한국어 음성인식을 지원하지 않습니다. Chrome(안드로이드/PC)을 사용하시거나 아래 텍스트 붙여넣기·기본 녹음기·파일 선택을 이용해 주세요.';
-        setAiStatus(sectionType, msg, 'error');
-        showToast(msg, 'error');
+        fallbackToMobileRec(sectionType, '이 브라우저는 실시간 자막을 지원하지 않습니다');
         return;
       }
 
@@ -3459,10 +3917,12 @@
       srState.paused = false;
       srState.userStopped = false;
       srState.finalText = '';
+      srState.lastFinalChunk = '';
       srState.interimText = '';
       srState.elapsedMs = 0;
+      srState.restartAttempts = 0;
+      srState.errorCount = 0;
 
-      // 기존 본문이 있으면 이어붙이기 자동 체크
       const ta = document.getElementById(getAiTextareaId(sectionType));
       const appendCb = document.getElementById('aiAppend-' + sectionType);
       if (ta && appendCb) {
@@ -3477,12 +3937,9 @@
         updateSrPreview();
         updateSrTimerUI();
         startSrTimer();
-        setAiStatus(sectionType, '실시간 녹음·변환 중입니다. 끝나면 [⏹ 녹음 종료 & 자동 요약]을 눌러 주세요.', '');
+        setAiStatus(sectionType, '실시간 자막 녹음 중입니다. 끝나면 [⏹ 녹음 종료 & 자동 요약]을 눌러 주세요.', '');
       } catch (err) {
-        cleanupSrState();
-        const msg = '실시간 음성인식을 시작할 수 없습니다. 아래 텍스트/기본 녹음기/파일 선택을 이용해 주세요.';
-        setAiStatus(sectionType, msg, 'error');
-        showToast(msg, 'error');
+        fallbackToMobileRec(sectionType, '실시간 자막을 시작할 수 없습니다');
       }
     }
 
@@ -3492,7 +3949,7 @@
         srState.elapsedMs += (Date.now() - srState.lastTickMs);
         srState.paused = true;
         if (srState.interimText) {
-          srState.finalText = srState.finalText ? (srState.finalText + ' ' + srState.interimText) : srState.interimText;
+          appendUniqueFinalText(srState.interimText);
           srState.interimText = '';
           updateSrPreview();
         }
@@ -3512,7 +3969,7 @@
             srState.recognition.start();
           } catch (e2) {}
         }
-        setAiStatus(sectionType, '실시간 녹음·변환 중입니다.', '');
+        setAiStatus(sectionType, '실시간 자막 녹음 중입니다.', '');
       }
     }
 
@@ -3523,7 +3980,7 @@
         try { srState.recognition.stop(); } catch (e) {}
       }
       cleanupSrState();
-      setAiStatus(sectionType, '실시간 녹음이 취소되었습니다.', '');
+      setAiStatus(sectionType, '실시간 자막 녹음이 취소되었습니다.', '');
     }
 
     async function stopSpeechAndSummarize(sectionType) {
