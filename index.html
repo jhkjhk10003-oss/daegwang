@@ -1,17 +1,56 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>대한예수교장로회 제주대광교회</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>제주대광교회 | 대한예수교장로회</title>
+  <meta name="description" content="하나님의 영광과 평강이 충만한 역사가 있는 교회 (학2:9). 제주 애월읍 하귀에 위치한 대한예수교장로회 제주대광교회 예배시간, 교회소식, 지난 주보, 오시는 길 안내.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://daegwang.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="제주대광교회">
+  <meta property="og:title" content="제주대광교회 | 대한예수교장로회">
+  <meta property="og:description" content="하나님의 영광과 평강이 충만한 역사가 있는 교회 (학2:9). 예배시간, 교회소식, 지난 주보, 오시는 길을 확인하세요.">
+  <meta property="og:url" content="https://daegwang.vercel.app/">
+  <meta property="og:image" content="https://daegwang.vercel.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="제주대광교회 | 대한예수교장로회">
+  <meta name="twitter:description" content="하나님의 영광과 평강이 충만한 역사가 있는 교회 (학2:9). 예배시간, 교회소식, 오시는 길 안내.">
+  <meta name="twitter:image" content="https://daegwang.vercel.app/og-image.jpg">
+  <meta name="theme-color" content="#1a3658">
+  <link rel="preconnect" href="https://script.google.com">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Church",
+    "name": "제주대광교회",
+    "alternateName": "Jeju Dae Kwang Presbyterian Church",
+    "url": "https://daegwang.vercel.app",
+    "telephone": "+82-64-713-2109",
+    "image": "https://daegwang.vercel.app/og-image.jpg",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "애월읍 하귀로15길 32",
+      "addressLocality": "제주시",
+      "addressRegion": "제주특별자치도",
+      "postalCode": "63052",
+      "addressCountry": "KR"
+    }
+  }
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #f6f8fb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     }
     #loader {
       position: fixed;
@@ -20,11 +59,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: #ffffff;
-      color: #1e293b;
+      gap: 14px;
+      background: #f6f8fb;
       z-index: 10;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.3s ease;
     }
     #loader.hidden {
       opacity: 0;
@@ -33,81 +71,56 @@
     .spinner {
       width: 34px;
       height: 34px;
-      border: 3px solid #e2e8f0;
-      border-top-color: #1d4ed8;
+      border: 3px solid #dbe4f0;
+      border-top-color: #1a3658;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      animation: spin 0.75s linear infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loader-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
-    .loader-sub { font-size: 13px; color: #64748b; }
-    iframe {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      border: none;
-      display: block;
+    .loader-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0d1f35;
+      letter-spacing: -0.02em;
     }
-    #fallback-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.92);
-      color: #f8fafc;
+    .loader-sub {
       font-size: 13px;
-      z-index: 20;
+      color: #64748b;
     }
-    #fallback-bar a {
-      color: #93c5fd;
-      text-decoration: underline;
-      font-weight: 600;
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    #appFrame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #f6f8fb;
     }
   </style>
 </head>
 <body>
-  <div id="loader" aria-live="polite" aria-label="제주대광교회 홈페이지 불러오는 중">
-    <div class="spinner" aria-hidden="true"></div>
+  <div id="loader" aria-live="polite">
+    <div class="spinner" role="status" aria-label="로딩 중"></div>
     <div class="loader-title">제주대광교회</div>
-    <div class="loader-sub">페이지를 불러오는 중입니다...</div>
+    <div class="loader-sub">홈페이지를 불러오고 있습니다...</div>
   </div>
-
   <iframe
-    id="app-frame"
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbyDomQV7vSq1ITr9xr1RSzOJ2uCgOxGcPhfaCOzqUioR2fULjvYnBBIav5d-UWlOFRqWw/exec?page=home"
-    title="제주대광교회 홈페이지"
+    title="대한예수교장로회 제주대광교회 홈페이지"
     allow="clipboard-write; fullscreen"
-    allowfullscreen
-  ></iframe>
-
-  <div id="fallback-bar" role="status">
-    <span>화면이 열리지 않나요?</span>
-    <a href="https://script.google.com/macros/s/AKfycbyDomQV7vSq1ITr9xr1RSzOJ2uCgOxGcPhfaCOzqUioR2fULjvYnBBIav5d-UWlOFRqWw/exec?page=home" rel="noopener">직접 열기</a>
-  </div>
-
+    loading="eager">
+  </iframe>
   <script>
-    const frame = document.getElementById('app-frame');
-    const loader = document.getElementById('loader');
-    const fallback = document.getElementById('fallback-bar');
-    let loaded = false;
-
-    frame.addEventListener('load', () => {
-      loaded = true;
-      loader.classList.add('hidden');
-      setTimeout(() => loader.remove(), 300);
-    });
-
-    setTimeout(() => {
-      if (!loaded) {
-        loader.classList.add('hidden');
-        fallback.style.display = 'flex';
+    (function () {
+      var frame = document.getElementById('appFrame');
+      var loader = document.getElementById('loader');
+      function hideLoader() {
+        if (loader) loader.classList.add('hidden');
       }
-    }, 8000);
+      if (frame) frame.addEventListener('load', hideLoader);
+      setTimeout(hideLoader, 4500);
+    })();
   </script>
 </body>
 </html>
