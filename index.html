@@ -4394,13 +4394,46 @@
         return out;
       }
 
+      function sanitizeBirthdaysText(raw) {
+        if (!raw) return '';
+        function clean(s) {
+          return String(s == null ? '' : s)
+            .replace(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, '')
+            .replace(/(?:^|[^0-9])(19|20)\d{2}(?:생|년생|년|[.\-/\s]*)/g, ' ')
+            .replace(/\(\s*\)/g, '')
+            .replace(/[ \t]{2,}/g, '  ')
+            .trim();
+        }
+        if (typeof raw === 'string' || typeof raw === 'number') return clean(raw);
+        if (Array.isArray(raw)) {
+          return raw.map(function (it) {
+            if (it == null) return '';
+            if (typeof it === 'string' || typeof it === 'number') return clean(it);
+            if (typeof it === 'object') {
+              var n = clean(it.name || it.memberName || '');
+              var dl = clean(it.date || it.dayLabel || it.monthDay || '');
+              if (dl && n) return dl + ' ' + n;
+              var m = it.month ? (String(it.month).replace(/[^0-9]/g, '') + '월 ') : '';
+              var d = it.day ? (String(it.day).replace(/[^0-9]/g, '') + '일 ') : '';
+              var md = (m + d).trim();
+              return (md && n) ? (md + ' ' + n) : (n || md);
+            }
+            return '';
+          }).filter(Boolean).join('  ');
+        }
+        return '';
+      }
+
       function stripPrivateBulletinFields(bulletin) {
         if (!bulletin || typeof bulletin !== 'object') return bulletin;
         var copy = Object.assign({}, bulletin);
         delete copy.offerings;
         delete copy.offering;
         delete copy.offeringList;
-        delete copy.birthdays;
+        var rawBirthdays = (copy.birthdays !== undefined && copy.birthdays !== null && String(copy.birthdays).trim() !== '')
+          ? copy.birthdays
+          : (copy.birthday || copy.birthdayList || copy.birthdayMembers || '');
+        copy.birthdays = sanitizeBirthdaysText(rawBirthdays);
         delete copy.birthday;
         delete copy.birthdayList;
         delete copy.birthdayMembers;
@@ -5294,8 +5327,10 @@
           '<div class="b3-bar-green">중보 · 선교 기도 제목</div>' +
           '<div class="b3-prayer-box">' + escapeHtml(b.intercessoryPrayer || b.missionPrayer || '교회의 부흥과 성도들의 건강, 선교지를 위해 기도합니다.') + '</div>' +
           '<div class="b3-bar-green">생일을 축하합니다</div>' +
-          '<div class="b3-privacy-box compact">' +
-            '<div class="b3-privacy-desc">🔒 개인정보 보호를 위해 <strong>생일 명단</strong>은<br>공개 홈페이지에 표시되지 않습니다.</div>' +
+          '<div class="b3-prayer-box b3-birthday-box">' +
+            (b.birthdays
+              ? escapeHtml(b.birthdays).replace(/\r?\n/g, '<br>')
+              : '<span style="color:#64748b;font-weight:400;">이번 주 생일자가 없습니다.</span>') +
           '</div>' +
           (choirs.length ? (
             '<table class="b3-table" style="margin-bottom:0;"><thead><tr><th>구분</th><th>성가대</th><th>지휘</th><th>반주</th></tr></thead><tbody>' +
@@ -5324,7 +5359,7 @@
               '</div>' +
             '</div>' +
             (affiliation ? '<div class="b3-foot-banner">' + escapeHtml(affiliation) + '</div>' : '') +
-            '<div style="text-align:center;font-size:11.5px;color:#64748b;padding:2px 8px;">🔒 개인정보 보호를 위해 <strong>향기로운 예물(헌금자 명단)</strong>과 <strong>생일 명단</strong>은 공개 홈페이지 미리보기에서 자동으로 제외됩니다.</div>' +
+            '<div style="text-align:center;font-size:11.5px;color:#64748b;padding:2px 8px;">🔒 개인정보 보호를 위해 <strong>향기로운 예물(헌금자 명단)</strong>은 공개 홈페이지 미리보기에서 자동으로 제외됩니다.</div>' +
           '</div>';
 
         byId('modalBody').innerHTML = fullshot;
