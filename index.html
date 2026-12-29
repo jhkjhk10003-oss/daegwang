@@ -2780,6 +2780,7 @@
       border-right: 1px dashed #cbd5e1;
       display: flex;
       flex-direction: column;
+      justify-content: flex-start;
       min-width: 0;
     }
     .b3-col:last-child {
@@ -2834,6 +2835,9 @@
     }
     .b3-sf-img {
       width: 100%;
+      height: auto;
+      max-height: 460px;
+      object-fit: contain;
       border-radius: 4px;
       border: 1px solid #e2e8f0;
       display: block;
@@ -2997,7 +3001,8 @@
     /* Cover (겉면 우) */
     .b3-cover {
       text-align: center;
-      justify-content: space-between;
+      justify-content: flex-start;
+      gap: 12px;
     }
     .b3-cover-top {
       text-align: right;
@@ -3092,10 +3097,11 @@
       margin-bottom: 8px;
     }
     .b3-cover-tag {
+      margin-top: auto;
       font-size: 10.5px;
       font-weight: 800;
       color: #9f1239;
-      padding-top: 6px;
+      padding-top: 8px;
       border-top: 1px solid #e2e8f0;
     }
     /* Main Worship Orders (내면 좌) */
@@ -5191,7 +5197,7 @@
           '<table class="b3-table"><thead><tr><th style="width:46px;">구분</th><th>예배</th><th style="width:54px;">시간</th></tr></thead><tbody>' +
             (scheduleRows || '<tr><td colspan="3">등록된 예배시간이 없습니다.</td></tr>') +
           '</tbody></table>' +
-          '<div class="b3-table-title" style="margin-top:auto;">교회 오시는 길</div>' +
+          '<div class="b3-table-title" style="margin-top:10px;">교회 오시는 길</div>' +
           '<div class="b3-map-row">' +
             (mapSrc ? '<img class="b3-map-img" src="' + escapeHtml(mapSrc) + '" alt="교회 약도" loading="lazy">' : '<div class="b3-empty-msg">약도 이미지</div>') +
             (qrSrc ? '<img class="b3-qr-img" src="' + escapeHtml(qrSrc) + '" alt="홈페이지 QR" loading="lazy">' : '') +
@@ -5223,8 +5229,8 @@
               'Fax ' + escapeHtml(fax) +
             '</div>' +
             '<div class="b3-cover-bank">온라인 헌금: ' + escapeHtml(bank) + '</div>' +
-            '<div class="b3-cover-tag">' + escapeHtml(bottomTag) + '</div>' +
-          '</div>';
+          '</div>' +
+          '<div class="b3-cover-tag">' + escapeHtml(bottomTag) + '</div>';
 
         // 4) 내면 왼쪽: 주일대예배 + 섬기는 이들
         var mw = (b.mainWorship && typeof b.mainWorship === 'object') ? b.mainWorship : {};
