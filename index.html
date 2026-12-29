@@ -4432,12 +4432,38 @@
 
       function apiGetJson(action, params) {
         var url = buildApiUrl(action, params);
-        return fetch(url, { method: 'GET', cache: 'no-store' })
+        var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+        var opts = { method: 'GET', cache: 'no-store' };
+        if (controller) opts.signal = controller.signal;
+        return fetch(url, opts)
           .then(function (resp) {
             if (!resp.ok) {
               throw new Error('HTTP ' + resp.status);
             }
-            return resp.json();
+            return resp.text();
+          })
+          .then(function (text) {
+            if (timer) clearTimeout(timer);
+            var trimmed = String(text || '').trim();
+            if (!trimmed) {
+              throw new Error('서버에서 빈 응답을 받았습니다.');
+            }
+            if (trimmed.charAt(0) === '<') {
+              throw new Error('Apps Script 권한 오류 또는 HTML 응답이 반환되었습니다. 배포 권한(모든 사용자)을 확인해 주세요.');
+            }
+            try {
+              return JSON.parse(trimmed);
+            } catch (e) {
+              throw new Error('응답 JSON 파싱 실패');
+            }
+          })
+          .catch(function (err) {
+            if (timer) clearTimeout(timer);
+            if (err && err.name === 'AbortError') {
+              throw new Error('주보 서버 응답 시간이 초과되었습니다(15초).');
+            }
+            throw err;
           });
       }
 
@@ -5831,7 +5857,18 @@
           state.activeBulletin = stripPrivateBulletinFields(latestBulletin);
           renderActiveBulletin(state.activeBulletin);
         } else {
-          renderActiveBulletin(null);
+          state.activeBulletin = null;
+          renderBulletinPlaceholder(
+            res.notice || '아직 홈페이지에 반영된 주보가 없습니다',
+            res.message || '주보 관리 웹앱 상단의 [홈페이지 지금 반영] 버튼을 한 번 눌러 주세요.'
+          );
+          if (byId('prevWeekWrap')) byId('prevWeekWrap').style.display = 'none';
+          var emptyGrid = byId('bulletinGrid');
+          if (emptyGrid && (!Array.isArray(res.bulletins) || res.bulletins.length === 0)) {
+            emptyGrid.innerHTML = '<div class="empty-state">' +
+              escapeHtml(res.notice || '아직 홈페이지에 반영된 주보가 없습니다.') +
+              '<br>주보 관리 웹앱 상단의 <strong>[홈페이지 지금 반영]</strong> 버튼을 눌러 주세요.</div>';
+          }
         }
         if (res.prevBulletin && typeof res.prevBulletin === 'object') {
           state.prevBulletin = stripPrivateBulletinFields(res.prevBulletin);
@@ -5870,7 +5907,11 @@
             }
           }
         }
-        renderSyncStatus(true, '실시간 주보 연동');
+        if (latestBulletin && typeof latestBulletin === 'object') {
+          renderSyncStatus(true, '공개 주보 연동됨');
+        } else {
+          renderSyncStatus(false, '반영된 주보 없음');
+        }
       }
 
       function hydrateFromAppsScript() {
@@ -5907,12 +5948,13 @@
                 throw new Error((res && res.message) || 'Empty payload');
               }
             })
-            .catch(function () {
+            .catch(function (err) {
               state.isLive = false;
               renderSyncStatus(false, '연동 오류');
+              var detail = (err && err.message) ? (' (' + err.message + ')') : '';
               renderBulletinPlaceholder(
                 '주보 서버에 연결하지 못했습니다',
-                'BULLETIN_API_URL 주소와 Apps Script [새 버전] 배포(모든 사용자 접근 허용)를 확인해 주세요.'
+                'BULLETIN_API_URL 주소와 Apps Script [새 버전] 배포(모든 사용자 접근 허용)를 확인해 주세요.' + detail
               );
               var grid = byId('bulletinGrid');
               if (grid) {
