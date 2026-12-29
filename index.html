@@ -2660,6 +2660,384 @@
       .space-stage { max-height: 52vh; }
       .space-stage img { max-height: 52vh; }
     }
+
+    /* === Dual-Week (금주 / 지난주) Verse & Church News === */
+    .news-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .news-card-head .card-title {
+      margin-bottom: 0;
+    }
+    .fullshot-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(27, 54, 93, 0.22);
+      background: #f8fafc;
+      color: var(--navy-900);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .fullshot-trigger:hover {
+      background: #eef2f7;
+      border-color: rgba(27, 54, 93, 0.38);
+    }
+    .news-mini-verse {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--gold-500);
+      font-size: 13.8px;
+      line-height: 1.6;
+      color: var(--navy-950);
+    }
+    .news-mini-verse-ref {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-700);
+    }
+    .prev-week-wrap {
+      margin-top: 20px;
+    }
+    .prev-week-card {
+      border: 1px solid #dbe3ee;
+      background: #fcfdff;
+    }
+    .prev-week-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: var(--navy-800);
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* === Full-Shot Bulletin Preview Modal (주보관리 인쇄 레이아웃 스타일) === */
+    .modal-dialog.bulletin-fullshot-dialog {
+      max-width: 920px;
+      width: min(920px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+    }
+    .modal-dialog.bulletin-fullshot-dialog .modal-body {
+      background: #eef1f5;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .fs-paper {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+      overflow: hidden;
+      color: #1e293b;
+    }
+    .fs-masthead {
+      background: linear-gradient(135deg, #0f2544 0%, #1b3b68 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      border-bottom: 4px solid #c59d5f;
+    }
+    .fs-denom {
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: #e2c999;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .fs-church-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+    .fs-church-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 4px;
+    }
+    .fs-meta-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .fs-issue-pill {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(226, 201, 153, 0.55);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8ecd5;
+      margin-bottom: 4px;
+    }
+    .fs-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .fs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 0;
+    }
+    .fs-col {
+      padding: 20px 22px;
+    }
+    .fs-col-left {
+      border-right: 1px dashed #cbd5e1;
+      background: #ffffff;
+    }
+    .fs-col-right {
+      background: #fbfcfe;
+    }
+    .fs-section {
+      margin-bottom: 18px;
+    }
+    .fs-section:last-child {
+      margin-bottom: 0;
+    }
+    .fs-sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f2544;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #0f2544;
+    }
+    .fs-sec-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .fs-verse-box {
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #fffdf7;
+      border: 1px solid #e7d8ba;
+      border-left: 4px solid #c59d5f;
+    }
+    .fs-verse-text {
+      font-size: 14px;
+      line-height: 1.65;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: pre-line;
+    }
+    .fs-verse-ref {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8c6b2f;
+      text-align: right;
+    }
+    .fs-sermon-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid #dce3ec;
+    }
+    .fs-sermon-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f2544;
+      line-height: 1.35;
+    }
+    .fs-sermon-ref {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .fs-worship-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+    .fs-worship-table tr.fs-w-section td {
+      background: #f1f5f9;
+      color: #0f2544;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      letter-spacing: 0.04em;
+    }
+    .fs-worship-table td {
+      padding: 5px 6px;
+      border-bottom: 1px dotted #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+    .fs-w-name {
+      font-weight: 700;
+      color: #0f2544;
+      white-space: nowrap;
+      width: 28%;
+    }
+    .fs-w-stand {
+      color: #b45309;
+      font-size: 10px;
+      margin-right: 3px;
+    }
+    .fs-w-detail {
+      color: #334155;
+      word-break: keep-all;
+    }
+    .fs-w-who {
+      color: #475569;
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 600;
+      width: 28%;
+    }
+    .fs-simple-note {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .fs-news-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .fs-news-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 13.2px;
+      line-height: 1.55;
+      color: #1e293b;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .fs-news-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #0f2544;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+    .fs-soul-box {
+      padding: 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .fs-soul-img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .fs-soul-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f2544;
+      margin-bottom: 6px;
+    }
+    .fs-soul-panels {
+      margin: 0;
+      padding: 0 0 0 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .fs-soul-panels li {
+      margin-bottom: 4px;
+    }
+    .fs-soul-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .fs-soul-grid img {
+      width: 100%;
+      border-radius: 4px;
+      display: block;
+    }
+    .fs-privacy-foot {
+      padding: 10px 20px;
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11.5px;
+      color: #64748b;
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .modal-dialog.bulletin-fullshot-dialog {
+        width: calc(100vw - 12px);
+        max-height: calc(100vh - 16px);
+      }
+      .modal-dialog.bulletin-fullshot-dialog .modal-body {
+        padding: 10px;
+      }
+      .fs-masthead {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+        gap: 10px;
+      }
+      .fs-meta-box {
+        text-align: left;
+      }
+      .fs-grid {
+        grid-template-columns: 1fr;
+      }
+      .fs-col {
+        padding: 15px 14px;
+      }
+      .fs-col-left {
+        border-right: none;
+        border-bottom: 1px dashed #cbd5e1;
+      }
+      .fs-church-name {
+        font-size: 20px;
+      }
+    }
+
   </style>
   <script type="application/ld+json">
   {
@@ -2966,7 +3344,14 @@
         </div>
         <div class="news-grid reveal reveal-delay-1">
           <div class="card">
-            <h3 class="card-title"><span class="dot-badge"></span> 이번 주 교회소식</h3>
+            <div class="news-card-head">
+              <h3 class="card-title"><span class="dot-badge"></span> 이번 주(금주) 주제말씀 · 교회소식</h3>
+              <button type="button" class="fullshot-trigger" id="openActiveFullshotBtn">주보 풀샷 보기</button>
+            </div>
+            <div class="news-mini-verse" id="activeNewsVerseBox">
+              <span id="activeNewsVerseText"></span>
+              <span class="news-mini-verse-ref" id="activeNewsVerseRef"></span>
+            </div>
             <ul class="news-list" id="newsList"></ul>
           </div>
           <div class="card welcome-card">
@@ -2980,6 +3365,23 @@
                 신앙상담 및 문의 (064-713-2109)
               </a>
             </div>
+          </div>
+        </div>
+        <div class="prev-week-wrap reveal reveal-delay-1" id="prevWeekWrap" style="display:none;">
+          <div class="card prev-week-card">
+            <div class="news-card-head">
+              <h3 class="card-title">
+                <span class="dot-badge" style="background:var(--navy-600);"></span>
+                지난주 주제말씀 · 교회소식
+                <span class="prev-week-badge" id="prevIssueMeta">지난 주보</span>
+              </h3>
+              <button type="button" class="fullshot-trigger" id="openPrevFullshotBtn">지난주 주보 풀샷 보기</button>
+            </div>
+            <div class="news-mini-verse" id="prevNewsVerseBox" style="display:none;">
+              <span id="prevNewsVerseText"></span>
+              <span class="news-mini-verse-ref" id="prevNewsVerseRef"></span>
+            </div>
+            <ul class="news-list" id="prevNewsList"></ul>
           </div>
         </div>
         <div class="hub-wrap reveal reveal-delay-2" id="communityHub" aria-label="바로가기 허브">
@@ -3352,7 +3754,7 @@
 
   <!-- Bulletin Detail Modal -->
   <div class="modal-backdrop" id="bulletinModal" aria-hidden="true">
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog bulletin-fullshot-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
         <div>
           <div class="modal-eyebrow" id="modalMeta">주보 상세 보기</div>
@@ -3594,6 +3996,7 @@
       var state = {
         defaults: JSON.parse(JSON.stringify(DEFAULT_DATA.defaults)),
         activeBulletin: JSON.parse(JSON.stringify(DEFAULT_DATA.activeBulletin)),
+        prevBulletin: null,
         bulletins: JSON.parse(JSON.stringify(DEFAULT_DATA.bulletins)),
         isLive: false
       };
@@ -3734,13 +4137,50 @@
 
       function toList(val) {
         if (!val) return [];
-        if (Array.isArray(val)) {
-          return val.map(function (v) { return String(v || '').trim(); }).filter(Boolean);
+        var out = [];
+        function pushText(t) {
+          String(t == null ? '' : t)
+            .split(/\r?\n/)
+            .forEach(function (line) {
+              var cleaned = line.replace(/^[\s•·\-*]+/, '').trim();
+              if (cleaned) out.push(cleaned);
+            });
         }
-        return String(val)
-          .split(/\r?\n/)
-          .map(function (line) { return line.replace(/^[\s•·\-*]+/, '').trim(); })
-          .filter(Boolean);
+        function handleItem(item) {
+          if (item == null) return;
+          if (typeof item === 'string' || typeof item === 'number') {
+            pushText(item);
+            return;
+          }
+          if (Array.isArray(item)) {
+            item.forEach(handleItem);
+            return;
+          }
+          if (typeof item === 'object') {
+            var title = String(item.title || item.heading || item.label || '').trim();
+            var body = String(
+              item.text || item.content || item.body || item.message ||
+              item.desc || item.description || item.detail || item.summary || ''
+            ).trim();
+            if (title && body && title !== body) {
+              pushText(title + ': ' + body);
+            } else if (body) {
+              pushText(body);
+            } else if (title) {
+              pushText(title);
+            }
+          }
+        }
+        handleItem(val);
+        return out;
+      }
+
+      function stripPrivateBulletinFields(bulletin) {
+        if (!bulletin || typeof bulletin !== 'object') return bulletin;
+        var copy = Object.assign({}, bulletin);
+        delete copy.offerings;
+        delete copy.birthdays;
+        return copy;
       }
 
       function parseWorshipTimes(raw) {
@@ -3950,8 +4390,31 @@
         byId('activeIssueNo').textContent = issueNo;
         byId('activeIssueDate').textContent = b.date || '';
 
-        var announcements = toList(b.announcements);
-        if (!announcements.length) announcements = DEFAULT_DATA.activeBulletin.announcements;
+        var cleanVerse = String(verseText).replace(/^[“"]+|[”"]+$/g, '');
+        if (byId('activeNewsVerseText')) byId('activeNewsVerseText').textContent = cleanVerse ? ('“' + cleanVerse + '”') : '';
+        if (byId('activeNewsVerseRef')) byId('activeNewsVerseRef').textContent = verseRef || '';
+
+        var activeBtn = byId('openActiveFullshotBtn');
+        if (activeBtn && !activeBtn._bound) {
+          activeBtn._bound = true;
+          activeBtn.addEventListener('click', function () {
+            if (state.activeBulletin && state.activeBulletin.issueId) {
+              openBulletinModal(state.activeBulletin.issueId);
+            } else {
+              renderBulletinModalContent(state.activeBulletin || {});
+              var modal = byId('bulletinModal');
+              if (modal) {
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                syncQuickBarOverlayState();
+              }
+            }
+          });
+        }
+
+        var announcements = toList(b.announcements || b.news || b.churchNews || b.notices || b.notice);
+        if (!announcements.length) announcements = toList(DEFAULT_DATA.activeBulletin.announcements);
         byId('newsList').innerHTML = announcements.map(function (item, idx) {
           return (
             '<li class="news-item">' +
@@ -3962,6 +4425,66 @@
         }).join('');
 
         byId('welcomeMessage').textContent = b.welcomeMessage || DEFAULT_DATA.activeBulletin.welcomeMessage;
+      }
+
+      function renderPrevBulletinCard(rawPrev) {
+        var wrap = byId('prevWeekWrap');
+        if (!wrap) return;
+        var b = stripPrivateBulletinFields(rawPrev);
+        if (!b || (!b.issueId && !b.weeklyVerseText && !b.announcements)) {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.style.display = 'block';
+        var issueNo = b.issueNo ? (String(b.issueNo).indexOf('호') !== -1 || String(b.issueNo).indexOf('주보') !== -1 ? String(b.issueNo) : '제' + b.issueNo + '호') : '지난 주보';
+        if (byId('prevIssueMeta')) {
+          byId('prevIssueMeta').textContent = issueNo + (b.date ? ' · ' + b.date : '');
+        }
+        var verseBox = byId('prevNewsVerseBox');
+        var vText = String(b.weeklyVerseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+        var vRef = String(b.weeklyVerseRef || '').trim();
+        if (verseBox) {
+          if (vText || vRef) {
+            verseBox.style.display = 'block';
+            if (byId('prevNewsVerseText')) byId('prevNewsVerseText').textContent = vText ? ('“' + vText + '”') : '';
+            if (byId('prevNewsVerseRef')) byId('prevNewsVerseRef').textContent = vRef;
+          } else {
+            verseBox.style.display = 'none';
+          }
+        }
+        var news = toList(b.announcements || b.news || b.churchNews || b.notices || b.notice);
+        var listEl = byId('prevNewsList');
+        if (listEl) {
+          if (news.length) {
+            listEl.innerHTML = news.map(function (item, idx) {
+              return (
+                '<li class="news-item">' +
+                  '<span class="news-num">' + String(idx + 1).padStart(2, '0') + '</span>' +
+                  '<div class="news-body">' + escapeHtml(item) + '</div>' +
+                '</li>'
+              );
+            }).join('');
+          } else {
+            listEl.innerHTML = '<li class="news-item"><div class="news-body" style="color:var(--text-secondary);">등록된 교회소식이 없습니다.</div></li>';
+          }
+        }
+        var prevBtn = byId('openPrevFullshotBtn');
+        if (prevBtn) {
+          prevBtn.onclick = function () {
+            if (b.issueId) {
+              openBulletinModal(b.issueId);
+            } else {
+              renderBulletinModalContent(b);
+              var modal = byId('bulletinModal');
+              if (modal) {
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                syncQuickBarOverlayState();
+              }
+            }
+          };
+        }
       }
 
       var bulletinArchive = {
@@ -4012,7 +4535,7 @@
           if (mf && mo !== mf) return;
 
           if (q) {
-            var news = Array.isArray(item.announcements) ? item.announcements.join(' ') : String(item.announcements || '');
+            var news = toList(item.announcements || item.news || item.churchNews || item.notices || item.notice).join(' ');
             var hay = [
               item.issueId, item.issueNo, item.date,
               item.title, item.sermonTitle, item.sermonScripture,
@@ -4215,57 +4738,186 @@
         }
       }
 
-      function renderBulletinModalContent(data) {
+      function renderBulletinModalContent(rawData) {
+        var data = stripPrivateBulletinFields(rawData || {});
         var issueNo = data.issueNo ? (String(data.issueNo).indexOf('호') !== -1 || String(data.issueNo).indexOf('주보') !== -1 ? String(data.issueNo) : '제' + data.issueNo + '호') : '주보';
         var date = data.date || '';
-        byId('modalMeta').textContent = issueNo + (date ? ' · ' + date : '');
-        byId('modalTitle').textContent = data.sermonTitle || data.title || '주보 상세 보기';
+        byId('modalMeta').textContent = issueNo + (date ? ' · ' + date : '') + ' · 주보 미리보기';
 
-        var verseText = data.weeklyVerseText || '';
-        var verseRef = data.weeklyVerseRef || '';
-        var sermonTitle = data.sermonTitle || '';
-        var sermonScripture = data.sermonScripture || data.bibleText || '';
-        if (!sermonScripture && data.mainWorship && Array.isArray(data.mainWorship.items)) {
-          var readingRow = data.mainWorship.items.find(function (it) {
+        var mainItems = (data.mainWorship && Array.isArray(data.mainWorship.items))
+          ? data.mainWorship.items
+          : (Array.isArray(data.worship) ? data.worship : []);
+
+        var verseText = String(data.weeklyVerseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+        var verseRef = String(data.weeklyVerseRef || '').trim();
+        var sermonTitle = String(data.sermonTitle || '').trim();
+        if (!sermonTitle && mainItems.length) {
+          var sermonRow = mainItems.find(function (it) {
+            return it && String(it.name || '').replace(/\s+/g, '').indexOf('말씀선포') >= 0;
+          });
+          if (sermonRow && sermonRow.detail) sermonTitle = String(sermonRow.detail).trim();
+        }
+        var sermonScripture = String(data.sermonScripture || data.bibleText || '').trim();
+        if (!sermonScripture && mainItems.length) {
+          var readingRow = mainItems.find(function (it) {
             return it && String(it.name || '').replace(/\s+/g, '').indexOf('성경봉독') >= 0;
           });
-          if (readingRow && readingRow.detail) sermonScripture = String(readingRow.detail);
+          if (readingRow && readingRow.detail) sermonScripture = String(readingRow.detail).trim();
         }
-        var news = toList(data.announcements);
+        byId('modalTitle').textContent = sermonTitle || data.title || '주보 미리보기 풀샷';
 
-        var html = '';
+        var rawNews = (data.announcements !== undefined && data.announcements !== null && String(data.announcements).trim() !== '')
+          ? data.announcements
+          : (data.news || data.churchNews || data.notices || data.notice || []);
+        var news = toList(rawNews);
+
+        var churchName = (state.defaults && state.defaults.churchName) || '제주대광교회';
+        var churchDenom = (state.defaults && state.defaults.denom) || '대한예수교장로회';
+        var churchAddr = (state.defaults && state.defaults.address) || '(63052) 제주특별자치도 제주시 애월읍 하귀로 15길 32';
+
+        var leftHtml = '';
+        if (mainItems.length) {
+          var mainTime = (data.mainWorship && data.mainWorship.time) || '오전 11:00';
+          var mainLeader = (data.mainWorship && data.mainWorship.leader) || '담임목사';
+          leftHtml += '<div class="fs-section">';
+          leftHtml += '<div class="fs-sec-title"><span>주일대예배</span><span class="fs-sec-sub">' + escapeHtml(mainTime + ' · ' + mainLeader) + '</span></div>';
+          leftHtml += '<table class="fs-worship-table"><tbody>';
+          mainItems.forEach(function (it) {
+            if (!it) return;
+            if (it.type === 'section') {
+              leftHtml += '<tr class="fs-w-section"><td colspan="3">' + escapeHtml(it.name || '') + '</td></tr>';
+              return;
+            }
+            var standMark = it.stand ? '<span class="fs-w-stand" title="일어서서">▲</span>' : '';
+            leftHtml += (
+              '<tr>' +
+                '<td class="fs-w-name">' + standMark + escapeHtml(it.name || '') + '</td>' +
+                '<td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td>' +
+                '<td class="fs-w-who">' + escapeHtml(it.who || it.leader || '') + '</td>' +
+              '</tr>'
+            );
+          });
+          leftHtml += '</tbody></table></div>';
+        }
+
+        var af = data.afternoonWorship;
+        if (af && af.enabled !== false && af.mode !== 'blank') {
+          leftHtml += '<div class="fs-section">';
+          leftHtml += '<div class="fs-sec-title"><span>' + escapeHtml(af.title || '주일오후예배') + '</span><span class="fs-sec-sub">' + escapeHtml([af.time, af.leader].filter(Boolean).join(' · ')) + '</span></div>';
+          if (af.mode === 'event' || af.mode === 'title') {
+            leftHtml += '<div class="fs-simple-note">' +
+              (af.subtitle ? '<div style="font-weight:700;color:#0f2544;">' + escapeHtml(af.subtitle) + '</div>' : '') +
+              (af.eventText ? '<div style="margin-top:4px;font-weight:600;">' + escapeHtml(af.eventText) + '</div>' : '') +
+              (af.eventSub ? '<div style="margin-top:2px;font-size:12px;color:#64748b;">' + escapeHtml(af.eventSub) + '</div>' : '') +
+              (af.note ? '<div style="margin-top:4px;">' + escapeHtml(af.note) + '</div>' : '') +
+            '</div>';
+          } else if (Array.isArray(af.items) && af.items.length) {
+            if (af.subtitle) leftHtml += '<div style="font-size:12.5px;font-weight:700;color:#0f2544;margin-bottom:6px;">' + escapeHtml(af.subtitle) + '</div>';
+            leftHtml += '<table class="fs-worship-table"><tbody>';
+            af.items.forEach(function (it) {
+              if (!it) return;
+              leftHtml += '<tr><td class="fs-w-name">' + escapeHtml(it.name || '') + '</td><td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td><td class="fs-w-who">' + escapeHtml(it.who || '') + '</td></tr>';
+            });
+            leftHtml += '</tbody></table>';
+          }
+          leftHtml += '</div>';
+        }
+
+        var wed = data.wednesdayWorship;
+        if (wed && Array.isArray(wed.items) && wed.items.length) {
+          leftHtml += '<div class="fs-section">';
+          leftHtml += '<div class="fs-sec-title"><span>수요기도회</span><span class="fs-sec-sub">' + escapeHtml([wed.time, wed.leader].filter(Boolean).join(' · ')) + '</span></div>';
+          leftHtml += '<table class="fs-worship-table"><tbody>';
+          wed.items.forEach(function (it) {
+            if (!it) return;
+            leftHtml += '<tr><td class="fs-w-name">' + escapeHtml(it.name || '') + '</td><td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td><td class="fs-w-who">' + escapeHtml(it.who || '') + '</td></tr>';
+          });
+          leftHtml += '</tbody></table></div>';
+        }
+
+        if (!leftHtml) {
+          leftHtml = '<div class="fs-section"><div class="fs-sec-title">예배 안내</div><div class="fs-simple-note">등록된 예배 순서가 없습니다.</div></div>';
+        }
+
+        var rightHtml = '';
         if (verseText || verseRef) {
-          html += (
-            '<div class="modal-block">' +
-              '<div class="modal-block-label">금주의 말씀</div>' +
-              '<div class="modal-block-main">' + (verseText ? '“' + escapeHtml(verseText) + '”' : '') + '</div>' +
-              (verseRef ? '<div class="modal-block-sub">' + escapeHtml(verseRef) + '</div>' : '') +
+          rightHtml += (
+            '<div class="fs-section">' +
+              '<div class="fs-sec-title"><span>금주의 말씀</span><span class="fs-sec-sub">주제말씀</span></div>' +
+              '<div class="fs-verse-box">' +
+                (verseText ? '<div class="fs-verse-text">“' + escapeHtml(verseText) + '”</div>' : '') +
+                (verseRef ? '<div class="fs-verse-ref">- ' + escapeHtml(verseRef) + ' -</div>' : '') +
+              '</div>' +
             '</div>'
           );
         }
         if (sermonTitle || sermonScripture) {
-          html += (
-            '<div class="modal-block">' +
-              '<div class="modal-block-label">주일대예배 설교</div>' +
-              '<div class="modal-block-main">' + escapeHtml(sermonTitle || '설교 제목 미등록') + '</div>' +
-              (sermonScripture ? '<div class="modal-block-sub">본문: ' + escapeHtml(sermonScripture) + '</div>' : '') +
+          rightHtml += (
+            '<div class="fs-section">' +
+              '<div class="fs-sec-title"><span>주일대예배 말씀</span></div>' +
+              '<div class="fs-sermon-box">' +
+                '<div class="fs-sermon-title">' + escapeHtml(sermonTitle || '설교 제목 미등록') + '</div>' +
+                (sermonScripture ? '<div class="fs-sermon-ref">성경본문: ' + escapeHtml(sermonScripture) + '</div>' : '') +
+              '</div>' +
             '</div>'
           );
         }
+
+        var sfImg = String(data.soulFoodImageUrl || '').trim();
+        var sfPanelImgs = Array.isArray(data.soulFoodPanelImages) ? data.soulFoodPanelImages.filter(Boolean) : [];
+        var sfPanels = Array.isArray(data.soulFoodPanels) ? data.soulFoodPanels.map(function (p) { return String(p || '').trim(); }).filter(Boolean) : [];
+        var sfCaption = String(data.soulFoodCaption || '').trim();
+        var sfTitle = String(data.soulFoodTitle || '영혼의 양식').trim();
+        if (sfImg || sfPanelImgs.length || sfPanels.length || sfCaption) {
+          rightHtml += '<div class="fs-section"><div class="fs-sec-title"><span>' + escapeHtml(sfTitle) + '</span></div><div class="fs-soul-box">';
+          if (sfImg && /^https?:|^data:image\//i.test(sfImg)) {
+            rightHtml += '<img class="fs-soul-img" src="' + escapeHtml(sfImg) + '" alt="' + escapeHtml(sfTitle) + '">';
+          } else if (sfPanelImgs.length) {
+            rightHtml += '<div class="fs-soul-grid">' + sfPanelImgs.filter(function (u) { return /^https?:|^data:image\//i.test(String(u)); }).slice(0, 6).map(function (u, i) {
+              return '<img src="' + escapeHtml(u) + '" alt="컷 ' + (i + 1) + '">';
+            }).join('') + '</div>';
+          }
+          if (sfCaption) {
+            rightHtml += '<div class="fs-soul-caption">' + escapeHtml(sfCaption) + '</div>';
+          }
+          if (sfPanels.length) {
+            rightHtml += '<ol class="fs-soul-panels">' + sfPanels.map(function (p) { return '<li>' + escapeHtml(p) + '</li>'; }).join('') + '</ol>';
+          }
+          rightHtml += '</div></div>';
+        }
+
+        rightHtml += '<div class="fs-section"><div class="fs-sec-title"><span>교회소식</span><span class="fs-sec-sub">' + (news.length ? news.length + '건' : '') + '</span></div>';
         if (news.length) {
-          html += (
-            '<div class="modal-block">' +
-              '<div class="modal-block-label">교회소식</div>' +
-              '<ul class="modal-news">' +
-                news.map(function (n) { return '<li>' + escapeHtml(n) + '</li>'; }).join('') +
-              '</ul>' +
-            '</div>'
-          );
+          rightHtml += '<ul class="fs-news-list">' + news.map(function (n, idx) {
+            return '<li class="fs-news-item"><span class="fs-news-num">' + (idx + 1) + '</span><span>' + escapeHtml(n) + '</span></li>';
+          }).join('') + '</ul>';
+        } else {
+          rightHtml += '<div class="fs-simple-note">등록된 교회소식이 없습니다.</div>';
         }
-        if (!html) {
-          html = '<div class="modal-loading">등록된 주보 상세 내용이 없습니다.</div>';
-        }
-        byId('modalBody').innerHTML = html;
+        rightHtml += '</div>';
+
+        var fullshot = (
+          '<article class="fs-paper" aria-label="주보 미리보기 풀샷">' +
+            '<header class="fs-masthead">' +
+              '<div>' +
+                '<div class="fs-denom">' + escapeHtml(churchDenom) + '</div>' +
+                '<div class="fs-church-name">' + escapeHtml(churchName) + '</div>' +
+                '<div class="fs-church-sub">' + escapeHtml(churchAddr) + '</div>' +
+              '</div>' +
+              '<div class="fs-meta-box">' +
+                '<div class="fs-issue-pill">' + escapeHtml(issueNo) + '</div>' +
+                (date ? '<div class="fs-date">' + escapeHtml(date) + '</div>' : '') +
+              '</div>' +
+            '</header>' +
+            '<div class="fs-grid">' +
+              '<div class="fs-col fs-col-left">' + leftHtml + '</div>' +
+              '<div class="fs-col fs-col-right">' + rightHtml + '</div>' +
+            '</div>' +
+            '<footer class="fs-privacy-foot">※ 개인정보 보호를 위해 헌금자 명단과 생일 명단은 공개 홈페이지 주보 미리보기에서 제외됩니다.</footer>' +
+          '</article>'
+        );
+
+        byId('modalBody').innerHTML = fullshot;
       }
 
       function openBulletinModal(issueId) {
@@ -4277,33 +4929,62 @@
 
         var cached = state.bulletins.find(function (b) {
           return String(b.issueId || b.id) === String(issueId);
-        }) || state.activeBulletin;
+        }) || (
+          state.activeBulletin && String(state.activeBulletin.issueId || state.activeBulletin.id) === String(issueId)
+            ? state.activeBulletin
+            : (state.prevBulletin && String(state.prevBulletin.issueId || state.prevBulletin.id) === String(issueId) ? state.prevBulletin : null)
+        );
+
+        function tryFallbackLoadBulletin() {
+          google.script.run
+            .withSuccessHandler(function (res2) {
+              var ok2 = res2 && res2.ok !== false;
+              var loaded2 = ok2 ? (res2.bulletin || res2.data || (res2.issueId || res2.announcements ? res2 : null)) : null;
+              if (loaded2) {
+                renderBulletinModalContent(stripPrivateBulletinFields(loaded2));
+              } else if (cached) {
+                renderBulletinModalContent(cached);
+                showToast('저장된 요약 정보를 표시했습니다.');
+              } else {
+                byId('modalMeta').textContent = '주보 안내';
+                byId('modalTitle').textContent = '주보를 불러오지 못했습니다';
+                byId('modalBody').innerHTML = '<div class="modal-loading">잠시 후 다시 시도해 주세요.</div>';
+              }
+            })
+            .withFailureHandler(function () {
+              if (cached) {
+                renderBulletinModalContent(cached);
+                showToast('저장된 요약 정보를 표시했습니다.');
+              } else {
+                byId('modalMeta').textContent = '주보 안내';
+                byId('modalTitle').textContent = '주보를 불러오지 못했습니다';
+                byId('modalBody').innerHTML = '<div class="modal-loading">서버 연결 상태를 확인한 뒤 다시 시도해 주세요.</div>';
+              }
+            })
+            .loadBulletin(issueId);
+        }
 
         if (state.isLive && typeof google !== 'undefined' && google.script && google.script.run) {
           byId('modalMeta').textContent = '불러오는 중';
-          byId('modalTitle').textContent = '주보 정보를 조회하고 있습니다...';
+          byId('modalTitle').textContent = '주보 풀샷을 불러오고 있습니다...';
           byId('modalBody').innerHTML = '<div class="modal-loading">잠시만 기다려 주세요...</div>';
 
           google.script.run
             .withSuccessHandler(function (res) {
-              var loaded = (res && (res.bulletin || res.data || res)) || cached;
-              renderBulletinModalContent(loaded);
+              var ok = res && res.ok !== false;
+              var loaded = ok ? (res.bulletin || res.data || (res.issueId || res.announcements ? res : null)) : null;
+              if (loaded) {
+                renderBulletinModalContent(stripPrivateBulletinFields(loaded));
+              } else {
+                tryFallbackLoadBulletin();
+              }
             })
             .withFailureHandler(function () {
-              google.script.run
-                .withSuccessHandler(function (res2) {
-                  var loaded2 = (res2 && (res2.bulletin || res2.data || res2)) || cached;
-                  renderBulletinModalContent(loaded2);
-                })
-                .withFailureHandler(function () {
-                  renderBulletinModalContent(cached);
-                  showToast('저장된 요약 정보를 표시했습니다.');
-                })
-                .loadBulletin(issueId);
+              tryFallbackLoadBulletin();
             })
             .loadPublicBulletin(issueId);
         } else {
-          renderBulletinModalContent(cached);
+          renderBulletinModalContent(cached || {});
         }
       }
 
@@ -4756,13 +5437,45 @@
         }
         var latestBulletin = res.bulletin || res.activeBulletin;
         if (latestBulletin && typeof latestBulletin === 'object') {
-          state.activeBulletin = Object.assign({}, DEFAULT_DATA.activeBulletin, latestBulletin);
+          state.activeBulletin = stripPrivateBulletinFields(Object.assign({}, DEFAULT_DATA.activeBulletin, latestBulletin));
           renderActiveBulletin(state.activeBulletin);
+        }
+        if (res.prevBulletin && typeof res.prevBulletin === 'object') {
+          state.prevBulletin = stripPrivateBulletinFields(res.prevBulletin);
+          renderPrevBulletinCard(state.prevBulletin);
         }
         if (Array.isArray(res.bulletins)) {
           state.bulletins = res.bulletins;
           renderBulletinList(state.bulletins);
           loadBulletinArchive();
+          if (!state.prevBulletin && res.bulletins.length > 1 && typeof google !== 'undefined' && google.script && google.script.run) {
+            var activeId = state.activeBulletin ? String(state.activeBulletin.issueId || '') : '';
+            var prevItem = res.bulletins.find(function (it) {
+              return it && String(it.issueId || '').trim() && String(it.issueId || '').trim() !== activeId;
+            });
+            if (prevItem && prevItem.issueId) {
+              google.script.run
+                .withSuccessHandler(function (pr) {
+                  var pb = (pr && pr.ok !== false) ? (pr.bulletin || pr.data || null) : null;
+                  if (pb) {
+                    state.prevBulletin = stripPrivateBulletinFields(pb);
+                    renderPrevBulletinCard(state.prevBulletin);
+                  }
+                })
+                .withFailureHandler(function () {
+                  google.script.run
+                    .withSuccessHandler(function (pr2) {
+                      var pb2 = (pr2 && pr2.ok !== false) ? (pr2.bulletin || pr2.data || null) : null;
+                      if (pb2) {
+                        state.prevBulletin = stripPrivateBulletinFields(pb2);
+                        renderPrevBulletinCard(state.prevBulletin);
+                      }
+                    })
+                    .loadBulletin(prevItem.issueId);
+                })
+                .loadPublicBulletin(prevItem.issueId);
+            }
+          }
         }
         renderSyncStatus(true, '실시간 주보 연동');
       }
@@ -4812,6 +5525,10 @@
       applyDefaultMapImage();
       renderDefaults(state.defaults);
       renderActiveBulletin(state.activeBulletin);
+      if (state.bulletins.length > 1) {
+        state.prevBulletin = state.bulletins[1];
+        renderPrevBulletinCard(state.prevBulletin);
+      }
       renderBulletinList(state.bulletins);
       setupUIEvents();
       setupScrollMotion();
