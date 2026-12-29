@@ -2728,285 +2728,557 @@
       margin-left: 6px;
     }
 
-    /* === Full-Shot Bulletin Preview Modal (주보관리 인쇄 레이아웃 스타일) === */
+    /* === Full-Shot Bulletin Preview Modal (실제 주보 A4 가로 3단 × 2쪽 레이아웃) === */
     .modal-dialog.bulletin-fullshot-dialog {
-      max-width: 920px;
-      width: min(920px, calc(100vw - 24px));
-      max-height: calc(100vh - 32px);
+      max-width: 1180px;
+      width: min(1180px, calc(100vw - 24px));
+      max-height: calc(100vh - 28px);
     }
     .modal-dialog.bulletin-fullshot-dialog .modal-body {
-      background: #eef1f5;
+      background: #e5e9f0;
       padding: 18px;
       overflow-y: auto;
     }
-    .fs-paper {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
-      overflow: hidden;
-      color: #1e293b;
+    .b3-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
-    .fs-masthead {
-      background: linear-gradient(135deg, #0f2544 0%, #1b3b68 100%);
-      color: #ffffff;
-      padding: 20px 24px;
+    .b3-sheet-box {
+      background: transparent;
+    }
+    .b3-sheet-label {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      border-bottom: 4px solid #c59d5f;
-    }
-    .fs-denom {
-      font-size: 11.5px;
-      letter-spacing: 0.08em;
-      color: #e2c999;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .fs-church-name {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: #ffffff;
-    }
-    .fs-church-sub {
+      align-items: center;
+      gap: 10px;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
-      margin-top: 4px;
-    }
-    .fs-meta-box {
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .fs-issue-pill {
-      display: inline-block;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(226, 201, 153, 0.55);
-      font-size: 12.5px;
       font-weight: 700;
-      color: #f8ecd5;
-      margin-bottom: 4px;
+      color: #334155;
+      margin-bottom: 6px;
+      padding: 0 2px;
     }
-    .fs-date {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
+    .b3-sheet-label span:last-child {
+      font-weight: 500;
+      color: #64748b;
+      font-size: 11px;
     }
-    .fs-grid {
+    .b3-sheet {
       display: grid;
-      grid-template-columns: 1fr 1.05fr;
-      gap: 0;
-    }
-    .fs-col {
-      padding: 20px 22px;
-    }
-    .fs-col-left {
-      border-right: 1px dashed #cbd5e1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      color: #1e293b;
+      font-size: 12px;
+      line-height: 1.48;
     }
-    .fs-col-right {
-      background: #fbfcfe;
+    .b3-col {
+      padding: 14px 13px;
+      border-right: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
-    .fs-section {
-      margin-bottom: 18px;
+    .b3-col:last-child {
+      border-right: none;
     }
-    .fs-section:last-child {
-      margin-bottom: 0;
+    /* Header Bars */
+    .b3-bar {
+      background: linear-gradient(135deg, #2d3e8f 0%, #3d52a8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin-bottom: 6px;
     }
-    .fs-sec-title {
+    .b3-bar-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      padding: 0 2px 5px;
+      border-bottom: 1.5px solid #2d3e8f;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .b3-bar-green {
+      background: #eef6e8;
+      border: 1px solid #9ec38a;
+      color: #2f5e1e;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 3px;
+      margin-bottom: 5px;
+    }
+    /* Soul Food (겉면 좌) */
+    .b3-sf-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #2d3e8f;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #0f2544;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      border-bottom: 2px solid #0f2544;
     }
-    .fs-sec-sub {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .fs-verse-box {
-      padding: 14px 16px;
-      border-radius: 8px;
-      background: #fffdf7;
-      border: 1px solid #e7d8ba;
-      border-left: 4px solid #c59d5f;
-    }
-    .fs-verse-text {
-      font-size: 14px;
-      line-height: 1.65;
-      font-weight: 600;
-      color: #1e293b;
-      white-space: pre-line;
-    }
-    .fs-verse-ref {
-      margin-top: 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #8c6b2f;
-      text-align: right;
-    }
-    .fs-sermon-box {
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: #f1f5f9;
-      border: 1px solid #dce3ec;
-    }
-    .fs-sermon-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #0f2544;
-      line-height: 1.35;
-    }
-    .fs-sermon-ref {
-      margin-top: 4px;
-      font-size: 13px;
-      color: #334155;
-      font-weight: 600;
-    }
-    .fs-worship-table {
+    .b3-sf-img {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 12.8px;
-    }
-    .fs-worship-table tr.fs-w-section td {
-      background: #f1f5f9;
-      color: #0f2544;
-      font-weight: 800;
-      font-size: 11.5px;
-      padding: 4px 8px;
-      border-top: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
-      letter-spacing: 0.04em;
-    }
-    .fs-worship-table td {
-      padding: 5px 6px;
-      border-bottom: 1px dotted #e2e8f0;
-      vertical-align: top;
-      line-height: 1.4;
-    }
-    .fs-w-name {
-      font-weight: 700;
-      color: #0f2544;
-      white-space: nowrap;
-      width: 28%;
-    }
-    .fs-w-stand {
-      color: #b45309;
-      font-size: 10px;
-      margin-right: 3px;
-    }
-    .fs-w-detail {
-      color: #334155;
-      word-break: keep-all;
-    }
-    .fs-w-who {
-      color: #475569;
-      text-align: right;
-      white-space: nowrap;
-      font-weight: 600;
-      width: 28%;
-    }
-    .fs-simple-note {
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #f8fafc;
+      border-radius: 4px;
       border: 1px solid #e2e8f0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #334155;
-    }
-    .fs-news-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .fs-news-item {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-      font-size: 13.2px;
-      line-height: 1.55;
-      color: #1e293b;
-      padding: 7px 9px;
-      border-radius: 6px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-    }
-    .fs-news-num {
-      flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #0f2544;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      margin-top: 1px;
-    }
-    .fs-soul-box {
-      padding: 12px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-    }
-    .fs-soul-img {
-      width: 100%;
-      height: auto;
-      border-radius: 6px;
-      margin-bottom: 8px;
       display: block;
-    }
-    .fs-soul-caption {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0f2544;
       margin-bottom: 6px;
+      background: #f8fafc;
     }
-    .fs-soul-panels {
-      margin: 0;
-      padding: 0 0 0 18px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: #334155;
-    }
-    .fs-soul-panels li {
-      margin-bottom: 4px;
-    }
-    .fs-soul-grid {
+    .b3-sf-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 6px;
       margin-bottom: 6px;
     }
-    .fs-soul-grid img {
+    .b3-sf-panel-img {
       width: 100%;
       border-radius: 4px;
+      border: 1px solid #cbd5e1;
       display: block;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      background: #f8fafc;
     }
-    .fs-privacy-foot {
-      padding: 10px 20px;
-      background: #f1f5f9;
-      border-top: 1px solid #cbd5e1;
-      font-size: 11.5px;
-      color: #64748b;
+    .b3-sf-panel-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      padding: 8px 8px 7px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #1e293b;
+      position: relative;
+    }
+    .b3-sf-num {
+      display: inline-flex;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #2d3e8f;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .b3-sf-caption {
+      text-align: center;
+      font-size: 10.5px;
+      color: #475569;
+      font-weight: 600;
+      margin: 4px 0 10px;
+      line-height: 1.4;
+    }
+    .b3-verse-box {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
       text-align: center;
     }
-    @media (max-width: 760px) {
+    .b3-verse-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #5b2c83, #7a42a8);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 16px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .b3-verse-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+    .b3-verse-ref {
+      font-size: 10.5px;
+      color: #5b2c83;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    /* Privacy Replacement Box */
+    .b3-privacy-box {
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 16px 12px;
+      text-align: center;
+      color: #475569;
+      margin: 4px 0 10px;
+    }
+    .b3-privacy-box.compact {
+      padding: 10px 10px;
+      margin: 2px 0 8px;
+    }
+    .b3-privacy-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+    .b3-privacy-desc {
+      font-size: 10.5px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+    /* Tables */
+    .b3-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin-bottom: 8px;
+    }
+    .b3-table th, .b3-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .b3-table th {
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .b3-table-title {
+      background: #fdf6e3;
+      border: 1px solid #e2c999;
+      color: #6b4e16;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 6px;
+      margin-bottom: 0;
+    }
+    /* Map + QR */
+    .b3-map-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .b3-map-img {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      display: block;
+      max-height: 120px;
+      object-fit: cover;
+    }
+    .b3-qr-img {
+      width: 72px;
+      height: 72px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      object-fit: contain;
+      background: #fff;
+      display: block;
+    }
+    /* Cover (겉면 우) */
+    .b3-cover {
+      text-align: center;
+      justify-content: space-between;
+    }
+    .b3-cover-top {
+      text-align: right;
+      font-size: 10px;
+      color: #475569;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+    .b3-cover-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .b3-cover-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 999px;
+    }
+    .b3-cover-logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2d3e8f, #1e293b);
+      color: #e2c999;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      border: 2px solid #c59d5f;
+      flex-shrink: 0;
+    }
+    .b3-cover-denom {
+      font-size: 10px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .b3-cover-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f2544;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .b3-cover-eng {
+      font-size: 8.5px;
+      color: #64748b;
+      letter-spacing: 0.02em;
+    }
+    .b3-cover-motto {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e3a8a;
+      line-height: 1.4;
+      margin: 6px 0 8px;
+    }
+    .b3-cover-photo {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      display: block;
+      aspect-ratio: 16/10;
+      object-fit: cover;
+      margin: 4px 0 10px;
+    }
+    .b3-cover-pastor {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .b3-cover-pastor-en {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .b3-cover-info {
+      font-size: 9.5px;
+      color: #334155;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .b3-cover-bank {
+      font-size: 9.5px;
+      color: #1e3a8a;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .b3-cover-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #9f1239;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+    }
+    /* Main Worship Orders (내면 좌) */
+    .b3-order-legend {
+      font-size: 9.5px;
+      color: #b45309;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .b3-order-sec {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 1px 8px;
+      margin: 5px auto 3px;
+      width: fit-content;
+    }
+    .b3-order-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      padding: 1px 0;
+    }
+    .b3-order-name {
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .b3-order-detail {
+      color: #1e3a8a;
+      font-weight: 600;
+      text-align: center;
+      border-bottom: 1px dotted #cbd5e1;
+      padding: 0 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .b3-order-who {
+      color: #334155;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .b3-stand {
+      color: #b91c1c;
+      font-size: 8.5px;
+      margin-right: 2px;
+    }
+    .b3-servants-box {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+    }
+    .b3-servants-list {
+      font-size: 9.2px;
+      line-height: 1.42;
+      color: #334155;
+    }
+    .b3-pastor-thumb {
+      width: 56px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      display: block;
+    }
+    /* Small Worship Lists (내면 중) */
+    .b3-mini-subtitle {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 2px 0 4px;
+    }
+    .b3-event-box {
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      border-radius: 5px;
+      padding: 10px 8px;
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+    .b3-event-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+    .b3-event-sub {
+      font-size: 10px;
+      color: #334155;
+      margin-top: 2px;
+      white-space: pre-line;
+    }
+    .b3-mini-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 10.3px;
+      padding: 1px 0;
+    }
+    .b3-mini-dots {
+      border-bottom: 1px dotted #94a3b8;
+      min-width: 12px;
+    }
+    /* Announcements (내면 우) */
+    .b3-news-box {
+      border: 1.5px solid #93c5fd;
+      background: #f8fbff;
+      border-radius: 4px;
+      padding: 8px 9px;
+      margin-bottom: 8px;
+      flex: 1;
+    }
+    .b3-news-list {
+      margin: 0;
+      padding-left: 14px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .b3-news-list li {
+      margin-bottom: 5px;
+      white-space: pre-line;
+    }
+    .b3-welcome-note {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #93c5fd;
+      font-size: 9.8px;
+      color: #9f1239;
+      font-weight: 600;
+      white-space: pre-line;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .b3-prayer-box {
+      background: #f7fbf4;
+      border: 1px solid #b5d1a3;
+      border-radius: 4px;
+      padding: 5px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2f5e1e;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+    .b3-foot-banner {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: #334155;
+      text-align: center;
+      font-weight: 600;
+    }
+    .b3-empty-msg {
+      color: #64748b;
+      font-size: 10.5px;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .modal-loading {
+      padding: 36px 18px;
+      text-align: center;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    @media (max-width: 920px) {
       .modal-dialog.bulletin-fullshot-dialog {
         width: calc(100vw - 12px);
         max-height: calc(100vh - 16px);
@@ -3014,30 +3286,23 @@
       .modal-dialog.bulletin-fullshot-dialog .modal-body {
         padding: 10px;
       }
-      .fs-masthead {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 16px;
-        gap: 10px;
-      }
-      .fs-meta-box {
-        text-align: left;
-      }
-      .fs-grid {
+      .b3-sheet {
         grid-template-columns: 1fr;
       }
-      .fs-col {
-        padding: 15px 14px;
-      }
-      .fs-col-left {
+      .b3-col {
         border-right: none;
         border-bottom: 1px dashed #cbd5e1;
+        padding: 14px 12px;
       }
-      .fs-church-name {
-        font-size: 20px;
+      .b3-col:last-child {
+        border-bottom: none;
+      }
+      .b3-sheet-label {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
       }
     }
-
   </style>
   <script type="application/ld+json">
   {
@@ -3840,6 +4105,13 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // =========================================================================
+    // [설정] 주보 관리 Google Apps Script 웹 앱 배포 주소 (/exec)
+    // Vercel / GitHub 등 외부 호스팅 환경에서는 아래 한 줄만 입력하면 실제 주보가 연동됩니다!
+    // 예: var BULLETIN_API_URL = 'https://script.google.com/macros/s/AKfycbyDomQV7vSq1ITr9xr1RSzOJ2uCgOxGcPhfaCOzqUioR2fULjvYnBBIav5d-UWlOFRqWw/exec';
+    // =========================================================================
+    var BULLETIN_API_URL = '';
+
     (function () {
       'use strict';
 
@@ -3936,61 +4208,8 @@
           mapUrl: '',
           qrUrl: ''
         },
-        activeBulletin: {
-          issueId: 'sample-latest',
-          issueNo: '샘플 주보',
-          date: '로컬 미리보기',
-          weeklyVerseText: '이 성전의 나중 영광이 이전 영광보다 크리라 만군의 여호와의 말이니라 내가 이 곳에 평강을 주리라 만군의 여호와의 말이니라',
-          weeklyVerseRef: '학개 2장 9절',
-          sermonTitle: '하나님의 영광과 평강이 충만한 교회',
-          sermonScripture: '학개 2:6–9',
-          announcements: [
-            '제주대광교회에 오신 모든 분들을 주님의 이름으로 진심으로 환영합니다.',
-            '매주 수요일 저녁 8시 수요저녁예배와 화~금 새벽 5시 새벽예배에 기도로 동참해 주시기 바랍니다.',
-            'Google Apps Script 웹앱으로 배포하시면 주보 관리 앱의 최신 광고가 이곳에 자동으로 반영됩니다.'
-          ],
-          welcomeMessage: '제주대광교회는 처음 방문하신 분들과 성도님 모두를 진심으로 환영합니다.\n예배 후 교제와 등록 안내가 필요하시면 편하게 말씀해 주세요.'
-        },
-        bulletins: [
-          {
-            issueId: 'sample-latest',
-            issueNo: '최신 주보',
-            date: '미리보기',
-            sermonTitle: '하나님의 영광과 평강이 충만한 교회',
-            sermonScripture: '학개 2:6–9',
-            weeklyVerseText: '이 성전의 나중 영광이 이전 영광보다 크리라 만군의 여호와의 말이니라 내가 이 곳에 평강을 주리라',
-            weeklyVerseRef: '학개 2장 9절',
-            announcements: [
-              '제주대광교회에 오신 모든 분들을 주님의 이름으로 진심으로 환영합니다.',
-              '주보 관리 웹앱에서 발행한 주보 목록이 이 영역에 자동으로 연결됩니다.'
-            ]
-          },
-          {
-            issueId: 'sample-prev-1',
-            issueNo: '지난 주보',
-            date: '미리보기',
-            sermonTitle: '평강을 누리는 성도의 삶',
-            sermonScripture: '요한복음 14:27',
-            weeklyVerseText: '평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라',
-            weeklyVerseRef: '요한복음 14장 27절',
-            announcements: [
-              '구역별 소그룹 모임이 매주 은혜 가운데 진행되고 있습니다.',
-              '주보 클릭 시 Apps Script의 loadBulletin(issueId)로 상세 내용을 불러옵니다.'
-            ]
-          },
-          {
-            issueId: 'sample-prev-2',
-            issueNo: '지난 주보',
-            date: '미리보기',
-            sermonTitle: '감사함으로 나아가는 예배',
-            sermonScripture: '시편 100:1–5',
-            weeklyVerseText: '감사함으로 그의 문에 들어가며 찬송함으로 그의 궁정에 들어가서 그에게 감사하며 그의 이름을 송축할지어다',
-            weeklyVerseRef: '시편 100편 4절',
-            announcements: [
-              '새벽예배는 화요일부터 금요일까지 오전 5시에 드립니다.'
-            ]
-          }
-        ]
+        activeBulletin: null,
+        bulletins: []
       };
 
       var state = {
@@ -4179,8 +4398,47 @@
         if (!bulletin || typeof bulletin !== 'object') return bulletin;
         var copy = Object.assign({}, bulletin);
         delete copy.offerings;
+        delete copy.offering;
+        delete copy.offeringList;
         delete copy.birthdays;
+        delete copy.birthday;
+        delete copy.birthdayList;
+        delete copy.birthdayMembers;
         return copy;
+      }
+
+      function hasGasRun() {
+        return typeof google !== 'undefined' && google.script && typeof google.script.run !== 'undefined';
+      }
+
+      function hasApiUrl() {
+        return typeof BULLETIN_API_URL === 'string' && /^https?:\/\//i.test(BULLETIN_API_URL.trim());
+      }
+
+      function buildApiUrl(action, params) {
+        var base = String(BULLETIN_API_URL || '').trim();
+        var sep = base.indexOf('?') === -1 ? '?' : '&';
+        var pairs = ['action=' + encodeURIComponent(action)];
+        if (params && typeof params === 'object') {
+          Object.keys(params).forEach(function (k) {
+            var v = params[k];
+            if (v !== undefined && v !== null && String(v) !== '') {
+              pairs.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+            }
+          });
+        }
+        return base + sep + pairs.join('&');
+      }
+
+      function apiGetJson(action, params) {
+        var url = buildApiUrl(action, params);
+        return fetch(url, { method: 'GET', cache: 'no-store' })
+          .then(function (resp) {
+            if (!resp.ok) {
+              throw new Error('HTTP ' + resp.status);
+            }
+            return resp.json();
+          });
       }
 
       function parseWorshipTimes(raw) {
@@ -4379,19 +4637,47 @@
         }
       }
 
+      function renderBulletinPlaceholder(title, detail) {
+        if (byId('weeklyVerseText')) byId('weeklyVerseText').textContent = title;
+        if (byId('weeklyVerseRef')) byId('weeklyVerseRef').textContent = detail || '';
+        if (byId('activeIssueNo')) byId('activeIssueNo').textContent = '주보 안내';
+        if (byId('activeIssueDate')) byId('activeIssueDate').textContent = '';
+        if (byId('activeNewsVerseText')) byId('activeNewsVerseText').textContent = title;
+        if (byId('activeNewsVerseRef')) byId('activeNewsVerseRef').textContent = '';
+        if (byId('newsList')) {
+          byId('newsList').innerHTML =
+            '<li class="news-item">' +
+              '<span class="news-num">—</span>' +
+              '<div class="news-body">' + escapeHtml(detail || title) + '</div>' +
+            '</li>';
+        }
+        if (byId('welcomeMessage')) {
+          byId('welcomeMessage').textContent = '주보 관리 웹앱과 연결되면 금주와 지난주 주보 내용이 자동으로 표시됩니다.';
+        }
+      }
+
       function renderActiveBulletin(b) {
-        if (!b) return;
-        var verseText = b.weeklyVerseText || DEFAULT_DATA.activeBulletin.weeklyVerseText;
-        var verseRef = b.weeklyVerseRef || DEFAULT_DATA.activeBulletin.weeklyVerseRef;
-        byId('weeklyVerseText').textContent = '“' + String(verseText).replace(/^[“"]+|[”"]+$/g, '') + '”';
+        if (!b || typeof b !== 'object') {
+          if (hasGasRun() || hasApiUrl()) {
+            renderBulletinPlaceholder('주보를 불러오는 중입니다...', '잠시만 기다려 주세요.');
+          } else {
+            renderBulletinPlaceholder(
+              '주보 서버 연결이 필요합니다',
+              'index.html 상단의 BULLETIN_API_URL에 주보 관리 웹 앱(/exec) 주소를 입력해 주세요.'
+            );
+          }
+          return;
+        }
+        var verseText = String(b.weeklyVerseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+        var verseRef = String(b.weeklyVerseRef || '').trim();
+        byId('weeklyVerseText').textContent = verseText ? ('“' + verseText + '”') : '등록된 금주의 말씀이 없습니다.';
         byId('weeklyVerseRef').textContent = verseRef;
 
         var issueNo = b.issueNo ? (String(b.issueNo).indexOf('호') !== -1 || String(b.issueNo).indexOf('주보') !== -1 ? String(b.issueNo) : '제' + b.issueNo + '호') : '최신 주보';
         byId('activeIssueNo').textContent = issueNo;
         byId('activeIssueDate').textContent = b.date || '';
 
-        var cleanVerse = String(verseText).replace(/^[“"]+|[”"]+$/g, '');
-        if (byId('activeNewsVerseText')) byId('activeNewsVerseText').textContent = cleanVerse ? ('“' + cleanVerse + '”') : '';
+        if (byId('activeNewsVerseText')) byId('activeNewsVerseText').textContent = verseText ? ('“' + verseText + '”') : '등록된 금주의 말씀이 없습니다.';
         if (byId('activeNewsVerseRef')) byId('activeNewsVerseRef').textContent = verseRef || '';
 
         var activeBtn = byId('openActiveFullshotBtn');
@@ -4400,8 +4686,8 @@
           activeBtn.addEventListener('click', function () {
             if (state.activeBulletin && state.activeBulletin.issueId) {
               openBulletinModal(state.activeBulletin.issueId);
-            } else {
-              renderBulletinModalContent(state.activeBulletin || {});
+            } else if (state.activeBulletin) {
+              renderBulletinModalContent(state.activeBulletin, state.defaults);
               var modal = byId('bulletinModal');
               if (modal) {
                 modal.classList.add('open');
@@ -4409,22 +4695,31 @@
                 document.body.style.overflow = 'hidden';
                 syncQuickBarOverlayState();
               }
+            } else {
+              showToast('표시할 주보가 아직 연결되지 않았습니다.');
             }
           });
         }
 
         var announcements = toList(b.announcements || b.news || b.churchNews || b.notices || b.notice);
-        if (!announcements.length) announcements = toList(DEFAULT_DATA.activeBulletin.announcements);
-        byId('newsList').innerHTML = announcements.map(function (item, idx) {
-          return (
+        if (announcements.length) {
+          byId('newsList').innerHTML = announcements.map(function (item, idx) {
+            return (
+              '<li class="news-item">' +
+                '<span class="news-num">' + String(idx + 1).padStart(2, '0') + '</span>' +
+                '<div class="news-body">' + escapeHtml(item) + '</div>' +
+              '</li>'
+            );
+          }).join('');
+        } else {
+          byId('newsList').innerHTML =
             '<li class="news-item">' +
-              '<span class="news-num">' + String(idx + 1).padStart(2, '0') + '</span>' +
-              '<div class="news-body">' + escapeHtml(item) + '</div>' +
-            '</li>'
-          );
-        }).join('');
+              '<span class="news-num">—</span>' +
+              '<div class="news-body">등록된 교회소식이 없습니다.</div>' +
+            '</li>';
+        }
 
-        byId('welcomeMessage').textContent = b.welcomeMessage || DEFAULT_DATA.activeBulletin.welcomeMessage;
+        byId('welcomeMessage').textContent = b.welcomeMessage || '제주대광교회에 오신 모든 분들을 주님의 이름으로 진심으로 환영합니다.';
       }
 
       function renderPrevBulletinCard(rawPrev) {
@@ -4654,43 +4949,60 @@
         renderBulletinPagination(res.page, res.totalPages);
       }
 
-      function loadBulletinArchive() {
-        var grid = byId('bulletinGrid');
-        if (!state.isLive || typeof google === 'undefined' || !google.script || !google.script.run) {
+      function applyArchiveResponse(res) {
+        if (!res || !res.ok || !Array.isArray(res.items)) {
           renderBulletinList(state.bulletins);
           return;
         }
-        if (grid) {
-          grid.innerHTML = '<div class="empty-state">주보 목록을 불러오는 중입니다...</div>';
+        bulletinArchive.total = res.total || res.items.length;
+        bulletinArchive.page = res.page || 1;
+        bulletinArchive.totalPages = res.totalPages || 1;
+        if (Array.isArray(res.years)) {
+          bulletinArchive.years = res.years;
+          populateBulletinYearOptions(res.years);
         }
-        google.script.run
-          .withSuccessHandler(function (res) {
-            if (!res || !res.ok || !Array.isArray(res.items)) {
-              renderBulletinList(state.bulletins);
-              return;
-            }
-            bulletinArchive.total = res.total || res.items.length;
-            bulletinArchive.page = res.page || 1;
-            bulletinArchive.totalPages = res.totalPages || 1;
-            if (Array.isArray(res.years)) {
-              bulletinArchive.years = res.years;
-              populateBulletinYearOptions(res.years);
-            }
-            renderBulletinResultMeta(bulletinArchive.total, bulletinArchive.page, bulletinArchive.totalPages);
-            renderBulletinGridItems(res.items);
-            renderBulletinPagination(bulletinArchive.page, bulletinArchive.totalPages);
-          })
-          .withFailureHandler(function () {
-            // Fallback to local filtering over already loaded list (old Code.gs compatibility)
-            renderBulletinList(state.bulletins);
-          })
-          .searchPublicBulletins({
-            q: bulletinArchive.q,
-            year: bulletinArchive.year,
-            month: bulletinArchive.month,
-            page: bulletinArchive.page,
-            pageSize: bulletinArchive.pageSize
-          });
+        renderBulletinResultMeta(bulletinArchive.total, bulletinArchive.page, bulletinArchive.totalPages);
+        renderBulletinGridItems(res.items);
+        renderBulletinPagination(bulletinArchive.page, bulletinArchive.totalPages);
+      }
+
+      function loadBulletinArchive() {
+        var grid = byId('bulletinGrid');
+        var reqParams = {
+          q: bulletinArchive.q,
+          year: bulletinArchive.year,
+          month: bulletinArchive.month,
+          page: bulletinArchive.page,
+          pageSize: bulletinArchive.pageSize
+        };
+
+        if (state.isLive && hasGasRun()) {
+          if (grid) grid.innerHTML = '<div class="empty-state">주보 목록을 불러오는 중입니다...</div>';
+          google.script.run
+            .withSuccessHandler(applyArchiveResponse)
+            .withFailureHandler(function () { renderBulletinList(state.bulletins); })
+            .searchPublicBulletins(reqParams);
+          return;
+        }
+
+        if (state.isLive && hasApiUrl()) {
+          if (grid) grid.innerHTML = '<div class="empty-state">주보 목록을 불러오는 중입니다...</div>';
+          apiGetJson('searchBulletins', reqParams)
+            .then(applyArchiveResponse)
+            .catch(function () { renderBulletinList(state.bulletins); });
+          return;
+        }
+
+        if (!hasGasRun() && !hasApiUrl()) {
+          if (grid) {
+            grid.innerHTML = '<div class="empty-state">주보 API 주소(BULLETIN_API_URL)가 설정되지 않았습니다.<br>index.html 상단에 주보 관리 웹 앱(/exec) 주소를 입력해 주세요.</div>';
+          }
+          renderBulletinResultMeta(0, 1, 1);
+          renderBulletinPagination(1, 1);
+          return;
+        }
+
+        renderBulletinList(state.bulletins);
       }
 
       function setupBulletinSearch() {
@@ -4738,184 +5050,256 @@
         }
       }
 
-      function renderBulletinModalContent(rawData) {
-        var data = stripPrivateBulletinFields(rawData || {});
-        var issueNo = data.issueNo ? (String(data.issueNo).indexOf('호') !== -1 || String(data.issueNo).indexOf('주보') !== -1 ? String(data.issueNo) : '제' + data.issueNo + '호') : '주보';
-        var date = data.date || '';
-        byId('modalMeta').textContent = issueNo + (date ? ' · ' + date : '') + ' · 주보 미리보기';
+      function renderBulletinModalContent(rawData, rawDefaults) {
+        var b = stripPrivateBulletinFields(rawData || {});
+        var def = rawDefaults && typeof rawDefaults === 'object' ? rawDefaults : (state.defaults || DEFAULT_DATA.defaults);
+        var images = (def && def.images && typeof def.images === 'object') ? def.images : {};
 
-        var mainItems = (data.mainWorship && Array.isArray(data.mainWorship.items))
-          ? data.mainWorship.items
-          : (Array.isArray(data.worship) ? data.worship : []);
+        var issueNo = b.issueNo ? (String(b.issueNo).indexOf('호') !== -1 || String(b.issueNo).indexOf('주보') !== -1 ? String(b.issueNo) : '제' + b.issueNo + '호') : '주보';
+        var dateText = b.date || '';
+        var sermonTitle = b.sermonTitle || b.title || (dateText ? (dateText + ' 주보') : '주보 미리보기');
 
-        var verseText = String(data.weeklyVerseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
-        var verseRef = String(data.weeklyVerseRef || '').trim();
-        var sermonTitle = String(data.sermonTitle || '').trim();
-        if (!sermonTitle && mainItems.length) {
-          var sermonRow = mainItems.find(function (it) {
-            return it && String(it.name || '').replace(/\s+/g, '').indexOf('말씀선포') >= 0;
-          });
-          if (sermonRow && sermonRow.detail) sermonTitle = String(sermonRow.detail).trim();
-        }
-        var sermonScripture = String(data.sermonScripture || data.bibleText || '').trim();
-        if (!sermonScripture && mainItems.length) {
-          var readingRow = mainItems.find(function (it) {
-            return it && String(it.name || '').replace(/\s+/g, '').indexOf('성경봉독') >= 0;
-          });
-          if (readingRow && readingRow.detail) sermonScripture = String(readingRow.detail).trim();
-        }
-        byId('modalTitle').textContent = sermonTitle || data.title || '주보 미리보기 풀샷';
+        byId('modalMeta').textContent = issueNo + (dateText ? ' · ' + dateText : '') + ' · A4 가로 3단 × 2쪽 미리보기';
+        byId('modalTitle').textContent = sermonTitle;
 
-        var rawNews = (data.announcements !== undefined && data.announcements !== null && String(data.announcements).trim() !== '')
-          ? data.announcements
-          : (data.news || data.churchNews || data.notices || data.notice || []);
-        var news = toList(rawNews);
+        // Safe image resolvers (use bulletin defaults first, fallback to embedded homepage images)
+        var logoSrc = isSafeUrl(images.logoUrl || def.logoUrl) ? (images.logoUrl || def.logoUrl) : '';
+        var churchPhotoSrc = isSafeUrl(images.churchPhotoUrl || def.churchPhotoUrl) ? (images.churchPhotoUrl || def.churchPhotoUrl) : (typeof HERO_BANNER_URI !== 'undefined' ? HERO_BANNER_URI : '');
+        var pastorPhotoSrc = isSafeUrl(images.pastorPhotoUrl || def.pastorPhotoUrl) ? (images.pastorPhotoUrl || def.pastorPhotoUrl) : (typeof PASTOR_PHOTO_URI !== 'undefined' ? PASTOR_PHOTO_URI : '');
+        var mapSrc = isSafeUrl(images.mapUrl || def.mapUrl) ? (images.mapUrl || def.mapUrl) : (typeof MAP_IMAGE_URI !== 'undefined' ? MAP_IMAGE_URI : '');
+        var qrSrc = isSafeUrl(images.qrUrl || def.qrUrl) ? (images.qrUrl || def.qrUrl) : '';
 
-        var churchName = (state.defaults && state.defaults.churchName) || '제주대광교회';
-        var churchDenom = (state.defaults && state.defaults.denom) || '대한예수교장로회';
-        var churchAddr = (state.defaults && state.defaults.address) || '(63052) 제주특별자치도 제주시 애월읍 하귀로 15길 32';
+        var denom = def.denominationKor || def.denomination || '대한예수교장로회';
+        var churchName = def.churchNameKor || def.churchName || '제주대광교회';
+        var churchEng = def.churchNameEng || def.churchNameEn || 'Jeju Dae Kwang Presbyterian Church';
+        var motto1 = def.mottoLine1 || '하나님의 영광과 평강이 충만한';
+        var motto2 = def.mottoLine2 || '역사가 있는 교회 (학2:9)';
+        var pastorTitle = def.pastorTitle || '담임목사';
+        var pastorName = def.pastorName || def.pastor || '박 형 목';
+        var pastorEng = def.pastorNameEng || def.pastorEn || 'Rev. Park Hyung Mork';
+        var address = def.address || '(63052) 제주특별자치도 제주시 애월읍 하귀로 15길 32';
+        var phoneChurch = def.phoneChurch || def.phone || '064-713-2109';
+        var phoneManse = def.phoneManse || def.homePhone || '064-713-7698';
+        var fax = def.fax || '064-713-2109';
+        var bank = def.bankAccount || def.account || '우체국 100-0002-73296 제주대광교회';
+        var bottomTag = def.bottomTagline || '하나님께서는 당신을 사랑하십니다.';
+        var affiliation = def.affiliationBanner || def.affiliation || '';
 
-        var leftHtml = '';
-        if (mainItems.length) {
-          var mainTime = (data.mainWorship && data.mainWorship.time) || '오전 11:00';
-          var mainLeader = (data.mainWorship && data.mainWorship.leader) || '담임목사';
-          leftHtml += '<div class="fs-section">';
-          leftHtml += '<div class="fs-sec-title"><span>주일대예배</span><span class="fs-sec-sub">' + escapeHtml(mainTime + ' · ' + mainLeader) + '</span></div>';
-          leftHtml += '<table class="fs-worship-table"><tbody>';
-          mainItems.forEach(function (it) {
-            if (!it) return;
-            if (it.type === 'section') {
-              leftHtml += '<tr class="fs-w-section"><td colspan="3">' + escapeHtml(it.name || '') + '</td></tr>';
-              return;
-            }
-            var standMark = it.stand ? '<span class="fs-w-stand" title="일어서서">▲</span>' : '';
-            leftHtml += (
-              '<tr>' +
-                '<td class="fs-w-name">' + standMark + escapeHtml(it.name || '') + '</td>' +
-                '<td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td>' +
-                '<td class="fs-w-who">' + escapeHtml(it.who || it.leader || '') + '</td>' +
-              '</tr>'
-            );
-          });
-          leftHtml += '</tbody></table></div>';
-        }
-
-        var af = data.afternoonWorship;
-        if (af && af.enabled !== false && af.mode !== 'blank') {
-          leftHtml += '<div class="fs-section">';
-          leftHtml += '<div class="fs-sec-title"><span>' + escapeHtml(af.title || '주일오후예배') + '</span><span class="fs-sec-sub">' + escapeHtml([af.time, af.leader].filter(Boolean).join(' · ')) + '</span></div>';
-          if (af.mode === 'event' || af.mode === 'title') {
-            leftHtml += '<div class="fs-simple-note">' +
-              (af.subtitle ? '<div style="font-weight:700;color:#0f2544;">' + escapeHtml(af.subtitle) + '</div>' : '') +
-              (af.eventText ? '<div style="margin-top:4px;font-weight:600;">' + escapeHtml(af.eventText) + '</div>' : '') +
-              (af.eventSub ? '<div style="margin-top:2px;font-size:12px;color:#64748b;">' + escapeHtml(af.eventSub) + '</div>' : '') +
-              (af.note ? '<div style="margin-top:4px;">' + escapeHtml(af.note) + '</div>' : '') +
-            '</div>';
-          } else if (Array.isArray(af.items) && af.items.length) {
-            if (af.subtitle) leftHtml += '<div style="font-size:12.5px;font-weight:700;color:#0f2544;margin-bottom:6px;">' + escapeHtml(af.subtitle) + '</div>';
-            leftHtml += '<table class="fs-worship-table"><tbody>';
-            af.items.forEach(function (it) {
-              if (!it) return;
-              leftHtml += '<tr><td class="fs-w-name">' + escapeHtml(it.name || '') + '</td><td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td><td class="fs-w-who">' + escapeHtml(it.who || '') + '</td></tr>';
-            });
-            leftHtml += '</tbody></table>';
-          }
-          leftHtml += '</div>';
-        }
-
-        var wed = data.wednesdayWorship;
-        if (wed && Array.isArray(wed.items) && wed.items.length) {
-          leftHtml += '<div class="fs-section">';
-          leftHtml += '<div class="fs-sec-title"><span>수요기도회</span><span class="fs-sec-sub">' + escapeHtml([wed.time, wed.leader].filter(Boolean).join(' · ')) + '</span></div>';
-          leftHtml += '<table class="fs-worship-table"><tbody>';
-          wed.items.forEach(function (it) {
-            if (!it) return;
-            leftHtml += '<tr><td class="fs-w-name">' + escapeHtml(it.name || '') + '</td><td class="fs-w-detail">' + escapeHtml(it.detail || '') + '</td><td class="fs-w-who">' + escapeHtml(it.who || '') + '</td></tr>';
-          });
-          leftHtml += '</tbody></table></div>';
-        }
-
-        if (!leftHtml) {
-          leftHtml = '<div class="fs-section"><div class="fs-sec-title">예배 안내</div><div class="fs-simple-note">등록된 예배 순서가 없습니다.</div></div>';
-        }
-
-        var rightHtml = '';
-        if (verseText || verseRef) {
-          rightHtml += (
-            '<div class="fs-section">' +
-              '<div class="fs-sec-title"><span>금주의 말씀</span><span class="fs-sec-sub">주제말씀</span></div>' +
-              '<div class="fs-verse-box">' +
-                (verseText ? '<div class="fs-verse-text">“' + escapeHtml(verseText) + '”</div>' : '') +
-                (verseRef ? '<div class="fs-verse-ref">- ' + escapeHtml(verseRef) + ' -</div>' : '') +
-              '</div>' +
-            '</div>'
-          );
-        }
-        if (sermonTitle || sermonScripture) {
-          rightHtml += (
-            '<div class="fs-section">' +
-              '<div class="fs-sec-title"><span>주일대예배 말씀</span></div>' +
-              '<div class="fs-sermon-box">' +
-                '<div class="fs-sermon-title">' + escapeHtml(sermonTitle || '설교 제목 미등록') + '</div>' +
-                (sermonScripture ? '<div class="fs-sermon-ref">성경본문: ' + escapeHtml(sermonScripture) + '</div>' : '') +
-              '</div>' +
-            '</div>'
-          );
-        }
-
-        var sfImg = String(data.soulFoodImageUrl || '').trim();
-        var sfPanelImgs = Array.isArray(data.soulFoodPanelImages) ? data.soulFoodPanelImages.filter(Boolean) : [];
-        var sfPanels = Array.isArray(data.soulFoodPanels) ? data.soulFoodPanels.map(function (p) { return String(p || '').trim(); }).filter(Boolean) : [];
-        var sfCaption = String(data.soulFoodCaption || '').trim();
-        var sfTitle = String(data.soulFoodTitle || '영혼의 양식').trim();
-        if (sfImg || sfPanelImgs.length || sfPanels.length || sfCaption) {
-          rightHtml += '<div class="fs-section"><div class="fs-sec-title"><span>' + escapeHtml(sfTitle) + '</span></div><div class="fs-soul-box">';
-          if (sfImg && /^https?:|^data:image\//i.test(sfImg)) {
-            rightHtml += '<img class="fs-soul-img" src="' + escapeHtml(sfImg) + '" alt="' + escapeHtml(sfTitle) + '">';
-          } else if (sfPanelImgs.length) {
-            rightHtml += '<div class="fs-soul-grid">' + sfPanelImgs.filter(function (u) { return /^https?:|^data:image\//i.test(String(u)); }).slice(0, 6).map(function (u, i) {
-              return '<img src="' + escapeHtml(u) + '" alt="컷 ' + (i + 1) + '">';
-            }).join('') + '</div>';
-          }
-          if (sfCaption) {
-            rightHtml += '<div class="fs-soul-caption">' + escapeHtml(sfCaption) + '</div>';
-          }
-          if (sfPanels.length) {
-            rightHtml += '<ol class="fs-soul-panels">' + sfPanels.map(function (p) { return '<li>' + escapeHtml(p) + '</li>'; }).join('') + '</ol>';
-          }
-          rightHtml += '</div></div>';
-        }
-
-        rightHtml += '<div class="fs-section"><div class="fs-sec-title"><span>교회소식</span><span class="fs-sec-sub">' + (news.length ? news.length + '건' : '') + '</span></div>';
-        if (news.length) {
-          rightHtml += '<ul class="fs-news-list">' + news.map(function (n, idx) {
-            return '<li class="fs-news-item"><span class="fs-news-num">' + (idx + 1) + '</span><span>' + escapeHtml(n) + '</span></li>';
-          }).join('') + '</ul>';
+        // 1) 겉면 왼쪽: 영혼의 양식 + 금주의 말씀
+        var sfTitle = b.soulFoodTitle || '영혼의 양식';
+        var sfHtml = '';
+        var sfPanelImgs = Array.isArray(b.soulFoodPanelImages) ? b.soulFoodPanelImages.filter(function (u) { return isSafeUrl(u); }) : [];
+        if (isSafeUrl(b.soulFoodImageUrl)) {
+          sfHtml += '<img class="b3-sf-img" src="' + escapeHtml(b.soulFoodImageUrl) + '" alt="영혼의 양식" loading="lazy">';
+        } else if (sfPanelImgs.length) {
+          sfHtml += '<div class="b3-sf-grid">' + sfPanelImgs.map(function (u, idx) {
+            return '<img class="b3-sf-panel-img" src="' + escapeHtml(u) + '" alt="영혼의 양식 ' + (idx + 1) + '" loading="lazy">';
+          }).join('') + '</div>';
+        } else if (Array.isArray(b.soulFoodPanels) && b.soulFoodPanels.some(function (t) { return String(t || '').trim(); })) {
+          sfHtml += '<div class="b3-sf-grid">' + b.soulFoodPanels.filter(function (t) { return String(t || '').trim(); }).map(function (t, idx) {
+            return '<div class="b3-sf-panel-card"><span class="b3-sf-num">' + (idx + 1) + '</span>' + escapeHtml(t) + '</div>';
+          }).join('') + '</div>';
         } else {
-          rightHtml += '<div class="fs-simple-note">등록된 교회소식이 없습니다.</div>';
+          sfHtml += '<div class="b3-empty-msg">등록된 영혼의 양식이 없습니다.</div>';
         }
-        rightHtml += '</div>';
+        if (b.soulFoodCaption) {
+          sfHtml += '<div class="b3-sf-caption">' + escapeHtml(b.soulFoodCaption) + '</div>';
+        }
 
-        var fullshot = (
-          '<article class="fs-paper" aria-label="주보 미리보기 풀샷">' +
-            '<header class="fs-masthead">' +
-              '<div>' +
-                '<div class="fs-denom">' + escapeHtml(churchDenom) + '</div>' +
-                '<div class="fs-church-name">' + escapeHtml(churchName) + '</div>' +
-                '<div class="fs-church-sub">' + escapeHtml(churchAddr) + '</div>' +
+        var verseText = String(b.weeklyVerseText || '').replace(/^[“"]+|[”"]+$/g, '').trim();
+        var verseRef = String(b.weeklyVerseRef || '').trim();
+        var verseHtml = '<div class="b3-verse-box">' +
+          '<span class="b3-verse-pill">★ 금주의 말씀 ★</span>' +
+          (verseText ? '<div class="b3-verse-text">“' + escapeHtml(verseText) + '”</div>' : '<div class="b3-empty-msg">등록된 말씀이 없습니다.</div>') +
+          (verseRef ? '<div class="b3-verse-ref">(' + escapeHtml(verseRef) + ')</div>' : '') +
+        '</div>';
+
+        // 2) 겉면 가운데: 향기로운 예물(개인정보 보호) + 예배시간 안내 + 교회 오시는 길
+        var scheduleList = Array.isArray(def.worshipSchedule) && def.worshipSchedule.length
+          ? def.worshipSchedule
+          : (Array.isArray(def.worshipTimes) ? def.worshipTimes : []);
+        var scheduleRows = scheduleList.map(function (s) {
+          return '<tr><td>' + escapeHtml(s.day || '') + '</td><td>' + escapeHtml(s.name || s.title || '') + '</td><td>' + escapeHtml(s.time || '') + '</td></tr>';
+        }).join('');
+
+        var centerFrontHtml =
+          '<div class="b3-bar">향기로운 예물</div>' +
+          '<div class="b3-privacy-box">' +
+            '<div class="b3-privacy-title">🔒 개인정보 보호 안내</div>' +
+            '<div class="b3-privacy-desc">성도님들의 개인정보 보호를 위해<br><strong>헌금자 명단</strong>은 공개 홈페이지에<br>표시되지 않습니다.</div>' +
+          '</div>' +
+          '<div class="b3-table-title">예배시간 안내</div>' +
+          '<table class="b3-table"><thead><tr><th style="width:46px;">구분</th><th>예배</th><th style="width:54px;">시간</th></tr></thead><tbody>' +
+            (scheduleRows || '<tr><td colspan="3">등록된 예배시간이 없습니다.</td></tr>') +
+          '</tbody></table>' +
+          '<div class="b3-table-title" style="margin-top:auto;">교회 오시는 길</div>' +
+          '<div class="b3-map-row">' +
+            (mapSrc ? '<img class="b3-map-img" src="' + escapeHtml(mapSrc) + '" alt="교회 약도" loading="lazy">' : '<div class="b3-empty-msg">약도 이미지</div>') +
+            (qrSrc ? '<img class="b3-qr-img" src="' + escapeHtml(qrSrc) + '" alt="홈페이지 QR" loading="lazy">' : '') +
+          '</div>';
+
+        // 3) 겉면 오른쪽: 표지
+        var coverHtml =
+          '<div>' +
+            '<div class="b3-cover-top">' + (dateText ? 'Date : ' + escapeHtml(dateText) : '') + (b.issueNo ? '<br>' + escapeHtml(b.issueNo) : '') + '</div>' +
+            '<div class="b3-cover-brand">' +
+              (logoSrc
+                ? '<img class="b3-cover-logo" src="' + escapeHtml(logoSrc) + '" alt="교회 로고">'
+                : '<span class="b3-cover-logo-badge">DK</span>') +
+              '<div style="text-align:left;">' +
+                '<div class="b3-cover-denom">' + escapeHtml(denom) + '</div>' +
+                '<div class="b3-cover-name">' + escapeHtml(churchName) + '</div>' +
+                '<div class="b3-cover-eng">' + escapeHtml(churchEng) + '</div>' +
               '</div>' +
-              '<div class="fs-meta-box">' +
-                '<div class="fs-issue-pill">' + escapeHtml(issueNo) + '</div>' +
-                (date ? '<div class="fs-date">' + escapeHtml(date) + '</div>' : '') +
-              '</div>' +
-            '</header>' +
-            '<div class="fs-grid">' +
-              '<div class="fs-col fs-col-left">' + leftHtml + '</div>' +
-              '<div class="fs-col fs-col-right">' + rightHtml + '</div>' +
             '</div>' +
-            '<footer class="fs-privacy-foot">※ 개인정보 보호를 위해 헌금자 명단과 생일 명단은 공개 홈페이지 주보 미리보기에서 제외됩니다.</footer>' +
-          '</article>'
-        );
+            '<div class="b3-cover-motto">' + escapeHtml(motto1) + '<br>' + escapeHtml(motto2) + '</div>' +
+            (churchPhotoSrc ? '<img class="b3-cover-photo" src="' + escapeHtml(churchPhotoSrc) + '" alt="제주대광교회 전경" loading="lazy">' : '') +
+          '</div>' +
+          '<div>' +
+            '<div class="b3-cover-pastor">' + escapeHtml(pastorTitle) + ' ' + escapeHtml(pastorName) + '</div>' +
+            '<div class="b3-cover-pastor-en">' + escapeHtml(pastorEng) + '</div>' +
+            '<div class="b3-cover-info">' +
+              escapeHtml(address) + '<br>' +
+              '교회 ' + escapeHtml(phoneChurch) + ' · 사택 ' + escapeHtml(phoneManse) + '<br>' +
+              'Fax ' + escapeHtml(fax) +
+            '</div>' +
+            '<div class="b3-cover-bank">온라인 헌금: ' + escapeHtml(bank) + '</div>' +
+            '<div class="b3-cover-tag">' + escapeHtml(bottomTag) + '</div>' +
+          '</div>';
+
+        // 4) 내면 왼쪽: 주일대예배 + 섬기는 이들
+        var mw = (b.mainWorship && typeof b.mainWorship === 'object') ? b.mainWorship : {};
+        var mwItems = Array.isArray(mw.items) ? mw.items : [];
+        var mwRowsHtml = mwItems.length ? mwItems.map(function (it) {
+          if (!it) return '';
+          if (it.type === 'section') {
+            return '<div class="b3-order-sec">· ' + escapeHtml(it.name || '') + ' ·</div>';
+          }
+          return '<div class="b3-order-row">' +
+            '<span class="b3-order-name">' + (it.stand ? '<span class="b3-stand">▲</span>' : '') + escapeHtml(it.name || '') + '</span>' +
+            '<span class="b3-order-detail">' + escapeHtml(it.detail || '') + '</span>' +
+            '<span class="b3-order-who">' + escapeHtml(it.who || '') + '</span>' +
+          '</div>';
+        }).join('') : '<div class="b3-empty-msg">등록된 주일대예배 순서가 없습니다.</div>';
+
+        var servants = Array.isArray(def.servants) ? def.servants : [];
+        var bio = Array.isArray(def.pastorBio) ? def.pastorBio : [];
+        var servantsHtml = '<div class="b3-servants-box">' +
+          '<div class="b3-servants-list">' +
+            (servants.length ? servants.map(function (sv) {
+              return '<div><strong>' + escapeHtml(sv.role || '') + '</strong> : ' + escapeHtml(sv.names || '') + '</div>';
+            }).join('') : '') +
+            (bio.length ? '<div style="margin-top:5px;border-top:1px dotted #cbd5e1;padding-top:4px;color:#475569;">' + bio.map(escapeHtml).join('<br>') + '</div>' : '') +
+          '</div>' +
+          (pastorPhotoSrc ? '<img class="b3-pastor-thumb" src="' + escapeHtml(pastorPhotoSrc) + '" alt="담임목사" loading="lazy">' : '') +
+        '</div>';
+
+        var insideLeftHtml =
+          '<div class="b3-bar">주일대예배</div>' +
+          '<div class="b3-bar-sub"><span>' + escapeHtml(mw.time || '오전 11:00') + '</span><span>사회: ' + escapeHtml(mw.leader || '담임목사') + '</span></div>' +
+          '<div class="b3-order-legend">▲ 표는 일어서서</div>' +
+          '<div style="flex:1;">' + mwRowsHtml + '</div>' +
+          servantsHtml;
+
+        // 5) 내면 가운데: 주일오후예배 + 수요저녁예배 + 교구모임예배 + 예배·봉사위원
+        var af = (b.afternoonWorship && typeof b.afternoonWorship === 'object') ? b.afternoonWorship : {};
+        var afHtml = '';
+        if (af.enabled !== false) {
+          afHtml += '<div class="b3-bar">' + escapeHtml(af.title || '주일오후예배') + '</div>';
+          afHtml += '<div class="b3-bar-sub"><span>' + escapeHtml(af.time || '오후 1:30') + '</span><span>' + escapeHtml(af.leader || '') + '</span></div>';
+          if (af.subtitle) afHtml += '<div class="b3-mini-subtitle">' + escapeHtml(af.subtitle) + '</div>';
+          if (af.mode === 'event' && af.eventText) {
+            afHtml += '<div class="b3-event-box"><div class="b3-event-title">' + escapeHtml(af.eventText) + '</div>' +
+              (af.eventSub ? '<div class="b3-event-sub">' + escapeHtml(af.eventSub) + '</div>' : '') + '</div>';
+          } else if (Array.isArray(af.items) && af.items.length) {
+            afHtml += af.items.map(function (it) {
+              return '<div class="b3-mini-row"><span>' + escapeHtml(it.name || '') + '</span><span class="b3-mini-dots"></span><span>' + escapeHtml(it.who || '') + '</span></div>';
+            }).join('');
+          } else {
+            afHtml += '<div class="b3-empty-msg">등록된 순서가 없습니다.</div>';
+          }
+          if (af.note) afHtml += '<div style="font-size:9.5px;color:#475569;text-align:center;margin-top:3px;">' + escapeHtml(af.note) + '</div>';
+        }
+
+        var ww = (b.wednesdayWorship && typeof b.wednesdayWorship === 'object') ? b.wednesdayWorship : {};
+        var wwHtml = '<div class="b3-bar" style="margin-top:10px;">수요저녁예배</div>' +
+          '<div class="b3-bar-sub"><span>' + escapeHtml(ww.time || '오후 8:00') + '</span><span>인도: ' + escapeHtml(ww.leader || '담임목사') + '</span></div>' +
+          ((Array.isArray(ww.items) && ww.items.length) ? ww.items.map(function (it) {
+            return '<div class="b3-mini-row"><span>' + escapeHtml(it.name || '') + '</span><span class="b3-mini-dots"></span><span>' + escapeHtml(it.who || '') + '</span></div>';
+          }).join('') : '<div class="b3-empty-msg">등록된 순서가 없습니다.</div>') +
+          (ww.usherNote ? '<div style="font-size:9.5px;color:#1e3a8a;text-align:right;margin-top:3px;font-weight:600;">' + escapeHtml(ww.usherNote) + '</div>' : '');
+
+        var pw = (b.parishWorship && typeof b.parishWorship === 'object') ? b.parishWorship : {};
+        var pwRows = Array.isArray(pw.rows) ? pw.rows : [];
+        var pwLast = Array.isArray(pw.lastWeek) ? pw.lastWeek : [];
+        var pwHtml = '<div class="b3-bar" style="margin-top:10px;">교구모임예배</div>' +
+          '<div class="b3-bar-sub"><span>' + escapeHtml(pw.time || '오전 5:00') + '</span><span>' + escapeHtml(pw.leader || '') + '</span></div>' +
+          '<table class="b3-table"><thead><tr><th>교구</th><th>요일</th><th>장소</th><th>지난주</th></tr></thead><tbody>' +
+            (pwRows.length ? pwRows.map(function (r, idx) {
+              var lw = pwLast[idx];
+              var lwText = lw ? (escapeHtml(lw.home || '') + (lw.count ? ' (' + escapeHtml(lw.count) + ')' : '')) : '—';
+              return '<tr><td>' + escapeHtml(r.parish || '') + '</td><td>' + escapeHtml(r.day || '') + '</td><td>' + escapeHtml(r.home || '') + '</td><td>' + lwText + '</td></tr>';
+            }).join('') : '<tr><td colspan="4">등록된 교구 모임이 없습니다.</td></tr>') +
+          '</tbody></table>';
+
+        var vol = (b.volunteers && typeof b.volunteers === 'object') ? b.volunteers : {};
+        var uThis = vol.usherThisWeek || {};
+        var uNext = vol.usherNextWeek || {};
+        var volHtml = '<div class="b3-table-title" style="margin-top:8px;">예배 · 봉사 위원</div>' +
+          '<table class="b3-table"><tbody>' +
+            '<tr><th style="width:68px;">다음주 기도</th><td>주일: ' + escapeHtml(String(vol.nextPrayerSunday || '—').replace(/\n/g, ' ')) + ' / 수요: ' + escapeHtml(String(vol.nextPrayerWed || '—').replace(/\n/g, ' ')) + '</td></tr>' +
+            '<tr><th>안내 (금주)</th><td>2층 ' + escapeHtml(uThis.floor2 || '—') + ' · 1층 ' + escapeHtml(uThis.floor1 || '—') + ' · 주차 ' + escapeHtml(uThis.parking || '—') + ' · 식당 ' + escapeHtml(uThis.meal || '—') + '</td></tr>' +
+            '<tr><th>안내 (차주)</th><td>2층 ' + escapeHtml(uNext.floor2 || '—') + ' · 1층 ' + escapeHtml(uNext.floor1 || '—') + ' · 주차 ' + escapeHtml(uNext.parking || '—') + ' · 식당 ' + escapeHtml(uNext.meal || '—') + '</td></tr>' +
+          '</tbody></table>';
+
+        var insideCenterHtml = afHtml + wwHtml + pwHtml + volHtml;
+
+        // 6) 내면 오른쪽: 교회소식 + 중보/선교기도 + 생일(개인정보 보호) + 성가대 안내
+        var news = toList(b.announcements || b.news || b.churchNews || b.notices || b.notice);
+        var choirs = Array.isArray(def.choirs) ? def.choirs : [];
+        var insideRightHtml =
+          '<div class="b3-bar">교 회 소 식</div>' +
+          '<div class="b3-news-box">' +
+            (news.length
+              ? '<ol class="b3-news-list">' + news.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('') + '</ol>'
+              : '<div class="b3-empty-msg">등록된 교회소식이 없습니다.</div>') +
+            (b.welcomeMessage ? '<div class="b3-welcome-note">' + escapeHtml(b.welcomeMessage) + '</div>' : '') +
+          '</div>' +
+          '<div class="b3-bar-green">중보 · 선교 기도 제목</div>' +
+          '<div class="b3-prayer-box">' + escapeHtml(b.intercessoryPrayer || b.missionPrayer || '교회의 부흥과 성도들의 건강, 선교지를 위해 기도합니다.') + '</div>' +
+          '<div class="b3-bar-green">생일을 축하합니다</div>' +
+          '<div class="b3-privacy-box compact">' +
+            '<div class="b3-privacy-desc">🔒 개인정보 보호를 위해 <strong>생일 명단</strong>은<br>공개 홈페이지에 표시되지 않습니다.</div>' +
+          '</div>' +
+          (choirs.length ? (
+            '<table class="b3-table" style="margin-bottom:0;"><thead><tr><th>구분</th><th>성가대</th><th>지휘</th><th>반주</th></tr></thead><tbody>' +
+            choirs.map(function (c) {
+              return '<tr><td>' + escapeHtml(c.week || '') + '</td><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.conductor || '') + '</td><td>' + escapeHtml(c.accompanist || '') + '</td></tr>';
+            }).join('') +
+            '</tbody></table>'
+          ) : '');
+
+        var fullshot =
+          '<div class="b3-wrap">' +
+            '<div class="b3-sheet-box">' +
+              '<div class="b3-sheet-label"><span>1면 겉면 (바깥 3단) — 영혼의 양식 · 향기로운 예물 · 표지</span><span>A4 Landscape (297 × 210mm)</span></div>' +
+              '<div class="b3-sheet">' +
+                '<div class="b3-col"><div class="b3-sf-title"><span>' + escapeHtml(sfTitle) + '</span></div>' + sfHtml + verseHtml + '</div>' +
+                '<div class="b3-col">' + centerFrontHtml + '</div>' +
+                '<div class="b3-col b3-cover">' + coverHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="b3-sheet-box">' +
+              '<div class="b3-sheet-label"><span>2면 내면 (안쪽 3단) — 주일대예배 · 오후/수요/교구/봉사 · 교회소식/생일</span><span>A4 Landscape (297 × 210mm)</span></div>' +
+              '<div class="b3-sheet">' +
+                '<div class="b3-col">' + insideLeftHtml + '</div>' +
+                '<div class="b3-col">' + insideCenterHtml + '</div>' +
+                '<div class="b3-col">' + insideRightHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+            (affiliation ? '<div class="b3-foot-banner">' + escapeHtml(affiliation) + '</div>' : '') +
+            '<div style="text-align:center;font-size:11.5px;color:#64748b;padding:2px 8px;">🔒 개인정보 보호를 위해 <strong>향기로운 예물(헌금자 명단)</strong>과 <strong>생일 명단</strong>은 공개 홈페이지 미리보기에서 자동으로 제외됩니다.</div>' +
+          '</div>';
 
         byId('modalBody').innerHTML = fullshot;
       }
@@ -4935,56 +5319,66 @@
             : (state.prevBulletin && String(state.prevBulletin.issueId || state.prevBulletin.id) === String(issueId) ? state.prevBulletin : null)
         );
 
-        function tryFallbackLoadBulletin() {
-          google.script.run
-            .withSuccessHandler(function (res2) {
-              var ok2 = res2 && res2.ok !== false;
-              var loaded2 = ok2 ? (res2.bulletin || res2.data || (res2.issueId || res2.announcements ? res2 : null)) : null;
-              if (loaded2) {
-                renderBulletinModalContent(stripPrivateBulletinFields(loaded2));
-              } else if (cached) {
-                renderBulletinModalContent(cached);
-                showToast('저장된 요약 정보를 표시했습니다.');
-              } else {
-                byId('modalMeta').textContent = '주보 안내';
-                byId('modalTitle').textContent = '주보를 불러오지 못했습니다';
-                byId('modalBody').innerHTML = '<div class="modal-loading">잠시 후 다시 시도해 주세요.</div>';
-              }
-            })
-            .withFailureHandler(function () {
-              if (cached) {
-                renderBulletinModalContent(cached);
-                showToast('저장된 요약 정보를 표시했습니다.');
-              } else {
-                byId('modalMeta').textContent = '주보 안내';
-                byId('modalTitle').textContent = '주보를 불러오지 못했습니다';
-                byId('modalBody').innerHTML = '<div class="modal-loading">서버 연결 상태를 확인한 뒤 다시 시도해 주세요.</div>';
-              }
-            })
-            .loadBulletin(issueId);
+        function showModalError(msg) {
+          if (cached) {
+            renderBulletinModalContent(cached, state.defaults);
+            showToast('저장된 요약 정보를 표시했습니다.');
+          } else {
+            byId('modalMeta').textContent = '주보 안내';
+            byId('modalTitle').textContent = '주보를 불러오지 못했습니다';
+            byId('modalBody').innerHTML = '<div class="modal-loading">' + escapeHtml(msg || '서버 연결 상태를 확인한 뒤 다시 시도해 주세요.') + '</div>';
+          }
         }
 
-        if (state.isLive && typeof google !== 'undefined' && google.script && google.script.run) {
+        function setModalLoading() {
           byId('modalMeta').textContent = '불러오는 중';
-          byId('modalTitle').textContent = '주보 풀샷을 불러오고 있습니다...';
-          byId('modalBody').innerHTML = '<div class="modal-loading">잠시만 기다려 주세요...</div>';
+          byId('modalTitle').textContent = '주보 미리보기를 불러오고 있습니다...';
+          byId('modalBody').innerHTML = '<div class="modal-loading">실제 주보 데이터를 불러오고 있습니다. 잠시만 기다려 주세요...</div>';
+        }
 
+        if (state.isLive && hasGasRun()) {
+          setModalLoading();
           google.script.run
             .withSuccessHandler(function (res) {
               var ok = res && res.ok !== false;
               var loaded = ok ? (res.bulletin || res.data || (res.issueId || res.announcements ? res : null)) : null;
               if (loaded) {
-                renderBulletinModalContent(stripPrivateBulletinFields(loaded));
+                var def = (res && res.defaults) ? Object.assign({}, DEFAULT_DATA.defaults, res.defaults) : state.defaults;
+                renderBulletinModalContent(stripPrivateBulletinFields(loaded), def);
               } else {
-                tryFallbackLoadBulletin();
+                showModalError('해당 주보를 찾을 수 없습니다.');
               }
             })
             .withFailureHandler(function () {
-              tryFallbackLoadBulletin();
+              showModalError('서버 연결 상태를 확인한 뒤 다시 시도해 주세요.');
             })
             .loadPublicBulletin(issueId);
+          return;
+        }
+
+        if (state.isLive && hasApiUrl()) {
+          setModalLoading();
+          apiGetJson('loadPublicBulletin', { issueId: issueId })
+            .then(function (res) {
+              var ok = res && res.ok !== false;
+              var loaded = ok ? (res.bulletin || res.data || (res.issueId || res.announcements ? res : null)) : null;
+              if (loaded) {
+                var def = (res && res.defaults) ? Object.assign({}, DEFAULT_DATA.defaults, res.defaults) : state.defaults;
+                renderBulletinModalContent(stripPrivateBulletinFields(loaded), def);
+              } else {
+                showModalError((res && res.message) || '해당 주보를 찾을 수 없습니다.');
+              }
+            })
+            .catch(function () {
+              showModalError('주보 서버(BULLETIN_API_URL) 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+            });
+          return;
+        }
+
+        if (cached) {
+          renderBulletinModalContent(cached, state.defaults);
         } else {
-          renderBulletinModalContent(cached || {});
+          showModalError('index.html 상단의 BULLETIN_API_URL에 주보 관리 웹 앱(/exec) 주소를 입력해 주세요.');
         }
       }
 
@@ -5426,10 +5820,7 @@
       }
 
       function applyHomepagePayload(res) {
-        if (!res) {
-          renderSyncStatus(false, '기본 정보 표시');
-          return;
-        }
+        if (!res) return;
         state.isLive = true;
         if (res.defaults && typeof res.defaults === 'object') {
           state.defaults = Object.assign({}, DEFAULT_DATA.defaults, res.defaults);
@@ -5437,8 +5828,10 @@
         }
         var latestBulletin = res.bulletin || res.activeBulletin;
         if (latestBulletin && typeof latestBulletin === 'object') {
-          state.activeBulletin = stripPrivateBulletinFields(Object.assign({}, DEFAULT_DATA.activeBulletin, latestBulletin));
+          state.activeBulletin = stripPrivateBulletinFields(latestBulletin);
           renderActiveBulletin(state.activeBulletin);
+        } else {
+          renderActiveBulletin(null);
         }
         if (res.prevBulletin && typeof res.prevBulletin === 'object') {
           state.prevBulletin = stripPrivateBulletinFields(res.prevBulletin);
@@ -5446,34 +5839,34 @@
         }
         if (Array.isArray(res.bulletins)) {
           state.bulletins = res.bulletins;
-          renderBulletinList(state.bulletins);
           loadBulletinArchive();
-          if (!state.prevBulletin && res.bulletins.length > 1 && typeof google !== 'undefined' && google.script && google.script.run) {
+          if (!state.prevBulletin && res.bulletins.length > 1) {
             var activeId = state.activeBulletin ? String(state.activeBulletin.issueId || '') : '';
             var prevItem = res.bulletins.find(function (it) {
               return it && String(it.issueId || '').trim() && String(it.issueId || '').trim() !== activeId;
             });
             if (prevItem && prevItem.issueId) {
-              google.script.run
-                .withSuccessHandler(function (pr) {
-                  var pb = (pr && pr.ok !== false) ? (pr.bulletin || pr.data || null) : null;
-                  if (pb) {
-                    state.prevBulletin = stripPrivateBulletinFields(pb);
-                    renderPrevBulletinCard(state.prevBulletin);
-                  }
-                })
-                .withFailureHandler(function () {
-                  google.script.run
-                    .withSuccessHandler(function (pr2) {
-                      var pb2 = (pr2 && pr2.ok !== false) ? (pr2.bulletin || pr2.data || null) : null;
-                      if (pb2) {
-                        state.prevBulletin = stripPrivateBulletinFields(pb2);
-                        renderPrevBulletinCard(state.prevBulletin);
-                      }
-                    })
-                    .loadBulletin(prevItem.issueId);
-                })
-                .loadPublicBulletin(prevItem.issueId);
+              if (hasGasRun()) {
+                google.script.run
+                  .withSuccessHandler(function (pr) {
+                    var pb = (pr && pr.ok !== false) ? (pr.bulletin || pr.data || null) : null;
+                    if (pb) {
+                      state.prevBulletin = stripPrivateBulletinFields(pb);
+                      renderPrevBulletinCard(state.prevBulletin);
+                    }
+                  })
+                  .loadPublicBulletin(prevItem.issueId);
+              } else if (hasApiUrl()) {
+                apiGetJson('loadPublicBulletin', { issueId: prevItem.issueId })
+                  .then(function (pr) {
+                    var pb = (pr && pr.ok !== false) ? (pr.bulletin || pr.data || null) : null;
+                    if (pb) {
+                      state.prevBulletin = stripPrivateBulletinFields(pb);
+                      renderPrevBulletinCard(state.prevBulletin);
+                    }
+                  })
+                  .catch(function () {});
+              }
             }
           }
         }
@@ -5481,55 +5874,68 @@
       }
 
       function hydrateFromAppsScript() {
-        if (typeof google === 'undefined' || !google.script || !google.script.run) {
-          renderSyncStatus(false, '로컬 미리보기');
+        // 1순위: Google Apps Script 웹 앱 내부 환경 (google.script.run)
+        if (hasGasRun()) {
+          renderSyncStatus(false, '주보 불러오는 중...');
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (res && (res.defaults || res.bulletin || res.activeBulletin)) {
+                applyHomepagePayload(res);
+              } else {
+                state.isLive = false;
+                renderSyncStatus(false, '주보 연결 실패');
+                renderBulletinPlaceholder('주보 데이터를 불러오지 못했습니다', '잠시 후 다시 새로고침해 주세요.');
+              }
+            })
+            .withFailureHandler(function () {
+              state.isLive = false;
+              renderSyncStatus(false, '주보 연결 실패');
+              renderBulletinPlaceholder('주보 데이터를 불러오지 못했습니다', '잠시 후 다시 새로고침해 주세요.');
+            })
+            .getPublicHomepageData();
           return;
         }
-        renderSyncStatus(false, '주보 불러오는 중...');
 
-        google.script.run
-          .withSuccessHandler(function (res) {
-            if (res && res.defaults) {
-              applyHomepagePayload(res);
-            } else {
-              // Fallback to getInitialData() if payload is empty
-              google.script.run
-                .withSuccessHandler(applyHomepagePayload)
-                .withFailureHandler(function () {
-                  state.isLive = false;
-                  renderSyncStatus(false, '기본 정보 표시');
-                })
-                .getInitialData();
-            }
-          })
-          .withFailureHandler(function () {
-            try {
-              google.script.run
-                .withSuccessHandler(applyHomepagePayload)
-                .withFailureHandler(function () {
-                  state.isLive = false;
-                  renderSyncStatus(false, '기본 정보 표시');
-                })
-                .getInitialData();
-            } catch (e) {
+        // 2순위: Vercel / GitHub 등 외부 호스팅 환경 (BULLETIN_API_URL fetch)
+        if (hasApiUrl()) {
+          renderSyncStatus(false, '주보 불러오는 중...');
+          apiGetJson('publicHome')
+            .then(function (res) {
+              if (res && res.ok !== false && (res.defaults || res.bulletin || res.activeBulletin)) {
+                applyHomepagePayload(res);
+              } else {
+                throw new Error((res && res.message) || 'Empty payload');
+              }
+            })
+            .catch(function () {
               state.isLive = false;
-              renderSyncStatus(false, '기본 정보 표시');
-            }
-          })
-          .getPublicHomepageData();
+              renderSyncStatus(false, '연동 오류');
+              renderBulletinPlaceholder(
+                '주보 서버에 연결하지 못했습니다',
+                'BULLETIN_API_URL 주소와 Apps Script [새 버전] 배포(모든 사용자 접근 허용)를 확인해 주세요.'
+              );
+              var grid = byId('bulletinGrid');
+              if (grid) {
+                grid.innerHTML = '<div class="empty-state">주보 서버에 연결하지 못했습니다.<br>BULLETIN_API_URL 설정과 Apps Script 웹 앱 배포 권한(모든 사용자)을 확인해 주세요.</div>';
+              }
+            });
+          return;
+        }
+
+        // 미설정 상태: 더미 데이터 대신 명확한 안내 문구 표시
+        state.isLive = false;
+        renderSyncStatus(false, 'API 주소 미설정');
+        renderActiveBulletin(null);
+        loadBulletinArchive();
       }
 
-      // Initialize immediately with fallback defaults
+      // Initialize immediately (fixed church info only — NO dummy bulletins!)
       applyHeroBanner();
       applyDefaultPastorPhoto();
       applyDefaultMapImage();
       renderDefaults(state.defaults);
-      renderActiveBulletin(state.activeBulletin);
-      if (state.bulletins.length > 1) {
-        state.prevBulletin = state.bulletins[1];
-        renderPrevBulletinCard(state.prevBulletin);
-      }
-      renderBulletinList(state.bulletins);
+      renderActiveBulletin(null);
+      if (byId('prevWeekWrap')) byId('prevWeekWrap').style.display = 'none';
       setupUIEvents();
       setupScrollMotion();
       setupMobileEnhancements();
