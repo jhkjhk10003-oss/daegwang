@@ -1019,6 +1019,140 @@
       font-size: 12px;
       font-weight: 700;
     }
+    /* Bulletin Archive Search & Pagination */
+    .bulletin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 0 0 14px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bulletin-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bulletin-select {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--navy-950);
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      min-width: 112px;
+    }
+    .bulletin-select:focus {
+      outline: none;
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(43, 82, 140, 0.12);
+    }
+    .bulletin-search-form {
+      display: flex;
+      gap: 8px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .bulletin-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text-primary);
+      font-size: 14.5px;
+      font-family: inherit;
+    }
+    .bulletin-search-input:focus {
+      outline: none;
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(43, 82, 140, 0.12);
+    }
+    .bulletin-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--navy-900);
+      background: var(--navy-900);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .bulletin-btn:hover { background: var(--navy-950); }
+    .bulletin-btn-reset {
+      background: #fff;
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+    }
+    .bulletin-btn-reset:hover {
+      background: var(--navy-50);
+      color: var(--navy-950);
+    }
+    .bulletin-result-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 2px 14px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .bulletin-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 26px;
+    }
+    .bulletin-page-btn {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--navy-950);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .bulletin-page-btn:hover:not(:disabled) {
+      background: var(--navy-50);
+      border-color: var(--navy-700);
+    }
+    .bulletin-page-btn.active {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #fff;
+    }
+    .bulletin-page-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    @media (max-width: 640px) {
+      .bulletin-toolbar { padding: 12px; }
+      .bulletin-filters { width: 100%; }
+      .bulletin-select { flex: 1 1 0; min-width: 0; }
+      .bulletin-search-form { width: 100%; flex: 1 1 100%; }
+      .bulletin-btn { padding: 0 14px; }
+    }
     .bulletin-issue {
       color: var(--navy-700);
       background: var(--navy-50);
@@ -2977,7 +3111,36 @@
             <p class="section-sub">주보를 선택하시면 금주의 말씀, 주일대예배 설교 제목·본문, 교회소식을 확인하실 수 있습니다.</p>
           </div>
         </div>
+        <div class="bulletin-toolbar reveal reveal-delay-1" role="search" aria-label="지난 주보 검색 및 기간 필터">
+          <div class="bulletin-filters">
+            <select id="bulletinYearFilter" class="bulletin-select" aria-label="연도 선택">
+              <option value="">전체 연도</option>
+            </select>
+            <select id="bulletinMonthFilter" class="bulletin-select" aria-label="월 선택">
+              <option value="">전체 월</option>
+              <option value="01">1월</option>
+              <option value="02">2월</option>
+              <option value="03">3월</option>
+              <option value="04">4월</option>
+              <option value="05">5월</option>
+              <option value="06">6월</option>
+              <option value="07">7월</option>
+              <option value="08">8월</option>
+              <option value="09">9월</option>
+              <option value="10">10월</option>
+              <option value="11">11월</option>
+              <option value="12">12월</option>
+            </select>
+          </div>
+          <form class="bulletin-search-form" id="bulletinSearchForm">
+            <input type="search" id="bulletinSearchInput" class="bulletin-search-input" placeholder="설교제목·성경본문·날짜·공지 검색" aria-label="주보 검색어">
+            <button type="submit" class="bulletin-btn">검색</button>
+            <button type="button" class="bulletin-btn bulletin-btn-reset" id="bulletinResetBtn">초기화</button>
+          </form>
+        </div>
+        <div class="bulletin-result-meta" id="bulletinResultMeta"></div>
         <div class="bulletin-grid reveal reveal-delay-1" id="bulletinGrid"></div>
+        <nav class="bulletin-pagination" id="bulletinPagination" aria-label="주보 페이지 이동"></nav>
       </div>
     </section>
 
@@ -3801,14 +3964,133 @@
         byId('welcomeMessage').textContent = b.welcomeMessage || DEFAULT_DATA.activeBulletin.welcomeMessage;
       }
 
-      function renderBulletinList(list) {
-        var grid = byId('bulletinGrid');
-        if (!grid) return;
-        if (!Array.isArray(list) || list.length === 0) {
-          grid.innerHTML = '<div class="empty-state">아직 발행된 주보가 없습니다. 주보 관리 웹앱에서 주보를 등록하시면 자동으로 표시됩니다.</div>';
+      var bulletinArchive = {
+        q: '',
+        year: '',
+        month: '',
+        page: 1,
+        pageSize: 9,
+        total: 0,
+        totalPages: 1,
+        years: [],
+        initialized: false
+      };
+
+      function extractYearMonth_(dateStr) {
+        var m = String(dateStr || '').match(/(\d{4})[.\-/\s]*(\d{1,2})/);
+        if (!m) return { year: '', month: '' };
+        return {
+          year: m[1],
+          month: ('0' + parseInt(m[2], 10)).slice(-2)
+        };
+      }
+
+      function populateBulletinYearOptions(years) {
+        var sel = byId('bulletinYearFilter');
+        if (!sel) return;
+        var current = bulletinArchive.year;
+        var list = Array.isArray(years) ? years : [];
+        sel.innerHTML = '<option value="">전체 연도</option>' + list.map(function (y) {
+          var s = String(y);
+          return '<option value="' + escapeHtml(s) + '"' + (s === current ? ' selected' : '') + '>' + escapeHtml(s) + '년</option>';
+        }).join('');
+      }
+
+      function filterBulletinsLocally_(sourceList) {
+        var q = bulletinArchive.q.trim().toLowerCase();
+        var yf = bulletinArchive.year;
+        var mf = bulletinArchive.month;
+        var yearMap = {};
+        var matched = [];
+
+        (Array.isArray(sourceList) ? sourceList : []).forEach(function (item) {
+          var ym = extractYearMonth_(item.date || '');
+          var y = item.year || ym.year;
+          var mo = item.month || ym.month;
+          if (y) yearMap[y] = true;
+          if (yf && y !== yf) return;
+          if (mf && mo !== mf) return;
+
+          if (q) {
+            var news = Array.isArray(item.announcements) ? item.announcements.join(' ') : String(item.announcements || '');
+            var hay = [
+              item.issueId, item.issueNo, item.date,
+              item.title, item.sermonTitle, item.sermonScripture,
+              item.weeklyVerseRef, item.weeklyVerseText, news
+            ].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return;
+          }
+          matched.push(item);
+        });
+
+        var years = Object.keys(yearMap).sort(function (a, b) { return a < b ? 1 : -1; });
+        var total = matched.length;
+        var totalPages = Math.max(1, Math.ceil(total / bulletinArchive.pageSize));
+        var safePage = Math.min(bulletinArchive.page, totalPages);
+        var start = (safePage - 1) * bulletinArchive.pageSize;
+        return {
+          items: matched.slice(start, start + bulletinArchive.pageSize),
+          total: total,
+          page: safePage,
+          totalPages: totalPages,
+          years: years
+        };
+      }
+
+      function renderBulletinPagination(page, totalPages) {
+        var nav = byId('bulletinPagination');
+        if (!nav) return;
+        if (!totalPages || totalPages <= 1) {
+          nav.innerHTML = '';
           return;
         }
-        var items = list.slice(0, 9);
+        var html = '';
+        html += '<button type="button" class="bulletin-page-btn" data-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>이전</button>';
+        var start = Math.max(1, page - 2);
+        var end = Math.min(totalPages, start + 4);
+        if (end - start < 4) start = Math.max(1, end - 4);
+        for (var p = start; p <= end; p++) {
+          html += '<button type="button" class="bulletin-page-btn' + (p === page ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>';
+        }
+        html += '<button type="button" class="bulletin-page-btn" data-page="' + (page + 1) + '"' + (page >= totalPages ? ' disabled' : '') + '>다음</button>';
+        nav.innerHTML = html;
+
+        nav.querySelectorAll('.bulletin-page-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (btn.disabled) return;
+            var next = parseInt(btn.getAttribute('data-page'), 10);
+            if (!next || next === bulletinArchive.page) return;
+            bulletinArchive.page = next;
+            loadBulletinArchive();
+            var sec = byId('bulletins');
+            if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function renderBulletinResultMeta(total, page, totalPages) {
+        var meta = byId('bulletinResultMeta');
+        if (!meta) return;
+        var hasFilter = Boolean(bulletinArchive.q || bulletinArchive.year || bulletinArchive.month);
+        var label = hasFilter
+          ? ('검색 결과 총 ' + total + '건')
+          : ('전체 등록 주보 총 ' + total + '건');
+        var pageText = totalPages > 1 ? (' · ' + page + ' / ' + totalPages + ' 페이지') : '';
+        meta.innerHTML = '<span>' + label + pageText + '</span>';
+      }
+
+      function renderBulletinGridItems(items) {
+        var grid = byId('bulletinGrid');
+        if (!grid) return;
+        if (!Array.isArray(items) || items.length === 0) {
+          var hasFilter = Boolean(bulletinArchive.q || bulletinArchive.year || bulletinArchive.month);
+          grid.innerHTML = '<div class="empty-state">' + (
+            hasFilter
+              ? '조건에 맞는 주보가 없습니다. 검색어나 연도/월 필터를 변경해 보세요.'
+              : '아직 발행된 주보가 없습니다. 주보 관리 웹앱에서 주보를 등록하시면 자동으로 표시됩니다.'
+          ) + '</div>';
+          return;
+        }
         grid.innerHTML = items.map(function (item, idx) {
           var issueId = item.issueId || item.id || ('item-' + idx);
           var issueNo = item.issueNo ? (String(item.issueNo).indexOf('호') !== -1 || String(item.issueNo).indexOf('주보') !== -1 ? String(item.issueNo) : '제' + item.issueNo + '호') : '주보';
@@ -3833,6 +4115,104 @@
             openBulletinModal(btn.getAttribute('data-issue-id'));
           });
         });
+      }
+
+      function renderBulletinList(list) {
+        var res = filterBulletinsLocally_(list);
+        bulletinArchive.total = res.total;
+        bulletinArchive.page = res.page;
+        bulletinArchive.totalPages = res.totalPages;
+        if (res.years.length) {
+          bulletinArchive.years = res.years;
+          populateBulletinYearOptions(res.years);
+        }
+        renderBulletinResultMeta(res.total, res.page, res.totalPages);
+        renderBulletinGridItems(res.items);
+        renderBulletinPagination(res.page, res.totalPages);
+      }
+
+      function loadBulletinArchive() {
+        var grid = byId('bulletinGrid');
+        if (!state.isLive || typeof google === 'undefined' || !google.script || !google.script.run) {
+          renderBulletinList(state.bulletins);
+          return;
+        }
+        if (grid) {
+          grid.innerHTML = '<div class="empty-state">주보 목록을 불러오는 중입니다...</div>';
+        }
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (!res || !res.ok || !Array.isArray(res.items)) {
+              renderBulletinList(state.bulletins);
+              return;
+            }
+            bulletinArchive.total = res.total || res.items.length;
+            bulletinArchive.page = res.page || 1;
+            bulletinArchive.totalPages = res.totalPages || 1;
+            if (Array.isArray(res.years)) {
+              bulletinArchive.years = res.years;
+              populateBulletinYearOptions(res.years);
+            }
+            renderBulletinResultMeta(bulletinArchive.total, bulletinArchive.page, bulletinArchive.totalPages);
+            renderBulletinGridItems(res.items);
+            renderBulletinPagination(bulletinArchive.page, bulletinArchive.totalPages);
+          })
+          .withFailureHandler(function () {
+            // Fallback to local filtering over already loaded list (old Code.gs compatibility)
+            renderBulletinList(state.bulletins);
+          })
+          .searchPublicBulletins({
+            q: bulletinArchive.q,
+            year: bulletinArchive.year,
+            month: bulletinArchive.month,
+            page: bulletinArchive.page,
+            pageSize: bulletinArchive.pageSize
+          });
+      }
+
+      function setupBulletinSearch() {
+        if (bulletinArchive.initialized) return;
+        bulletinArchive.initialized = true;
+        var form = byId('bulletinSearchForm');
+        var input = byId('bulletinSearchInput');
+        var yearSel = byId('bulletinYearFilter');
+        var monthSel = byId('bulletinMonthFilter');
+        var resetBtn = byId('bulletinResetBtn');
+
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            bulletinArchive.q = input ? input.value.trim() : '';
+            bulletinArchive.page = 1;
+            loadBulletinArchive();
+          });
+        }
+        if (yearSel) {
+          yearSel.addEventListener('change', function () {
+            bulletinArchive.year = yearSel.value;
+            bulletinArchive.page = 1;
+            loadBulletinArchive();
+          });
+        }
+        if (monthSel) {
+          monthSel.addEventListener('change', function () {
+            bulletinArchive.month = monthSel.value;
+            bulletinArchive.page = 1;
+            loadBulletinArchive();
+          });
+        }
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            bulletinArchive.q = '';
+            bulletinArchive.year = '';
+            bulletinArchive.month = '';
+            bulletinArchive.page = 1;
+            if (input) input.value = '';
+            if (yearSel) yearSel.value = '';
+            if (monthSel) monthSel.value = '';
+            loadBulletinArchive();
+          });
+        }
       }
 
       function renderBulletinModalContent(data) {
@@ -3910,10 +4290,18 @@
               renderBulletinModalContent(loaded);
             })
             .withFailureHandler(function () {
-              renderBulletinModalContent(cached);
-              showToast('저장된 요약 정보를 표시했습니다.');
+              google.script.run
+                .withSuccessHandler(function (res2) {
+                  var loaded2 = (res2 && (res2.bulletin || res2.data || res2)) || cached;
+                  renderBulletinModalContent(loaded2);
+                })
+                .withFailureHandler(function () {
+                  renderBulletinModalContent(cached);
+                  showToast('저장된 요약 정보를 표시했습니다.');
+                })
+                .loadBulletin(issueId);
             })
-            .loadBulletin(issueId);
+            .loadPublicBulletin(issueId);
         } else {
           renderBulletinModalContent(cached);
         }
@@ -4374,6 +4762,7 @@
         if (Array.isArray(res.bulletins)) {
           state.bulletins = res.bulletins;
           renderBulletinList(state.bulletins);
+          loadBulletinArchive();
         }
         renderSyncStatus(true, '실시간 주보 연동');
       }
@@ -4428,6 +4817,7 @@
       setupScrollMotion();
       setupMobileEnhancements();
       setupSpaceGallery();
+      setupBulletinSearch();
       hydrateFromAppsScript();
     })();
   </script>
