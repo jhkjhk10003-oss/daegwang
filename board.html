@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>자유게시판 | 제주대광교회</title>
+  <meta name="description" content="대한예수교장로회 제주대광교회 자유게시판 — 성도 나눔, 기도 요청, 문의(비공개 비밀글 지원)">
+  <meta name="theme-color" content="#1a3658">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #0d1f35;
+      --navy-900: #1a3658;
+      --navy-800: #23456e;
+      --navy-700: #2b528c;
+      --navy-100: #e6edf6;
+      --navy-50: #f1f5fb;
+      --gold-600: #9d7229;
+      --gold-500: #c09343;
+      --gold-100: #f7f0e0;
+      --bg-page: #f6f8fb;
+      --bg-white: #ffffff;
+      --border: #e3e9f1;
+      --border-strong: #c8d3e1;
+      --text-primary: #0f1c2e;
+      --text-secondary: #435368;
+      --text-muted: #64748b;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --shadow-xs: 0 1px 3px rgba(13, 31, 53, 0.04);
+      --shadow-sm: 0 6px 20px rgba(13, 31, 53, 0.06);
+      --shadow-md: 0 16px 40px rgba(13, 31, 53, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --container: 980px;
+      --header-h: 68px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.62;
+      overflow-x: clip;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-denom { font-size: 10.5px; font-weight: 600; color: var(--gold-600); line-height: 1.1; }
+    .brand-name { font-size: 16px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; line-height: 1.25; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--navy-900); color: #fff; }
+    .btn-primary:hover { background: var(--navy-950); }
+    .btn-outline { background: #fff; color: var(--navy-900); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--navy-50); border-color: var(--navy-700); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { min-height: 38px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+    .btn-admin {
+      min-height: 38px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+    }
+    .btn-admin.active {
+      background: var(--gold-100);
+      border-color: var(--gold-500);
+      color: var(--gold-600);
+    }
+
+    /* Hero Strip */
+    .page-head {
+      padding: 36px 0 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--navy-700);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .eyebrow::before { content: ''; width: 16px; height: 2px; background: var(--gold-500); border-radius: 2px; }
+    .page-title { margin: 0; font-size: clamp(24px, 3.6vw, 32px); font-weight: 800; letter-spacing: -0.03em; color: var(--navy-950); }
+    .page-sub { margin: 8px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+
+    /* Setup Banner */
+    .setup-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .setup-banner.show { display: block; }
+    .setup-banner strong { display: block; margin-bottom: 4px; font-size: 15px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-form {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      max-width: 420px;
+      min-width: 0;
+    }
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--navy-700);
+      box-shadow: 0 0 0 3px rgba(43, 82, 140, 0.12);
+    }
+    .textarea { resize: vertical; min-height: 150px; line-height: 1.65; }
+
+    /* Board Card / Table */
+    .board-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+    .board-head {
+      display: grid;
+      grid-template-columns: 64px 1fr 110px 130px;
+      gap: 10px;
+      padding: 13px 20px;
+      background: var(--navy-50);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-800);
+      text-align: center;
+    }
+    .board-head .col-title { text-align: left; }
+    .board-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 110px 130px;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      padding: 16px 20px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+    .board-row:last-child { border-bottom: 0; }
+    .board-row:hover { background: #f9fbfe; }
+    .cell-no { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .cell-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-950);
+    }
+    .title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .lock-icon { font-size: 14px; flex-shrink: 0; }
+    .reply-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-700);
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      flex-shrink: 0;
+    }
+    .cell-author { text-align: center; font-size: 13.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cell-date { text-align: center; font-size: 12.5px; color: var(--text-muted); }
+    .board-empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+    .board-meta-mobile { display: none; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 22px 0 48px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .page-btn.active { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(13, 31, 53, 0.54);
+      backdrop-filter: blur(3px);
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 660px;
+      max-height: calc(100dvh - 32px);
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-dialog.narrow { max-width: 420px; }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: #fbfdff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-eyebrow { font-size: 11.5px; font-weight: 700; color: var(--gold-600); margin-bottom: 3px; }
+    .modal-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--navy-950); overflow-wrap: anywhere; }
+    .modal-close {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: #fbfdff;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Form Fields */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--navy-900); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy-900);
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--navy-900); }
+    .hint { font-size: 12.5px; color: var(--text-muted); margin: 0; }
+
+    /* Post Detail & Replies */
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .post-content {
+      font-size: 15px;
+      line-height: 1.76;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: 80px;
+    }
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .replies-box {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .replies-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--navy-950); }
+    .reply-item {
+      padding: 13px 14px;
+      border-radius: 11px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .reply-item.admin {
+      background: #fdfaf3;
+      border-color: #ead9b4;
+    }
+    .reply-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .reply-author { font-weight: 700; color: var(--navy-950); display: inline-flex; align-items: center; gap: 6px; }
+    .admin-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--gold-100);
+      border: 1px solid var(--gold-500);
+      color: var(--gold-600);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .reply-text { font-size: 14px; line-height: 1.62; color: var(--text-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reply-del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .reply-del-btn:hover { background: var(--danger-bg); color: var(--danger); }
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--navy-50);
+      border: 1px solid var(--navy-100);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--navy-950);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 26px 0;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--navy-950);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 300;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 720px) {
+      .board-head { display: none; }
+      .board-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 15px 16px;
+      }
+      .cell-no, .cell-author, .cell-date { display: none; }
+      .board-meta-mobile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+      .title-text { white-space: normal; line-height: 1.42; }
+      .field-row { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search-form { max-width: none; }
+      .modal-header, .modal-body, .modal-foot { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="https://daegwang.vercel.app/" class="brand" aria-label="제주대광교회 홈으로">
+        <span class="brand-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18"/><path d="M6 9h12"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-denom" style="display:block;">대한예수교장로회</span>
+          <span class="brand-name" style="display:block;">제주대광교회</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn-admin" id="adminToggleBtn">관리자</button>
+        <a href="https://daegwang.vercel.app/" class="btn btn-outline btn-sm">홈으로</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <span class="eyebrow">COMMUNITY BOARD</span>
+      <h1 class="page-title">자유게시판</h1>
+      <p class="page-sub">성도님들의 따뜻한 나눔, 기도 요청, 문의 글을 남겨 주세요. 🔒 비공개 글은 작성자와 관리자만 열람할 수 있습니다.</p>
+    </section>
+
+    <div class="setup-banner" id="setupBanner">
+      <strong>게시판 서버 주소(API_URL) 연결이 필요합니다.</strong>
+      <code>board.html</code> 상단의 <code>BOARD_CONFIG.API_URL</code>에 <code>Board_Code.gs</code> 배포 URL(<code>https://script.google.com/macros/s/.../exec</code>)을 붙여 넣어 주세요.
+      연결 방법은 함께 제공된 <strong>적용안내.md</strong>에서 1분 만에 확인하실 수 있습니다.
+    </div>
+
+    <div class="toolbar">
+      <form class="search-form" id="searchForm">
+        <input type="search" class="input" id="searchInput" placeholder="제목 또는 작성자 검색" aria-label="제목 또는 작성자 검색">
+        <button type="submit" class="btn btn-outline">검색</button>
+      </form>
+      <button type="button" class="btn btn-primary" id="openWriteBtn">글쓰기</button>
+    </div>
+
+    <div class="board-card" aria-live="polite">
+      <div class="board-head">
+        <div>번호</div>
+        <div class="col-title">제목</div>
+        <div>작성자</div>
+        <div>작성일</div>
+      </div>
+      <div id="boardList">
+        <div class="board-empty">게시글을 불러오는 중입니다...</div>
+      </div>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 제주대광교회 (Jeju Dae Kwang Presbyterian Church) · 064-713-2109
+    </div>
+  </footer>
+
+  <!-- Write / Edit Post Modal -->
+  <div class="modal-backdrop" id="writeModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="writeModalEyebrow">NEW POST</div>
+          <h2 class="modal-title" id="writeModalTitle">새 글 작성</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="writeModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="postForm" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+        <div class="modal-body">
+          <div class="field-row">
+            <div class="field">
+              <label for="postAuthor">작성자 *</label>
+              <input type="text" class="input" id="postAuthor" maxlength="30" required placeholder="이름 또는 닉네임">
+            </div>
+            <div class="field">
+              <label for="postPassword" id="postPwLabel">글 비밀번호 (4자 이상) *</label>
+              <input type="password" class="input" id="postPassword" required placeholder="수정·삭제·비밀글 열람용">
+            </div>
+          </div>
+          <div class="field" id="writePinField" style="display:none;">
+            <label for="postWritePin">글쓰기 공동 비밀번호(PIN) *</label>
+            <input type="password" class="input" id="postWritePin" placeholder="교회 공동 PIN 입력">
+          </div>
+          <div class="field">
+            <label for="postTitle">제목 *</label>
+            <input type="text" class="input" id="postTitle" maxlength="120" required placeholder="제목을 입력해 주세요">
+          </div>
+          <div class="field">
+            <label for="postContent">내용 *</label>
+            <textarea class="textarea" id="postContent" maxlength="4000" required placeholder="나누고 싶은 이야기나 기도 제목을 입력해 주세요"></textarea>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="postPrivate">
+            <span>🔒 비공개(비밀글)로 작성 — 작성자 본인과 관리자만 열람 가능</span>
+          </label>
+          <p class="hint">비밀번호는 암호화(SHA-256)되어 서버에 저장되며, 본인 확인과 비밀글 열람에만 사용됩니다.</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="writeModal">취소</button>
+          <button type="submit" class="btn btn-primary" id="postSubmitBtn">등록하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Read Post + Replies Modal -->
+  <div class="modal-backdrop" id="readModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="readModalTitle">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <div class="modal-eyebrow" id="readModalEyebrow">게시글 보기</div>
+          <h2 class="modal-title" id="readModalTitle">제목</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="readModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="readModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Password Prompt Modal -->
+  <div class="modal-backdrop" id="pwModal" aria-hidden="true">
+    <div class="modal-dialog narrow" role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="pwModalEyebrow">비밀번호 확인</div>
+          <h2 class="modal-title" id="pwModalTitle">비밀번호 입력</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="pwModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="pwForm">
+        <div class="modal-body">
+          <p class="hint" id="pwModalDesc" style="font-size:14px; color:var(--text-secondary);">비밀번호를 입력해 주세요.</p>
+          <div class="field">
+            <label for="pwInput">비밀번호</label>
+            <input type="password" class="input" id="pwInput" required placeholder="비밀번호 입력" autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" data-close="pwModal">취소</button>
+          <button type="submit" class="btn btn-primary" id="pwSubmitBtn">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ===================== [여기에 URL 한 줄만 붙여넣으세요] ===================== */
+    var BOARD_CONFIG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbwqZ-zuXbxCv8MLIBKIuvaVuaLdaCVogSOazGPnvyeOSowlJK6mkdyNKu-5G-DoktnABw/exec',
+      HOME_URL: 'https://daegwang.vercel.app/',
+      PAGE_SIZE: 10
+    };
+    /* ============================================================================ */
+
+    (function () {
+      'use strict';
+
+      var state = {
+        page: 1,
+        q: '',
+        requiresWritePin: false,
+        adminPassword: sessionStorage.getItem('dk_board_admin_pw') || '',
+        editingPost: null,
+        activePost: null,
+        activePostPassword: '',
+        pwCallback: null
+      };
+
+      function byId(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isConfigured() {
+        var u = String(BOARD_CONFIG.API_URL || '').trim();
+        return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(u);
+      }
+
+      function showToast(msg) {
+        var el = byId('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove('show'); }, 2500);
+      }
+
+      function openModal(id) {
+        var m = byId(id);
+        if (!m) return;
+        m.classList.add('open');
+        m.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(id) {
+        var m = byId(id);
+        if (!m) return;
+        m.classList.remove('open');
+        m.setAttribute('aria-hidden', 'true');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function apiPost(payload) {
+        if (!isConfigured()) {
+          return Promise.resolve({ ok: false, unconfigured: true, message: '게시판 서버 주소(API_URL)가 아직 연결되지 않았습니다.' });
+        }
+        return fetch(BOARD_CONFIG.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.json();
+        });
+      }
+
+      function updateAdminUI() {
+        var btn = byId('adminToggleBtn');
+        if (!btn) return;
+        var active = Boolean(state.adminPassword);
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '관리자 ✓' : '관리자';
+      }
+
+      function promptPassword(opts) {
+        byId('pwModalEyebrow').textContent = opts.eyebrow || '비밀번호 확인';
+        byId('pwModalTitle').textContent = opts.title || '비밀번호 입력';
+        byId('pwModalDesc').textContent = opts.desc || '비밀번호를 입력해 주세요.';
+        byId('pwSubmitBtn').textContent = opts.buttonText || '확인';
+        byId('pwInput').value = '';
+        state.pwCallback = opts.onSubmit;
+        openModal('pwModal');
+        setTimeout(function () { byId('pwInput').focus(); }, 60);
+      }
+
+      function renderList(data) {
+        var box = byId('boardList');
+        var pag = byId('pagination');
+        if (!data.items || !data.items.length) {
+          box.innerHTML = '<div class="board-empty">' + (state.q ? '검색 결과가 없습니다.' : '아직 등록된 글이 없습니다. 첫 번째 글을 남겨 보세요.') + '</div>';
+          pag.innerHTML = '';
+          return;
+        }
+        box.innerHTML = data.items.map(function (it) {
+          var lock = it.isPrivate ? '<span class="lock-icon" title="비공개 비밀글">🔒</span>' : '';
+          var replyBadge = it.replyCount > 0 ? '<span class="reply-badge">답글 ' + it.replyCount + '</span>' : '';
+          var dateShort = String(it.createdAt || '').slice(0, 10);
+          return (
+            '<button type="button" class="board-row" data-id="' + escapeHtml(it.id) + '" data-private="' + (it.isPrivate ? '1' : '0') + '">' +
+              '<div class="cell-no">' + escapeHtml(it.no) + '</div>' +
+              '<div class="cell-title">' +
+                lock +
+                '<span class="title-text">' + escapeHtml(it.title) + '</span>' +
+                replyBadge +
+              '</div>' +
+              '<div class="cell-author">' + escapeHtml(it.author) + '</div>' +
+              '<div class="cell-date">' + escapeHtml(dateShort) + '</div>' +
+              '<div class="board-meta-mobile">' +
+                '<span>' + escapeHtml(it.author) + '</span>' +
+                '<span>·</span>' +
+                '<span>' + escapeHtml(dateShort) + '</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        box.querySelectorAll('.board-row').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            var isPriv = btn.getAttribute('data-private') === '1';
+            openPost(id, isPriv);
+          });
+        });
+
+        var pHtml = '';
+        pHtml += '<button type="button" class="page-btn" data-p="' + (data.page - 1) + '"' + (data.page <= 1 ? ' disabled' : '') + '>이전</button>';
+        for (var p = 1; p <= data.totalPages; p++) {
+          pHtml += '<button type="button" class="page-btn' + (p === data.page ? ' active' : '') + '" data-p="' + p + '">' + p + '</button>';
+        }
+        pHtml += '<button type="button" class="page-btn" data-p="' + (data.page + 1) + '"' + (data.page >= data.totalPages ? ' disabled' : '') + '>다음</button>';
+        pag.innerHTML = pHtml;
+        pag.querySelectorAll('.page-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var target = Number(b.getAttribute('data-p'));
+            if (target >= 1 && target <= data.totalPages && target !== state.page) {
+              state.page = target;
+              loadList();
+            }
+          });
+        });
+      }
+
+      function loadList() {
+        if (!isConfigured()) {
+          byId('setupBanner').classList.add('show');
+          byId('boardList').innerHTML = '<div class="board-empty">상단 안내에 따라 <strong>API_URL</strong>을 연결하면 게시글 목록이 표시됩니다.</div>';
+          byId('pagination').innerHTML = '';
+          return;
+        }
+        byId('setupBanner').classList.remove('show');
+        byId('boardList').innerHTML = '<div class="board-empty">게시글을 불러오는 중입니다...</div>';
+
+        apiPost({
+          action: 'list',
+          page: state.page,
+          pageSize: BOARD_CONFIG.PAGE_SIZE,
+          q: state.q
+        }).then(function (res) {
+          if (!res || !res.ok) {
+            byId('boardList').innerHTML = '<div class="board-empty">' + escapeHtml((res && res.message) || '목록을 불러오지 못했습니다.') + '</div>';
+            return;
+          }
+          state.requiresWritePin = Boolean(res.requiresWritePin);
+          renderList(res);
+        }).catch(function () {
+          byId('boardList').innerHTML = '<div class="board-empty">네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.</div>';
+        });
+      }
+
+      function openPost(id, isPrivate, suppliedPw) {
+        if (isPrivate && !state.adminPassword && !suppliedPw) {
+          promptPassword({
+            eyebrow: '🔒 비공개 글 열람',
+            title: '비밀번호를 입력해 주세요',
+            desc: '작성자 비밀번호 또는 관리자 비밀번호를 입력하면 내용을 확인할 수 있습니다.',
+            buttonText: '열람하기',
+            onSubmit: function (pw) {
+              closeModal('pwModal');
+              openPost(id, true, pw);
+            }
+          });
+          return;
+        }
+
+        byId('readModalEyebrow').textContent = '불러오는 중';
+        byId('readModalTitle').textContent = '게시글 조회';
+        byId('readModalBody').innerHTML = '<div class="board-empty" style="padding:30px 0;">잠시만 기다려 주세요...</div>';
+        openModal('readModal');
+
+        apiPost({
+          action: 'read',
+          id: id,
+          password: suppliedPw || '',
+          adminPassword: state.adminPassword || ''
+        }).then(function (res) {
+          if (!res || !res.ok) {
+            closeModal('readModal');
+            if (res && res.needAuth) {
+              showToast(res.message || '비밀번호가 일치하지 않습니다.');
+              promptPassword({
+                eyebrow: '🔒 비공개 글 열람',
+                title: '비밀번호 확인',
+                desc: res.message || '비밀번호를 다시 입력해 주세요.',
+                buttonText: '열람하기',
+                onSubmit: function (pw) {
+                  closeModal('pwModal');
+                  openPost(id, true, pw);
+                }
+              });
+            } else {
+              showToast((res && res.message) || '글을 불러오지 못했습니다.');
+            }
+            return;
+          }
+          state.activePost = res.post;
+          state.activePostPassword = suppliedPw || '';
+          renderPostDetail(res.post, res.replies || [], Boolean(res.isAdmin));
+        }).catch(function () {
+          closeModal('readModal');
+          showToast('네트워크 오류가 발생했습니다.');
+        });
+      }
+
+      function renderPostDetail(post, replies, isAdminSession) {
+        byId('readModalEyebrow').textContent = post.isPrivate ? '🔒 비공개 글' : '공개 글';
+        byId('readModalTitle').textContent = post.title;
+
+        var repliesHtml = replies.length
+          ? replies.map(function (r) {
+              return (
+                '<div class="reply-item' + (r.isAdmin ? ' admin' : '') + '">' +
+                  '<div class="reply-top">' +
+                    '<span class="reply-author">' +
+                      escapeHtml(r.author) +
+                      (r.isAdmin ? '<span class="admin-badge">관리자</span>' : '') +
+                      ' <span style="font-weight:400; color:var(--text-muted);">· ' + escapeHtml(r.createdAt) + '</span>' +
+                    '</span>' +
+                    '<button type="button" class="reply-del-btn" data-reply-id="' + escapeHtml(r.id) + '">삭제</button>' +
+                  '</div>' +
+                  '<div class="reply-text">' + escapeHtml(r.content) + '</div>' +
+                '</div>'
+              );
+            }).join('')
+          : '<p class="hint">아직 등록된 답글이 없습니다.</p>';
+
+        var showPin = state.requiresWritePin && !state.adminPassword && !post.isPrivate;
+        var html =
+          '<div class="post-meta">' +
+            '<span>작성자: <strong>' + escapeHtml(post.author) + '</strong></span>' +
+            '<span>작성일: ' + escapeHtml(post.createdAt) + '</span>' +
+            (post.updatedAt && post.updatedAt !== post.createdAt ? '<span>수정: ' + escapeHtml(post.updatedAt) + '</span>' : '') +
+          '</div>' +
+          '<div class="post-content">' + escapeHtml(post.content) + '</div>' +
+          '<div class="post-actions">' +
+            '<button type="button" class="btn btn-outline btn-sm" id="editPostBtn">수정</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" id="deletePostBtn">삭제</button>' +
+          '</div>' +
+          '<div class="replies-box">' +
+            '<h3 class="replies-title">답글 (' + replies.length + ')</h3>' +
+            '<div id="repliesList">' + repliesHtml + '</div>' +
+            '<form class="reply-form" id="replyForm">' +
+              '<div class="field-row">' +
+                '<input type="text" class="input" id="replyAuthor" maxlength="30" required placeholder="작성자" value="' + (state.adminPassword ? '관리자' : '') + '">' +
+                (state.adminPassword
+                  ? '<input type="text" class="input" id="replyPassword" value="" placeholder="관리자 작성 (비밀번호 불필요)" disabled>'
+                  : '<input type="password" class="input" id="replyPassword" required placeholder="삭제용 비밀번호 (4자 이상)">') +
+              '</div>' +
+              (showPin ? '<input type="password" class="input" id="replyWritePin" required placeholder="공동 비밀번호(PIN)">' : '') +
+              '<textarea class="textarea" id="replyContent" maxlength="1000" required style="min-height:84px;" placeholder="' + (post.isPrivate ? '비공개 글 답글 작성 (작성자·관리자 전용)' : '따뜻한 답글을 남겨 주세요') + '"></textarea>' +
+              '<div style="display:flex; justify-content:flex-end;">' +
+                '<button type="submit" class="btn btn-primary btn-sm">답글 등록</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>';
+
+        byId('readModalBody').innerHTML = html;
+
+        // Bind edit / delete post
+        byId('editPostBtn').addEventListener('click', function () {
+          if (state.adminPassword || state.activePostPassword) {
+            openEditModal(post, state.activePostPassword);
+          } else {
+            promptPassword({
+              eyebrow: '글 수정',
+              title: '작성자 비밀번호 확인',
+              desc: '이 글을 작성할 때 입력한 비밀번호를 입력해 주세요.',
+              buttonText: '수정하기',
+              onSubmit: function (pw) {
+                closeModal('pwModal');
+                openEditModal(post, pw);
+              }
+            });
+          }
+        });
+
+        byId('deletePostBtn').addEventListener('click', function () {
+          function doDelete(pw) {
+            if (!confirm('이 게시글과 연결된 답글을 모두 삭제하시겠습니까?')) return;
+            apiPost({
+              action: 'deletepost',
+              id: post.id,
+              password: pw || '',
+              adminPassword: state.adminPassword || ''
+            }).then(function (res) {
+              if (!res || !res.ok) {
+                showToast((res && res.message) || '삭제에 실패했습니다.');
+                return;
+              }
+              showToast('게시글이 삭제되었습니다.');
+              closeModal('readModal');
+              loadList();
+            });
+          }
+          if (state.adminPassword || state.activePostPassword) {
+            doDelete(state.activePostPassword);
+          } else {
+            promptPassword({
+              eyebrow: '글 삭제',
+              title: '작성자 비밀번호 확인',
+              desc: '삭제하려면 글 비밀번호 또는 관리자 비밀번호를 입력해 주세요.',
+              buttonText: '삭제하기',
+              onSubmit: function (pw) {
+                closeModal('pwModal');
+                doDelete(pw);
+              }
+            });
+          }
+        });
+
+        // Bind reply delete
+        byId('repliesList').querySelectorAll('.reply-del-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var replyId = btn.getAttribute('data-reply-id');
+            function execReplyDel(pw) {
+              apiPost({
+                action: 'deletereply',
+                postId: post.id,
+                replyId: replyId,
+                password: pw || '',
+                postPassword: state.activePostPassword || '',
+                adminPassword: state.adminPassword || ''
+              }).then(function (res) {
+                if (!res || !res.ok) {
+                  showToast((res && res.message) || '답글 삭제에 실패했습니다.');
+                  return;
+                }
+                showToast('답글이 삭제되었습니다.');
+                renderPostDetail(post, res.replies || [], isAdminSession);
+                loadList();
+              });
+            }
+            if (state.adminPassword) {
+              if (confirm('이 답글을 삭제하시겠습니까?')) execReplyDel('');
+            } else {
+              promptPassword({
+                eyebrow: '답글 삭제',
+                title: '답글 비밀번호 확인',
+                desc: '답글 삭제용 비밀번호(또는 원글/관리자 비밀번호)를 입력해 주세요.',
+                buttonText: '삭제하기',
+                onSubmit: function (pw) {
+                  closeModal('pwModal');
+                  execReplyDel(pw);
+                }
+              });
+            }
+          });
+        });
+
+        // Bind reply submit
+        byId('replyForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var rAuthor = byId('replyAuthor').value.trim();
+          var rPwEl = byId('replyPassword');
+          var rPw = rPwEl ? rPwEl.value.trim() : '';
+          var rPinEl = byId('replyWritePin');
+          var rContent = byId('replyContent').value.trim();
+          apiPost({
+            action: 'createreply',
+            postId: post.id,
+            author: rAuthor,
+            content: rContent,
+            password: rPw,
+            postPassword: state.activePostPassword || '',
+            writePin: rPinEl ? rPinEl.value.trim() : '',
+            adminPassword: state.adminPassword || ''
+          }).then(function (res) {
+            if (!res || !res.ok) {
+              showToast((res && res.message) || '답글 등록에 실패했습니다.');
+              return;
+            }
+            showToast('답글이 등록되었습니다.');
+            renderPostDetail(post, res.replies || [], isAdminSession);
+            loadList();
+          });
+        });
+      }
+
+      function openWriteModal() {
+        if (!isConfigured()) {
+          showToast('먼저 게시판 서버 주소(API_URL)를 연결해 주세요.');
+          return;
+        }
+        state.editingPost = null;
+        byId('writeModalEyebrow').textContent = 'NEW POST';
+        byId('writeModalTitle').textContent = '새 글 작성';
+        byId('postSubmitBtn').textContent = '등록하기';
+        byId('postAuthor').value = state.adminPassword ? '관리자' : '';
+        byId('postAuthor').disabled = false;
+        byId('postPassword').value = '';
+        byId('postPassword').required = true;
+        byId('postPwLabel').textContent = '글 비밀번호 (4자 이상) *';
+        byId('postTitle').value = '';
+        byId('postContent').value = '';
+        byId('postPrivate').checked = false;
+        var pinField = byId('writePinField');
+        var pinInput = byId('postWritePin');
+        var needPin = state.requiresWritePin && !state.adminPassword;
+        pinField.style.display = needPin ? 'flex' : 'none';
+        pinInput.required = needPin;
+        pinInput.value = '';
+        openModal('writeModal');
+      }
+
+      function openEditModal(post, verifiedPw) {
+        state.editingPost = { id: post.id, password: verifiedPw || '' };
+        byId('writeModalEyebrow').textContent = 'EDIT POST';
+        byId('writeModalTitle').textContent = '글 수정';
+        byId('postSubmitBtn').textContent = '수정 저장';
+        byId('postAuthor').value = post.author;
+        byId('postAuthor').disabled = true;
+        byId('postPassword').value = verifiedPw || '';
+        byId('postPassword').required = !state.adminPassword && !verifiedPw;
+        byId('postPwLabel').textContent = state.adminPassword ? '관리자 인증됨 (생략 가능)' : '글 비밀번호 확인 *';
+        byId('postTitle').value = post.title;
+        byId('postContent').value = post.content;
+        byId('postPrivate').checked = Boolean(post.isPrivate);
+        byId('writePinField').style.display = 'none';
+        byId('postWritePin').required = false;
+        closeModal('readModal');
+        openModal('writeModal');
+      }
+
+      // Events
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close')); });
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+        bd.addEventListener('click', function (e) {
+          if (e.target === bd) closeModal(bd.id);
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          ['pwModal', 'writeModal', 'readModal'].forEach(closeModal);
+        }
+      });
+
+      byId('openWriteBtn').addEventListener('click', openWriteModal);
+
+      byId('searchForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.q = byId('searchInput').value.trim();
+        state.page = 1;
+        loadList();
+      });
+
+      byId('postForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var payload = {
+          author: byId('postAuthor').value.trim(),
+          title: byId('postTitle').value.trim(),
+          content: byId('postContent').value.trim(),
+          password: byId('postPassword').value.trim(),
+          isPrivate: byId('postPrivate').checked,
+          writePin: byId('postWritePin').value.trim(),
+          adminPassword: state.adminPassword || ''
+        };
+        if (state.editingPost) {
+          payload.action = 'updatepost';
+          payload.id = state.editingPost.id;
+          if (!payload.password && state.editingPost.password) {
+            payload.password = state.editingPost.password;
+          }
+        } else {
+          payload.action = 'createpost';
+        }
+        apiPost(payload).then(function (res) {
+          if (!res || !res.ok) {
+            showToast((res && res.message) || '저장에 실패했습니다.');
+            return;
+          }
+          showToast(res.message || '완료되었습니다.');
+          closeModal('writeModal');
+          if (!state.editingPost) state.page = 1;
+          loadList();
+        });
+      });
+
+      byId('pwForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pw = byId('pwInput').value.trim();
+        if (typeof state.pwCallback === 'function') {
+          var cb = state.pwCallback;
+          state.pwCallback = null;
+          cb(pw);
+        }
+      });
+
+      byId('adminToggleBtn').addEventListener('click', function () {
+        if (state.adminPassword) {
+          state.adminPassword = '';
+          sessionStorage.removeItem('dk_board_admin_pw');
+          updateAdminUI();
+          showToast('관리자 모드를 해제했습니다.');
+          return;
+        }
+        if (!isConfigured()) {
+          showToast('먼저 게시판 서버 주소(API_URL)를 연결해 주세요.');
+          return;
+        }
+        promptPassword({
+          eyebrow: 'ADMIN MODE',
+          title: '관리자 로그인',
+          desc: '관리자 비밀번호를 입력하면 비밀글 열람·답글·삭제가 가능합니다.',
+          buttonText: '로그인',
+          onSubmit: function (pw) {
+            apiPost({ action: 'adminauth', password: pw }).then(function (res) {
+              if (!res || !res.ok) {
+                showToast((res && res.message) || '관리자 비밀번호가 일치하지 않습니다.');
+                return;
+              }
+              state.adminPassword = pw;
+              sessionStorage.setItem('dk_board_admin_pw', pw);
+              updateAdminUI();
+              closeModal('pwModal');
+              showToast('관리자 모드로 전환되었습니다.');
+            });
+          }
+        });
+      });
+
+      updateAdminUI();
+      loadList();
+    })();
+  </script>
+</body>
+</html>
