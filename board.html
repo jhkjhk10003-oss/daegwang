@@ -140,6 +140,55 @@
       border-color: var(--gold-500);
       color: var(--gold-600);
     }
+    .admin-status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 0 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--gold-100);
+      border: 1px solid #e6d1a4;
+      color: #5c4316;
+      font-size: 13.5px;
+    }
+    .admin-status-bar.show { display: flex; }
+    .admin-status-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .admin-status-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-link-subtle {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      color: var(--navy-700);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .btn-link-subtle:hover { color: var(--navy-950); }
+    .pw-modal-foot {
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pw-modal-foot-right {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
 
     /* Hero Strip */
     .page-head {
@@ -557,6 +606,16 @@
       <p class="page-sub">성도님들의 따뜻한 나눔, 기도 요청, 문의 글을 남겨 주세요. 🔒 비공개 글은 작성자와 관리자만 열람할 수 있습니다.</p>
     </section>
 
+    <div class="admin-status-bar" id="adminStatusBar" role="region" aria-label="관리자 상태">
+      <div class="admin-status-info">
+        <span>🔑 관리자 모드로 로그인되어 있습니다.</span>
+      </div>
+      <div class="admin-status-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="openChangePwBtn">비밀번호 변경</button>
+        <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">로그아웃</button>
+      </div>
+    </div>
+
     <div class="setup-banner" id="setupBanner">
       <strong>게시판 서버 주소(API_URL) 연결이 필요합니다.</strong>
       <code>board.html</code> 상단의 <code>BOARD_CONFIG.API_URL</code>에 <code>Board_Code.gs</code> 배포 URL(<code>https://script.google.com/macros/s/.../exec</code>)을 붙여 넣어 주세요.
@@ -672,9 +731,46 @@
             <input type="password" class="input" id="pwInput" required placeholder="비밀번호 입력" autocomplete="off">
           </div>
         </div>
+        <div class="modal-foot pw-modal-foot">
+          <button type="button" class="btn-link-subtle" id="pwModalChangePwBtn" style="display:none;">비밀번호 변경</button>
+          <div class="pw-modal-foot-right">
+            <button type="button" class="btn btn-outline" data-close="pwModal">취소</button>
+            <button type="submit" class="btn btn-primary" id="pwSubmitBtn">확인</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Admin Password Modal -->
+  <div class="modal-backdrop" id="changeAdminPwModal" aria-hidden="true">
+    <div class="modal-dialog narrow" role="dialog" aria-modal="true" aria-labelledby="changeAdminPwTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">ADMIN SECURITY</div>
+          <h2 class="modal-title" id="changeAdminPwTitle">관리자 비밀번호 변경</h2>
+        </div>
+        <button type="button" class="modal-close" data-close="changeAdminPwModal" aria-label="닫기">✕</button>
+      </div>
+      <form id="changeAdminPwForm">
+        <div class="modal-body">
+          <p class="hint" style="font-size:13.5px; color:var(--text-secondary);">기존 비밀번호를 확인한 뒤 새 비밀번호를 SHA-256 + 랜덤 salt 해시로 서버에 즉시 저장합니다.</p>
+          <div class="field">
+            <label for="currAdminPw">기존 관리자 비밀번호 *</label>
+            <input type="password" class="input" id="currAdminPw" required placeholder="현재 사용 중인 관리자 비밀번호" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="newAdminPw">새 비밀번호 (최소 4자) *</label>
+            <input type="password" class="input" id="newAdminPw" required minlength="4" maxlength="100" placeholder="새 비밀번호 입력" autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="confirmAdminPw">새 비밀번호 확인 *</label>
+            <input type="password" class="input" id="confirmAdminPw" required minlength="4" maxlength="100" placeholder="새 비밀번호 한 번 더 입력" autocomplete="new-password">
+          </div>
+        </div>
         <div class="modal-foot">
-          <button type="button" class="btn btn-outline" data-close="pwModal">취소</button>
-          <button type="submit" class="btn btn-primary" id="pwSubmitBtn">확인</button>
+          <button type="button" class="btn btn-outline" data-close="changeAdminPwModal">취소</button>
+          <button type="submit" class="btn btn-primary" id="changeAdminPwSubmitBtn">변경하기</button>
         </div>
       </form>
     </div>
@@ -764,10 +860,34 @@
 
       function updateAdminUI() {
         var btn = byId('adminToggleBtn');
-        if (!btn) return;
+        var bar = byId('adminStatusBar');
         var active = Boolean(state.adminPassword);
-        btn.classList.toggle('active', active);
-        btn.textContent = active ? '관리자 ✓' : '관리자';
+        if (btn) {
+          btn.classList.toggle('active', active);
+          btn.textContent = active ? '관리자 ✓' : '관리자';
+        }
+        if (bar) {
+          bar.classList.toggle('show', active);
+        }
+      }
+
+      function openChangeAdminPwModal() {
+        if (!isConfigured()) {
+          showToast('먼저 게시판 서버 주소(API_URL)를 연결해 주세요.');
+          return;
+        }
+        byId('currAdminPw').value = '';
+        byId('newAdminPw').value = '';
+        byId('confirmAdminPw').value = '';
+        openModal('changeAdminPwModal');
+        setTimeout(function () { byId('currAdminPw').focus(); }, 60);
+      }
+
+      function logoutAdmin() {
+        state.adminPassword = '';
+        sessionStorage.removeItem('dk_board_admin_pw');
+        updateAdminUI();
+        showToast('관리자 모드를 해제했습니다.');
       }
 
       function promptPassword(opts) {
@@ -776,6 +896,8 @@
         byId('pwModalDesc').textContent = opts.desc || '비밀번호를 입력해 주세요.';
         byId('pwSubmitBtn').textContent = opts.buttonText || '확인';
         byId('pwInput').value = '';
+        var chBtn = byId('pwModalChangePwBtn');
+        if (chBtn) chBtn.style.display = opts.showChangePw ? 'inline-flex' : 'none';
         state.pwCallback = opts.onSubmit;
         openModal('pwModal');
         setTimeout(function () { byId('pwInput').focus(); }, 60);
@@ -1206,10 +1328,7 @@
 
       byId('adminToggleBtn').addEventListener('click', function () {
         if (state.adminPassword) {
-          state.adminPassword = '';
-          sessionStorage.removeItem('dk_board_admin_pw');
-          updateAdminUI();
-          showToast('관리자 모드를 해제했습니다.');
+          logoutAdmin();
           return;
         }
         if (!isConfigured()) {
@@ -1221,6 +1340,7 @@
           title: '관리자 로그인',
           desc: '관리자 비밀번호를 입력하면 비밀글 열람·답글·삭제가 가능합니다.',
           buttonText: '로그인',
+          showChangePw: true,
           onSubmit: function (pw) {
             apiPost({ action: 'adminauth', password: pw }).then(function (res) {
               if (!res || !res.ok) {
@@ -1234,6 +1354,65 @@
               showToast('관리자 모드로 전환되었습니다.');
             });
           }
+        });
+      });
+
+      byId('openChangePwBtn').addEventListener('click', openChangeAdminPwModal);
+      byId('adminLogoutBtn').addEventListener('click', logoutAdmin);
+      byId('pwModalChangePwBtn').addEventListener('click', function () {
+        closeModal('pwModal');
+        openChangeAdminPwModal();
+      });
+
+      byId('changeAdminPwForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var currentPassword = byId('currAdminPw').value.trim();
+        var newPassword = byId('newAdminPw').value.trim();
+        var confirmPassword = byId('confirmAdminPw').value.trim();
+
+        if (!currentPassword) {
+          showToast('기존 관리자 비밀번호를 입력해 주세요.');
+          byId('currAdminPw').focus();
+          return;
+        }
+        if (newPassword.length < 4) {
+          showToast('새 비밀번호는 최소 4자 이상 입력해 주세요.');
+          byId('newAdminPw').focus();
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showToast('새 비밀번호와 확인 입력이 일치하지 않습니다.');
+          byId('confirmAdminPw').focus();
+          return;
+        }
+
+        var submitBtn = byId('changeAdminPwSubmitBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '변경 중...';
+
+        apiPost({
+          action: 'changeAdminPassword',
+          currentPassword: currentPassword,
+          newPassword: newPassword
+        }).then(function (res) {
+          if (!res || !res.ok) {
+            showToast((res && res.message) || '관리자 비밀번호 변경에 실패했습니다.');
+            return;
+          }
+          // 로그아웃되지 않도록 세션의 관리자 비밀번호를 새 비밀번호로 즉시 갱신
+          state.adminPassword = newPassword;
+          sessionStorage.setItem('dk_board_admin_pw', newPassword);
+          updateAdminUI();
+          closeModal('changeAdminPwModal');
+          byId('currAdminPw').value = '';
+          byId('newAdminPw').value = '';
+          byId('confirmAdminPw').value = '';
+          showToast(res.message || '관리자 비밀번호가 변경되었습니다.');
+        }).catch(function () {
+          showToast('서버 통신 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        }).finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '변경하기';
         });
       });
 
