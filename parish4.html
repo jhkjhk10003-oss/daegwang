@@ -541,6 +541,24 @@
       font-size: 13px;
       text-align: center;
     }
+    #serverModal { z-index: 62; }
+    .server-status-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .server-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
     #memberModal { z-index: 60; }
     #confirmModal { z-index: 70; }
 
@@ -820,7 +838,8 @@
         <h1 class="app-title">4교구 회의록</h1>
       </div>
       <div class="header-actions">
-        <span id="connBadge" class="conn-badge" title="Apps Script 서버 연결 상태">미연결</span>
+        <span id="connBadge" class="conn-badge" title="Apps Script 서버 연결 상태">연결 중…</span>
+        <button type="button" id="serverSettingsBtn" class="btn btn-ghost btn-sm" onclick="openServerModal()">⚙️ 서버</button>
         <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
       </div>
@@ -853,12 +872,6 @@
       </div>
       <div class="helper-text">저장할 때마다 구글 시트의 [회의록_DB]에 기록되고, 가장 최근에 저장한 회의록이 [인쇄용_회의록] 시트에 자동 반영됩니다.</div>
       <div id="editingBadge" class="status-badge draft">새 회의록 작성 중</div>
-      <div id="apiConnBar" class="api-bar hidden">
-        <input type="text" id="apiUrlInput" placeholder="Apps Script 웹앱 배포 주소(/exec)를 붙여넣어 주세요" autocomplete="off" />
-        <button type="button" id="apiConnectBtn" class="btn btn-accent btn-sm" onclick="connectApiUrl()">연결 테스트</button>
-        <button type="button" id="apiClearBtn" class="btn btn-outline btn-sm" onclick="clearApiUrl()">초기화</button>
-      </div>
-      <div id="apiConnHint" class="helper-text hidden">연결 주소는 이 브라우저에 자동 저장되며, <code>ping</code> 응답의 서버 버전을 확인하면 상단에 초록색 <strong>연결됨</strong> 배지가 표시됩니다.</div>
     </section>
 
     <!-- 기본 정보 -->
@@ -995,6 +1008,28 @@
 
   <!-- 토스트 메시지 -->
   <div id="toast" class="toast"></div>
+
+  <!-- 서버 설정 모달 (헤더 ⚙️ 서버 클릭 시 열림) -->
+  <div id="serverModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeServerModal();">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+      <div class="modal-head">
+        <h3 id="serverModalTitle" class="modal-title">⚙️ 구글 시트 · AI 서버 설정</h3>
+        <button type="button" id="serverModalCloseBtn" class="btn btn-outline btn-sm" onclick="closeServerModal()">닫기</button>
+      </div>
+      <div id="serverStatusLine" class="server-status-line">현재 상태 확인 중…</div>
+      <div id="apiConnBar" style="margin-top:4px;">
+        <label class="field-label" for="apiUrlInput">Apps Script 웹앱 배포 주소 (/exec)</label>
+        <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      </div>
+      <div id="apiConnHint" class="helper-text" style="margin-top:8px;">
+        기본 4교구 서버 주소가 내장되어 있어 별도 입력 없이 자동으로 초록색 <strong>연결됨</strong> 상태가 됩니다. 주소를 바꾼 뒤 <strong>연결 테스트</strong>를 누르면 이 브라우저에 저장되며, <strong>기본 주소로 복원</strong>으로 되돌릴 수 있습니다.
+      </div>
+      <div class="server-modal-actions">
+        <button type="button" id="apiClearBtn" class="btn btn-outline btn-sm" onclick="resetApiUrlToDefault()">기본 주소로 복원</button>
+        <button type="button" id="apiConnectBtn" class="btn btn-accent btn-sm" onclick="connectApiUrl()">연결·저장</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 회원 관리 모달 (회원 추가 · 삭제) -->
   <div id="memberModal" class="modal-backdrop hidden">
@@ -1135,8 +1170,8 @@
     const DEMO_SAMPLE_MEETING = null;
     const EXPECTED_API_VERSION = '2026-12-30-parish4-v1';
     const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const API_URL_STORAGE_KEY = DEMO_STORAGE_KEY + '_api_url';
-    // Vercel 배포 시 기본 연결할 Apps Script /exec 주소를 아래에 직접 넣어도 됩니다.
+    const API_URL_STORAGE_KEY = DEMO_STORAGE_KEY + '_api_url_v2';
+    // 4교구 기본 내장 Apps Script 웹앱 주소 (/exec)
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwD0O5oG0Kl9VH06lDUn2A2BSdsG50Hb1pB7_Q8IxRQmrM4fr3LW4wqHa4t3JSVcen8/exec';
 
     // Google Apps Script 배포 환경인지 판별 (단독 HTML / 미리보기 시 데모 모드 자동 전환)
@@ -1156,13 +1191,13 @@
       try {
         const params = new URLSearchParams(window.location.search || '');
         const fromQuery = (params.get('api') || '').trim();
-        if (fromQuery) return fromQuery;
+        if (fromQuery && /^https:\/\//i.test(fromQuery)) return fromQuery;
       } catch (e) {}
       const storage = getSafeStorage();
       if (storage) {
         try {
           const saved = (storage.getItem(API_URL_STORAGE_KEY) || '').trim();
-          if (saved) return saved;
+          if (saved && /^https:\/\/script\.google\.com\//i.test(saved)) return saved;
         } catch (e) {}
       }
       return String(DEFAULT_API_URL || '').trim();
@@ -1278,6 +1313,7 @@
         connectedVersion = ver;
         saveApiUrl(url);
         setConnectionBadge('connected', '연결됨', '서버 연결됨 · 버전 ' + ver);
+        updateServerStatusLine('연결됨 · 버전 ' + ver + ' · ' + url);
         const banner = document.getElementById('demoBanner');
         if (banner) banner.classList.add('hidden');
         const saveBtn = document.getElementById('saveBtn');
@@ -1305,9 +1341,52 @@
       }
       pingServer(url, true).then(function (ok) {
         if (ok) {
+          updateServerStatusLine('연결됨 · 버전 ' + connectedVersion + ' · ' + url);
           showToast('연결됨! (' + connectedVersion + ')', 'success');
+          closeServerModal();
         }
       });
+    }
+
+    function updateServerStatusLine(text) {
+      const el = document.getElementById('serverStatusLine');
+      if (el) el.textContent = text;
+    }
+
+    function openServerModal() {
+      const modal = document.getElementById('serverModal');
+      const input = document.getElementById('apiUrlInput');
+      if (input) input.value = activeApiUrl || getSavedApiUrl() || DEFAULT_API_URL;
+      if (IS_GAS) {
+        updateServerStatusLine('연결됨 · Apps Script 내장 실행 (버전 ' + EXPECTED_API_VERSION + ')');
+      } else if (isApiConnected) {
+        updateServerStatusLine('연결됨 · 버전 ' + (connectedVersion || EXPECTED_API_VERSION) + ' · ' + (activeApiUrl || DEFAULT_API_URL));
+      } else {
+        updateServerStatusLine('미연결 · 현재 주소: ' + (activeApiUrl || getSavedApiUrl() || '없음'));
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeServerModal() {
+      const modal = document.getElementById('serverModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function resetApiUrlToDefault() {
+      saveApiUrl('');
+      const def = String(DEFAULT_API_URL || '').trim();
+      const input = document.getElementById('apiUrlInput');
+      if (input) input.value = def;
+      if (def) {
+        pingServer(def, true).then(function (ok) {
+          if (ok) {
+            updateServerStatusLine('연결됨 · 기본 주소 복원 완료 · 버전 ' + connectedVersion);
+            showToast('기본 4교구 서버 주소로 복원하고 연결했습니다.', 'success');
+          }
+        });
+      } else {
+        clearApiUrl();
+      }
     }
 
     function clearApiUrl() {
@@ -1318,6 +1397,7 @@
       const input = document.getElementById('apiUrlInput');
       if (input) input.value = '';
       setConnectionBadge('', '데모 모드', '서버 미연결 (브라우저 임시 저장)');
+      updateServerStatusLine('미연결 · 데모 모드 (브라우저 임시 저장)');
       const banner = document.getElementById('demoBanner');
       if (banner) banner.classList.remove('hidden');
       const saveBtn = document.getElementById('saveBtn');
@@ -1438,19 +1518,19 @@
       }
 
       if (!IS_GAS) {
-        const apiBar = document.getElementById('apiConnBar');
-        const apiHint = document.getElementById('apiConnHint');
-        if (apiBar) apiBar.classList.remove('hidden');
-        if (apiHint) apiHint.classList.remove('hidden');
-
         const savedUrl = getSavedApiUrl();
         const apiInput = document.getElementById('apiUrlInput');
         if (apiInput && savedUrl) apiInput.value = savedUrl;
 
         const banner = document.getElementById('demoBanner');
-        if (banner) banner.classList.remove('hidden');
         const saveBtn = document.getElementById('saveBtn');
-        if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+        if (!savedUrl) {
+          if (banner) banner.classList.remove('hidden');
+          if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+        } else {
+          if (banner) banner.classList.add('hidden');
+          if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
+        }
         state.roster = DEMO_ROSTER.slice();
         const demoList = readDemoMeetings();
         state.meetings = buildDemoSummaries(demoList);
