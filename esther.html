@@ -1206,6 +1206,254 @@
         display: block !important;
       }
     }
+  
+    /* ==================== 모바일 우선 미니멀 UI 표준 (≤640px) ==================== */
+    .mobile-menu-btn { display: none; }
+    .ai-extras-bar { display: none; margin-top: 8px; }
+    .ai-extras-wrap { display: block; }
+
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      }
+
+      /* 상단 헤더: 제목 + 연결됨 배지 + 접이식 ☰ 메뉴 한 줄 */
+      .app-header {
+        padding: 10px 12px;
+      }
+      .app-header-inner {
+        position: relative;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .app-header-inner > div:first-child {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .church-label {
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      .app-title {
+        font-size: 16.5px;
+        margin: 1px 0 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .conn-pill {
+        font-size: 10.5px;
+        padding: 2px 7px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex !important;
+        flex-shrink: 0;
+        padding: 7px 10px;
+        font-size: 12.5px;
+        min-height: 34px;
+      }
+      .header-actions {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        left: 0;
+        background: #fff;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        z-index: 40;
+      }
+      .header-actions.menu-open {
+        display: flex;
+      }
+      .header-actions .auth-chip {
+        background: #f1f5f9;
+        color: var(--primary);
+        border: 1px solid var(--border);
+        justify-content: center;
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      .header-actions .btn-ghost {
+        background: #f8fafc;
+        color: var(--primary);
+        border: 1px solid var(--border);
+        justify-content: flex-start;
+        padding: 10px 12px;
+        font-size: 14px;
+        width: 100%;
+      }
+      .header-actions .btn-ghost:active {
+        background: #e2e8f0;
+      }
+
+      /* 카드 · 폼 간격 통일 + 1열 정렬 + iOS 확대 방지(16px) */
+      .container {
+        padding: 10px 10px 18px;
+        gap: 10px;
+      }
+      .card {
+        padding: 13px 12px;
+        border-radius: 12px;
+      }
+      .card-title {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+      .form-grid,
+      .member-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 9px;
+      }
+      input[type="text"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px !important;
+        padding: 10px 11px;
+      }
+      .history-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .history-bar .btn {
+        width: 100%;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .stat-box {
+        padding: 9px 4px;
+        border-radius: 10px;
+      }
+      .stat-value {
+        font-size: 16px;
+      }
+      .helper-text {
+        font-size: 11.5px;
+      }
+
+      /* 녹음 · AI 요약 영역 슬림화 + 자막/텍스트/파일 접기 */
+      .ai-box {
+        padding: 10px;
+        margin-top: 8px;
+      }
+      .ai-box-head {
+        margin-bottom: 6px;
+      }
+      .ai-box-title {
+        font-size: 12.5px;
+      }
+      .mr-box {
+        padding: 9px;
+      }
+      .mr-head {
+        margin-bottom: 6px;
+      }
+      .mr-badge,
+      .sr-badge,
+      .mr-hint,
+      .sr-hint,
+      .rec-hint {
+        display: none !important;
+      }
+      .mr-idle-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .mr-idle-row .btn {
+        width: 100%;
+        min-height: 40px;
+        font-size: 13.5px;
+      }
+      .mr-controls,
+      .sr-controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .mr-controls .btn,
+      .sr-controls .btn {
+        padding: 8px 6px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .ai-extras-bar {
+        display: block;
+      }
+      .ai-extras-toggle {
+        width: 100%;
+        justify-content: center;
+        min-height: 36px;
+        font-size: 12.5px;
+        background: #f8fafc;
+      }
+      .ai-extras-wrap.mobile-collapsed {
+        display: none;
+      }
+      .ai-extras-wrap {
+        margin-top: 8px;
+      }
+      .ai-text-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .ai-text-actions .btn {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 12.5px;
+      }
+      .ai-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .ai-file-input {
+        width: 100%;
+        max-width: 100%;
+        font-size: 13px !important;
+      }
+      .ai-row .btn {
+        width: 100%;
+      }
+      .ai-options {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      /* 하단 고정 바 컴팩트 + safe-area */
+      .bottom-bar {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      }
+      .bottom-bar-inner {
+        gap: 8px;
+      }
+      .bottom-bar .btn {
+        min-height: 42px;
+        padding: 9px 10px;
+        font-size: 13.5px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1220,7 +1468,8 @@
         <div class="church-label">제주대광교회<span id="connBadge" class="conn-pill hidden">연결 확인 중…</span></div>
         <h1 class="app-title">에스더회 회의록</h1>
       </div>
-      <div class="header-actions">
+      <button type="button" id="mobileMenuBtn" class="btn btn-ghost btn-sm mobile-menu-btn" aria-expanded="false" aria-controls="headerActions" onclick="toggleMobileMenu()">☰ 메뉴</button>
+      <div id="headerActions" class="header-actions">
         <span id="authAdminChip" class="auth-chip hidden"></span>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
@@ -1367,6 +1616,10 @@
             </div>
             <div class="mr-hint">※ 60분도 약 10.8MB(12MB 이하)로 1회 고속 요약되며, 완료 후 드라이브에 자동 백업됩니다.</div>
           </div>
+          <div class="ai-extras-bar">
+            <button type="button" id="aiExtrasToggle-activity" class="btn btn-outline btn-sm ai-extras-toggle" aria-expanded="true" onclick="toggleAiExtras('activity')">자막 · 텍스트 · 파일 열기 ▾</button>
+          </div>
+          <div id="aiExtrasWrap-activity" class="ai-extras-wrap">
           <div class="sr-box" id="srBox-activity">
             <div class="sr-head">
               <span class="sr-title">⚡ 실시간 자막 녹음 (PC Chrome 추천)</span>
@@ -1427,6 +1680,7 @@
               <span>드라이브에 녹음 파일 보관</span>
             </label>
           </div>
+          </div>
           <div class="ai-status hidden" id="aiStatus-activity"></div>
           <div class="ai-backup-badge hidden" id="aiBackupBadge-activity"></div>
           <div class="ai-drive-link-wrap hidden" id="aiDriveWrap-activity">
@@ -1468,6 +1722,10 @@
             </div>
             <div class="mr-hint">※ 60분도 약 10.8MB(12MB 이하)로 1회 고속 요약되며, 완료 후 드라이브에 자동 백업됩니다.</div>
           </div>
+          <div class="ai-extras-bar">
+            <button type="button" id="aiExtrasToggle-discussion" class="btn btn-outline btn-sm ai-extras-toggle" aria-expanded="true" onclick="toggleAiExtras('discussion')">자막 · 텍스트 · 파일 열기 ▾</button>
+          </div>
+          <div id="aiExtrasWrap-discussion" class="ai-extras-wrap">
           <div class="sr-box" id="srBox-discussion">
             <div class="sr-head">
               <span class="sr-title">⚡ 실시간 자막 녹음 (PC Chrome 추천)</span>
@@ -1527,6 +1785,7 @@
               <input type="checkbox" id="aiKeepDrive-discussion" checked />
               <span>드라이브에 녹음 파일 보관</span>
             </label>
+          </div>
           </div>
           <div class="ai-status hidden" id="aiStatus-discussion"></div>
           <div class="ai-backup-badge hidden" id="aiBackupBadge-discussion"></div>
@@ -4606,6 +4865,60 @@
         el.classList.remove('show');
       }, 2800);
     }
+
+    /* ==================== 모바일 미니멀 UI 토글 ==================== */
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('headerActions');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (!menu) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !menu.classList.contains('menu-open');
+      menu.classList.toggle('menu-open', shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    }
+
+    function toggleAiExtras(sec, forceOpen) {
+      const wrap = document.getElementById('aiExtrasWrap-' + sec);
+      const btn = document.getElementById('aiExtrasToggle-' + sec);
+      if (!wrap) return;
+      const currentlyCollapsed = wrap.classList.contains('mobile-collapsed');
+      const open = typeof forceOpen === 'boolean' ? forceOpen : currentlyCollapsed;
+      wrap.classList.toggle('mobile-collapsed', !open);
+      if (btn) {
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.textContent = open ? '자막 · 텍스트 · 파일 접기 ▴' : '자막 · 텍스트 · 파일 열기 ▾';
+      }
+    }
+
+    function initMobileUiDefaults() {
+      const isNarrow = window.innerWidth <= 640;
+      ['activity', 'discussion'].forEach(function (sec) {
+        toggleAiExtras(sec, !isNarrow);
+      });
+      const menu = document.getElementById('headerActions');
+      if (menu) {
+        menu.addEventListener('click', function (e) {
+          if (e.target && e.target.closest('button')) {
+            toggleMobileMenu(false);
+          }
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') toggleMobileMenu(false);
+      });
+      document.addEventListener('click', function (e) {
+        const header = document.querySelector('.app-header');
+        if (header && !header.contains(e.target)) {
+          toggleMobileMenu(false);
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMobileUiDefaults);
+    } else {
+      initMobileUiDefaults();
+    }
+
   </script>
 </body>
 </html>

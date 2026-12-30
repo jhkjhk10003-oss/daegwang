@@ -1183,6 +1183,288 @@
       .app-title { font-size: 18px; }
     }
 
+
+    /* 모바일 우선 미니멀 UI (PC 화면 · 인쇄 양식 100% 보존) */
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .transcript-toggle-btn {
+      display: none;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mobile-menu-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      }
+
+      /* 1. 상단 헤더: 제목 + 연결됨 배지 + 접이식 ☰ 메뉴 한 줄 정리 */
+      .app-header {
+        padding: 11px 12px;
+      }
+      .app-header-inner {
+        position: relative;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .church-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 1.2;
+      }
+      .app-title {
+        font-size: 17px;
+        line-height: 1.25;
+        margin: 1px 0 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .conn-pill {
+        font-size: 10.5px;
+        padding: 2px 7px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .mobile-menu-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        background: rgba(15, 23, 42, 0.28);
+      }
+      .header-actions {
+        display: none;
+        position: fixed;
+        top: 62px;
+        right: 12px;
+        left: 12px;
+        z-index: 40;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 12px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
+      }
+      .header-actions.mobile-open {
+        display: flex;
+      }
+      .header-actions .auth-chip {
+        background: #f1f5f9;
+        color: var(--primary);
+        border: 1px solid var(--border);
+        justify-content: center;
+        padding: 7px 10px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+      .header-actions .btn-ghost {
+        background: #f8fafc;
+        color: var(--text);
+        border: 1px solid var(--border);
+        justify-content: flex-start;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 10px;
+        width: 100%;
+      }
+      .header-actions #logoutBtn {
+        color: var(--danger);
+        border-color: #fecaca;
+        background: var(--danger-bg);
+      }
+
+      /* 2. 카드 · 폼 간격 통일 · 1열 정렬 · iOS 확대 방지 */
+      .container {
+        padding: 10px 10px 18px;
+        gap: 10px;
+      }
+      .card {
+        padding: 13px 12px;
+        border-radius: 12px;
+      }
+      .card-title {
+        font-size: 14.5px;
+        margin-bottom: 10px;
+      }
+      .form-grid,
+      .member-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+      }
+      input[type="text"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px !important;
+        padding: 9px 11px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .stat-box {
+        padding: 9px 4px;
+        border-radius: 10px;
+      }
+      .stat-label {
+        font-size: 10.5px;
+      }
+      .stat-value {
+        font-size: 16px;
+      }
+      .history-bar {
+        gap: 6px;
+      }
+      .history-bar select {
+        flex: 1 1 100%;
+      }
+      .history-bar .btn {
+        width: 100%;
+        padding: 9px 12px;
+      }
+      .helper-text {
+        font-size: 11.5px;
+        line-height: 1.4;
+      }
+
+      /* 3. 녹음 · AI 요약 영역 컴팩트화 + 자막 열기/접기 */
+      .ai-box {
+        padding: 10px;
+        margin-top: 8px;
+        border-radius: 10px;
+      }
+      .ai-box-head {
+        margin-bottom: 6px;
+      }
+      .ai-box-title {
+        font-size: 12.5px;
+      }
+      .mr-box,
+      .sr-box,
+      .ai-text-box {
+        padding: 9px;
+        margin-top: 7px;
+        border-radius: 9px;
+      }
+      .mr-head,
+      .sr-head,
+      .ai-text-head {
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .mr-badge,
+      .sr-hint,
+      .ai-fast-tag {
+        display: none !important;
+      }
+      .mr-idle-row,
+      .sr-idle-row,
+      .ai-text-actions,
+      .rec-idle-row,
+      .ai-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mr-idle-row .btn,
+      .sr-idle-row .btn,
+      .ai-text-actions .btn,
+      .rec-idle-row .btn,
+      .rec-idle-row .rec-capture-label {
+        flex: 1 1 auto;
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+      .transcript-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+      .ai-text-box.mobile-collapsed .ai-transcript-input,
+      .ai-text-box.mobile-collapsed .ai-text-actions {
+        display: none;
+      }
+
+      /* 4. 하단 고정 바 컴팩트 + safe-area */
+      .bottom-bar {
+        padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+      }
+      .bottom-bar-inner {
+        gap: 8px;
+      }
+      .bottom-bar .btn-outline {
+        padding: 10px 12px;
+        font-size: 13px;
+        flex: 0 0 auto;
+      }
+      .bottom-bar .btn-save {
+        padding: 10px 12px;
+        font-size: 14px;
+        flex: 1 1 auto;
+      }
+
+      /* 5. 회원 모달 / 서버 모달 모바일 여백 */
+      .modal-backdrop {
+        padding: 12px;
+      }
+      .modal-card-wide {
+        max-height: 90vh;
+        padding: 14px 12px;
+      }
+      .member-row {
+        flex-wrap: wrap;
+      }
+      .zone-actions {
+        flex-wrap: wrap;
+      }
+      .member-pill {
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+    }
+
     /* 인쇄 미디어 쿼리 */
     @media print {
       @page {
@@ -1220,7 +1502,8 @@
         <div class="church-label">제주대광교회<span id="connBadge" class="conn-pill hidden">연결 확인 중…</span></div>
         <h1 class="app-title">뵈뵈회 회의록</h1>
       </div>
-      <div class="header-actions">
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-expanded="false" aria-controls="headerActionsMenu" onclick="toggleMobileMenu()">☰ 메뉴</button>
+      <div id="headerActionsMenu" class="header-actions">
         <span id="authAdminChip" class="auth-chip hidden"></span>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
@@ -1230,6 +1513,7 @@
       </div>
     </div>
   </header>
+  <div id="mobileMenuBackdrop" class="mobile-menu-backdrop" onclick="closeMobileMenu()"></div>
 
   <div id="apiUnsetBanner" class="api-unset-banner hidden" role="button" tabindex="0" onclick="openApiModal()">
     ⚙️ 서버 연결 필요 · 탭해서 URL 입력
@@ -1393,10 +1677,12 @@
             </div>
             <div class="sr-hint" id="srHint-activity">※ 30분 이상 긴 회의도 자동 재연결로 이어서 변환합니다. 브라우저가 음성인식을 지원하지 않으면 아래 텍스트/녹음기/파일 선택을 이용해 주세요.</div>
           </div>
-          <div class="ai-text-box" id="aiTextBox-activity">
+          <div class="ai-text-box mobile-collapsed" id="aiTextBox-activity">
             <div class="ai-text-label">
               <span>📝 텍스트로 즉시 요약</span>
               <span class="ai-fast-tag">가장 빠름</span>
+              <button type="button" class="transcript-toggle-btn" id="transcriptToggle-discussion" onclick="toggleTranscriptBox('discussion')">자막 열기</button>
+              <button type="button" class="transcript-toggle-btn" id="transcriptToggle-activity" onclick="toggleTranscriptBox('activity')">자막 열기</button>
             </div>
             <textarea id="aiTranscript-activity" class="ai-transcript-input" rows="3" placeholder="삼성 음성 녹음기 변환 텍스트, 클로바노트, 휴대폰 받아쓰기 원문을 여기에 붙여넣어 주세요."></textarea>
             <div class="ai-text-actions">
@@ -1494,7 +1780,7 @@
             </div>
             <div class="sr-hint" id="srHint-discussion">※ 30분 이상 긴 회의도 자동 재연결로 이어서 변환합니다. 브라우저가 음성인식을 지원하지 않으면 아래 텍스트/녹음기/파일 선택을 이용해 주세요.</div>
           </div>
-          <div class="ai-text-box" id="aiTextBox-discussion">
+          <div class="ai-text-box mobile-collapsed" id="aiTextBox-discussion">
             <div class="ai-text-label">
               <span>📝 텍스트로 즉시 요약</span>
               <span class="ai-fast-tag">가장 빠름</span>
@@ -4636,6 +4922,54 @@
         el.classList.remove('show');
       }, 2800);
     }
+  
+    /* ==================== 모바일 미니멀 메뉴 · 자막 토글 ==================== */
+    function toggleMobileMenu() {
+      const menu = document.getElementById('headerActionsMenu');
+      const backdrop = document.getElementById('mobileMenuBackdrop');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (!menu) return;
+      const open = menu.classList.toggle('mobile-open');
+      if (backdrop) backdrop.classList.toggle('open', open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('headerActionsMenu');
+      const backdrop = document.getElementById('mobileMenuBackdrop');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (menu) menu.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleTranscriptBox(sec) {
+      const box = document.getElementById('aiTextBox-' + sec);
+      const btn = document.getElementById('transcriptToggle-' + sec);
+      if (!box) return;
+      const collapsed = box.classList.toggle('mobile-collapsed');
+      if (btn) btn.textContent = collapsed ? '자막 열기' : '자막 접기';
+    }
+
+    (function initMobileUiEnhancements() {
+      const menu = document.getElementById('headerActionsMenu');
+      if (menu) {
+        menu.addEventListener('click', function (e) {
+          if (e.target && e.target.closest('button')) {
+            closeMobileMenu();
+          }
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeMobileMenu();
+        }
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 640) closeMobileMenu();
+      });
+    })();
+
   </script>
 </body>
 </html>
