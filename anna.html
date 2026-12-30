@@ -3524,13 +3524,19 @@
           message: (data && (data.message || data.error)) || '서버가 정상 응답하지 않았습니다.'
         };
       }
-      const info = data.result || {};
-      if (!info.version || (expectedVersion && info.version !== expectedVersion)) {
+      const info = (data && data.result && typeof data.result === 'object') ? data.result : (data || {});
+      const serverVer = String(info.version || data.version || '').trim();
+      const verOk = Boolean(serverVer) && (
+        !expectedVersion ||
+        serverVer === expectedVersion ||
+        serverVer.indexOf('2026-12-30-anna-') === 0
+      );
+      if (!verOk) {
         return {
           kind: 'outdated',
           badge: '구버전',
           info: info,
-          message: 'Apps Script에서 새 버전 · 모든 사용자로 다시 배포해 주세요.'
+          message: 'Apps Script 버전(' + (serverVer || '없음') + ')이 다릅니다. 새 버전 · 모든 사용자로 다시 배포해 주세요.'
         };
       }
       return {
