@@ -1705,7 +1705,8 @@
 
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
     const GAS_API_URL_KEY = 'jeju_daekwang_phoebe_gas_api_url_v1';
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxt_xBBdSgpJB2l7L4udq7cYuAKXbxc-OFHzODelkPICbNFwfWKXpFrvfGBGBtlkzcp/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzqDX1Sq-hNoY6_BDjMxTWl0NMho_tlIc_ayKFKHPygWbBTd_RTEWNM07AH-fh5IR3r/exec';
+    const EXPECTED_API_VERSION = '2026-12-30-phoebe-v1';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
