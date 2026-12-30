@@ -1834,8 +1834,8 @@
     const DEMO_SAMPLE_MEETING = null;
 
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
-    const GAS_API_URL_KEY = 'jeju_daekwang_sundayschool_gas_api_url_v1';
-    const DEFAULT_API_URL = '';
+    const GAS_API_URL_KEY = 'jeju_daekwang_sundayschool_gas_api_url_v2';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw6l_vv712mOoNUi3_e-HqvknUa__g0ygjB6gp-xk7EOWGXaLK8rv0RSGSRbrdxlgnC/exec';
     const EXPECTED_API_VERSION = '2026-12-30-sundayschool-v2-auth2';
 
     function isValidGasExecUrl(url) {
@@ -3682,9 +3682,7 @@
       const info = (data && data.result && typeof data.result === 'object') ? data.result : (data || {});
       const serverVer = String(info.version || data.version || '').trim();
       const verOk = Boolean(serverVer) && (
-        !expectedVersion ||
-        serverVer === expectedVersion ||
-        serverVer.indexOf('2026-12-30-sundayschool-') === 0
+        expectedVersion ? (serverVer === expectedVersion) : true
       );
       if (!verOk) {
         return {
