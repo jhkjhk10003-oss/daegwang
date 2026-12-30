@@ -1700,7 +1700,7 @@
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
     const GAS_API_URL_KEY = 'jeju_daekwang_anna_gas_api_url_v1';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzugdOJCZH4yZkuulmCZRSYbXGwU2ySq-QE996BJT_H_0ndC4Cey6F5MK3Mj-s8KkIT/exec';
-    const EXPECTED_API_VERSION = '2026-12-30-anna-v1';
+    const EXPECTED_API_VERSION = '2026-12-30-anna-v2';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
@@ -1745,8 +1745,13 @@
       }
       return fetch(apiUrl, {
         method: 'POST',
+        redirect: 'follow',
+        credentials: 'omit',
+        cache: 'no-store',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: action, args: args || [] })
+      }).catch(function (netErr) {
+        throw new Error('서버 응답 차단(Failed to fetch) — Apps Script 배포에서 [실행: 나] · [액세스: 모든 사용자] · [새 버전] 여부를 확인해 주세요.');
       }).then(function (res) {
         return res.text().then(function (rawText) {
           const trimmed = String(rawText || '').trim();
@@ -3557,7 +3562,7 @@
       }
       setConnBadge('checking', '연결 확인 중…');
       try {
-        const res = await fetch(url + '?api=ping', { method: 'GET' });
+        const res = await fetch(url + '?api=ping', { method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store' });
         const rawText = await res.text();
         const parsed = parsePingResponse(res.status, rawText, EXPECTED_API_VERSION);
         setConnBadge(parsed.kind, parsed.badge);
@@ -3566,7 +3571,7 @@
         }
       } catch (err) {
         setConnBadge('error', '연결 오류');
-        showAppError('서버에 연결할 수 없습니다. 인터넷 연결과 Apps Script 배포(새 버전 · 모든 사용자)를 확인해 주세요.');
+        showAppError('서버 응답 차단(Failed to fetch) — Apps Script 배포에서 [실행: 나] · [액세스: 모든 사용자] · [새 버전] 여부를 확인하고, 주소창에서 .../exec?api=ping 을 열어 확인해 주세요.');
       }
     }
 
@@ -3590,7 +3595,7 @@
       }
       setApiTestStatus('연결 확인 중…', '');
       try {
-        const res = await fetch(url + '?api=ping', { method: 'GET' });
+        const res = await fetch(url + '?api=ping', { method: 'GET', redirect: 'follow', credentials: 'omit', cache: 'no-store' });
         const rawText = await res.text();
         const parsed = parsePingResponse(res.status, rawText, EXPECTED_API_VERSION);
         if (parsed.kind === 'ok') {
