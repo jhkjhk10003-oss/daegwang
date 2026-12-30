@@ -1183,6 +1183,180 @@
       .app-title { font-size: 18px; }
     }
 
+    /* 모바일 접이식 헤더 메뉴 & 자막 토글 (PC 기본값: 숨김/펼침 유지) */
+    .mobile-menu-toggle {
+      display: none;
+      flex-shrink: 0;
+    }
+    .sr-toggle-btn {
+      margin-left: auto;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sr-box.mobile-collapsed {
+      display: none;
+    }
+
+    /* 모바일 우선 미니멀 UI (<= 640px) — PC·인쇄 레이아웃 영향 없음 */
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      body {
+        padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      }
+      .app-header {
+        padding: 10px 12px;
+      }
+      .app-header-inner {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .app-header-brand {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+      .app-title {
+        font-size: 17px;
+        line-height: 1.25;
+      }
+      .mobile-menu-toggle {
+        display: inline-flex;
+        padding: 7px 11px;
+        font-size: 13px;
+      }
+      .header-actions {
+        display: none;
+        width: 100%;
+        order: 3;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 10px;
+        margin-top: 2px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .header-actions.open {
+        display: flex;
+      }
+      .header-actions .btn,
+      .header-actions .auth-chip {
+        width: 100%;
+        justify-content: center;
+        min-height: 38px;
+      }
+      .container {
+        padding: 10px 10px 20px;
+        gap: 12px;
+      }
+      .card {
+        padding: 14px 12px;
+        border-radius: 12px;
+      }
+      .card-title {
+        font-size: 14.5px;
+        margin-bottom: 10px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+      }
+      /* iOS Safari 자동 확대 방지 */
+      input[type="text"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px;
+      }
+      .stats-grid {
+        gap: 6px;
+      }
+      .stat-box {
+        padding: 9px 4px;
+      }
+      .stat-value {
+        font-size: 18px;
+      }
+      .history-bar {
+        gap: 6px;
+      }
+      .history-bar select {
+        flex: 1 1 100%;
+      }
+      .history-bar .btn {
+        width: 100%;
+      }
+      /* 녹음 · AI 요약 영역 컴팩트 정리 */
+      .ai-box {
+        padding: 10px;
+        gap: 8px;
+      }
+      .ai-box-head {
+        gap: 6px;
+      }
+      .mr-box,
+      .sr-box,
+      .ai-text-box {
+        padding: 9px;
+      }
+      .mr-hint,
+      .sr-hint,
+      .rec-hint {
+        display: none;
+      }
+      .mr-idle-row,
+      .sr-idle-row,
+      .ai-row,
+      .ai-text-actions,
+      .mr-controls,
+      .sr-controls {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .mr-idle-row .btn,
+      .sr-idle-row .btn,
+      .ai-row .btn,
+      .ai-text-actions .btn,
+      .rec-capture-label {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .ai-file-input {
+        width: 100%;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .ai-options {
+        gap: 8px 12px;
+      }
+      /* 하단 고정 바 컴팩트 + Safe Area */
+      .bottom-bar {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      }
+      .bottom-bar-inner {
+        gap: 8px;
+      }
+      .bottom-bar .btn {
+        padding: 10px 12px;
+        font-size: 13.5px;
+      }
+      .bottom-bar .btn-save {
+        padding: 11px 12px;
+        font-size: 14px;
+      }
+    }
+
     /* 인쇄 미디어 쿼리 */
     @media print {
       @page {
@@ -1216,11 +1390,12 @@
 
   <header class="app-header">
     <div class="app-header-inner">
-      <div>
+      <div class="app-header-brand">
         <div class="church-label">제주대광교회<span id="connBadge" class="conn-pill hidden">연결 확인 중…</span></div>
         <h1 class="app-title">안나회 회의록</h1>
       </div>
-      <div class="header-actions">
+      <button type="button" id="mobileMenuToggleBtn" class="btn btn-ghost btn-sm mobile-menu-toggle" onclick="toggleMobileHeaderMenu()" aria-expanded="false" aria-controls="headerActions">☰ 메뉴</button>
+      <div id="headerActions" class="header-actions">
         <span id="authAdminChip" class="auth-chip hidden"></span>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
@@ -1339,6 +1514,7 @@
         <div class="ai-box" id="aiBox-activity">
           <div class="ai-box-head">
             <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. 부서 활동)</span>
+            <button type="button" id="srToggleBtn-activity" class="sr-toggle-btn" onclick="toggleSrBox('activity')" aria-expanded="true" aria-controls="srBox-activity">자막 접기</button>
             <span class="ai-key-hint hidden" id="aiKeyHint-activity">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
           <div class="mr-box" id="mrBox-activity">
@@ -1440,6 +1616,7 @@
         <div class="ai-box" id="aiBox-discussion">
           <div class="ai-box-head">
             <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (2. 논의 사항)</span>
+            <button type="button" id="srToggleBtn-discussion" class="sr-toggle-btn" onclick="toggleSrBox('discussion')" aria-expanded="true" aria-controls="srBox-discussion">자막 접기</button>
             <span class="ai-key-hint hidden" id="aiKeyHint-discussion">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
           <div class="mr-box" id="mrBox-discussion">
@@ -4611,6 +4788,67 @@
         })
         .changeAdminPassword(state.pin, curPw, newPw);
     }
+
+    /* ==================== 모바일 접이식 메뉴 · 자막 토글 ==================== */
+    function toggleMobileHeaderMenu() {
+      const menu = document.getElementById('headerActions');
+      const btn = document.getElementById('mobileMenuToggleBtn');
+      if (!menu) return;
+      const isOpen = menu.classList.toggle('open');
+      if (btn) {
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        btn.textContent = isOpen ? '✕ 닫기' : '☰ 메뉴';
+      }
+    }
+
+    function closeMobileHeaderMenu() {
+      const menu = document.getElementById('headerActions');
+      const btn = document.getElementById('mobileMenuToggleBtn');
+      if (menu) menu.classList.remove('open');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        btn.textContent = '☰ 메뉴';
+      }
+    }
+
+    function toggleSrBox(sectionType) {
+      const box = document.getElementById('srBox-' + sectionType);
+      const btn = document.getElementById('srToggleBtn-' + sectionType);
+      if (!box) return;
+      const collapsed = box.classList.toggle('mobile-collapsed');
+      if (btn) {
+        btn.textContent = collapsed ? '자막 열기' : '자막 접기';
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      }
+    }
+
+    (function initMobileUiDefaults() {
+      document.addEventListener('DOMContentLoaded', function () {
+        // 모바일(<=640px)에서는 초기 로딩 시 실시간 자막 박스를 접어 세로 공간 절약
+        try {
+          if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+            ['activity', 'discussion'].forEach(function (sec) {
+              const box = document.getElementById('srBox-' + sec);
+              const btn = document.getElementById('srToggleBtn-' + sec);
+              if (box) box.classList.add('mobile-collapsed');
+              if (btn) {
+                btn.textContent = '자막 열기';
+                btn.setAttribute('aria-expanded', 'false');
+              }
+            });
+          }
+        } catch (e) {}
+        // 메뉴 내부 버튼 클릭 시 모바일 드로어 자동 닫기
+        const menu = document.getElementById('headerActions');
+        if (menu) {
+          menu.addEventListener('click', function (e) {
+            if (e.target && e.target.closest && e.target.closest('button')) {
+              closeMobileHeaderMenu();
+            }
+          });
+        }
+      });
+    })();
 
     /* ==================== 공통 UI ==================== */
 
