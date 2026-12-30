@@ -1081,6 +1081,99 @@
     }
 
 
+    /* 관리자 2명 로그인 · 비밀번호 변경 · 헤더 계정 UI */
+    .auth-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.34);
+      border: 1px solid var(--border);
+    }
+    .login-brand {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .login-title {
+      margin: 2px 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .login-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .login-account-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .login-acct-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .login-acct-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12);
+    }
+    .login-error {
+      min-height: 18px;
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger);
+      line-height: 1.4;
+    }
+    .login-footer-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
     /* 반응형 */
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
@@ -1127,6 +1220,9 @@
         <h1 class="app-title">안나회 회의록</h1>
       </div>
       <div class="header-actions">
+        <span id="authAdminChip" class="auth-chip hidden"></span>
+        <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
         <button type="button" id="apiConfigBtn" class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 서버</button>
         <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
@@ -1477,6 +1573,57 @@
     </div>
   </div>
 
+  <!-- 관리자 2명 로그인 화면 -->
+  <div id="loginOverlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-brand">제주대광교회</div>
+      <h2 id="loginTitle" class="login-title">안나회 회의록 로그인</h2>
+      <p class="login-desc">접속할 관리자 계정을 선택하고 비밀번호를 입력해 주세요.</p>
+      <div class="login-account-row">
+        <button type="button" id="loginAcct-admin1" class="login-acct-btn active" onclick="selectLoginAdmin('admin1')">관리자 1</button>
+        <button type="button" id="loginAcct-admin2" class="login-acct-btn" onclick="selectLoginAdmin('admin2')">관리자 2</button>
+      </div>
+      <label class="field-label" for="loginPasswordInput">비밀번호</label>
+      <input type="password" id="loginPasswordInput" placeholder="비밀번호 입력" autocomplete="current-password" onkeydown="if(event.key==='Enter') onLoginSubmit()" />
+      <div id="loginErrorMsg" class="login-error"></div>
+      <button type="button" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:10px; padding:11px;" onclick="onLoginSubmit()">로그인</button>
+      <div class="login-footer-row">
+        <span>초기 비밀번호는 구글 시트 메뉴에서 설정</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openApiModal()">⚙️ 서버</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 본인 비밀번호 변경 모달 -->
+  <div id="passwordModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:400px;" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+      <div class="modal-head">
+        <h3 id="passwordModalTitle" class="modal-title">🔑 비밀번호 변경</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePasswordModal()">닫기</button>
+      </div>
+      <p id="pwModalDesc" class="modal-message" style="margin-bottom:10px;">현재 로그인한 본인 계정의 비밀번호만 변경됩니다.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label class="field-label" for="pwCurrentInput">현재 비밀번호</label>
+          <input type="password" id="pwCurrentInput" placeholder="현재 비밀번호 입력" autocomplete="current-password" />
+        </div>
+        <div>
+          <label class="field-label" for="pwNewInput">새 비밀번호 (4자 이상)</label>
+          <input type="password" id="pwNewInput" placeholder="새 비밀번호 입력" autocomplete="new-password" />
+        </div>
+        <div>
+          <label class="field-label" for="pwConfirmInput">새 비밀번호 확인</label>
+          <input type="password" id="pwConfirmInput" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" onkeydown="if(event.key==='Enter') onChangePasswordSubmit()" />
+        </div>
+      </div>
+      <div id="pwErrorMsg" class="login-error"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closePasswordModal()">취소</button>
+        <button type="button" id="pwSaveBtn" class="btn btn-primary" onclick="onChangePasswordSubmit()">변경 저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 메시지 -->
   <div id="toast" class="toast"></div>
 
@@ -1700,7 +1847,7 @@
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
     const GAS_API_URL_KEY = 'jeju_daekwang_anna_gas_api_url_v1';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzugdOJCZH4yZkuulmCZRSYbXGwU2ySq-QE996BJT_H_0ndC4Cey6F5MK3Mj-s8KkIT/exec';
-    const EXPECTED_API_VERSION = '2026-12-30-anna-v2';
+    const EXPECTED_API_VERSION = '2026-12-30-anna-v3-auth2';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
@@ -1894,7 +2041,9 @@
       pin: '',
       savedAt: '',
       aiConfigured: false,
-      aiModel: 'gemini-3.5-flash-lite'
+      aiModel: 'gemini-3.5-flash-lite',
+      adminId: '',
+      adminLabel: ''
     };
 
     let appInitialized = false;
@@ -1953,10 +2102,10 @@
         return;
       }
 
-      // 웹앱 모드: 기본 URL 자동 연결 + 조용히 헬스체크(?api=ping) + 초기 데이터 로드
+      // 웹앱 모드: 기본 URL 자동 연결 + 조용히 헬스체크(?api=ping) + 세션 확인/로그인
       updateApiUnsetBanner();
       if (!IS_NATIVE_GAS) checkApiHealth();
-      loadInitialDataFromServer();
+      bootstrapAuthAndLoad();
     }
 
     /* ==================== 웹앱 첫 데이터 불러오기 (비밀번호(PIN) 없음) ==================== */
@@ -1984,14 +2133,16 @@
           showLoading(false);
           if (retry) retry.disabled = false;
           if (!res || !res.ok) {
-            const msg = (res && res.error === 'PIN_INVALID')
-              ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
-              : ((res && res.message) || '시트 초기화가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요.');
+            if (res && (res.error === 'AUTH_REQUIRED' || res.error === 'PIN_INVALID')) {
+              handleAuthRequired(res.message || '로그인이 필요합니다.');
+              return;
+            }
+            const msg = (res && res.message) || '시트 초기화가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요.';
             showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
             showToast('불러오기 실패: ' + msg, 'error');
             return;
           }
-          state.pin = '';
+          // 세션 토큰(state.pin)은 로그인 상태 동안 유지한다
           state.roster = res.roster || [];
           state.meetings = res.meetings || [];
           state.aiConfigured = Boolean(res.aiConfigured);
@@ -2007,7 +2158,7 @@
           showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
           showToast('불러오기 실패: ' + msg, 'error');
         })
-        .getInitialData('');
+        .getInitialData(state.pin || '');
     }
 
     function afterCloudDataLoaded(res) {
@@ -2018,9 +2169,11 @@
     }
 
     function handleServerError(res) {
-      const msg = (res && res.error === 'PIN_INVALID')
-        ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
-        : ((res && res.message) || '알 수 없는 오류가 발생했습니다.');
+      if (res && (res.error === 'AUTH_REQUIRED' || res.error === 'PIN_INVALID')) {
+        handleAuthRequired(res.message || '세션이 만료되었습니다. 다시 로그인해 주세요.');
+        return;
+      }
+      const msg = (res && res.message) || '알 수 없는 오류가 발생했습니다.';
       showToast(msg, 'error');
     }
 
@@ -3529,7 +3682,7 @@
       const verOk = Boolean(serverVer) && (
         !expectedVersion ||
         serverVer === expectedVersion ||
-        serverVer.indexOf('2026-12-30-anna-') === 0
+        serverVer === '2026-12-30-anna-v3-auth2'
       );
       if (!verOk) {
         return {
@@ -4212,6 +4365,238 @@
       await onSummarizeText(sectionType);
     }
 
+
+    /* ==================== 관리자 2명 로그인 · 비밀번호 변경 · 로그아웃 ==================== */
+    const SESSION_STORAGE_KEY = 'jeju_daekwang_anna_session_v1';
+    let selectedLoginAdmin = 'admin1';
+
+    function getSafeSessionStorage() {
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) return window.sessionStorage;
+      } catch (e) {}
+      return null;
+    }
+
+    function readSavedSession() {
+      const st = getSafeSessionStorage();
+      if (!st) return null;
+      try {
+        const raw = st.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj && obj.token && obj.adminId) return obj;
+      } catch (e) {}
+      return null;
+    }
+
+    function writeSavedSession(token, admin) {
+      const st = getSafeSessionStorage();
+      if (!st) return;
+      try {
+        if (token && admin && admin.id) {
+          st.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+            token: token,
+            adminId: admin.id,
+            adminLabel: admin.label || (admin.id === 'admin1' ? '관리자 1' : '관리자 2')
+          }));
+        } else {
+          st.removeItem(SESSION_STORAGE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function updateAuthHeaderUI() {
+      const chip = document.getElementById('authAdminChip');
+      const pwBtn = document.getElementById('pwChangeBtn');
+      const outBtn = document.getElementById('logoutBtn');
+      const loggedIn = Boolean(IS_GAS && state.pin && state.adminId);
+      if (chip) {
+        chip.textContent = loggedIn ? (state.adminLabel || state.adminId) : '';
+        chip.classList.toggle('hidden', !loggedIn);
+      }
+      if (pwBtn) pwBtn.classList.toggle('hidden', !loggedIn);
+      if (outBtn) outBtn.classList.toggle('hidden', !loggedIn);
+    }
+
+    function selectLoginAdmin(adminId) {
+      selectedLoginAdmin = (adminId === 'admin2') ? 'admin2' : 'admin1';
+      const b1 = document.getElementById('loginAcct-admin1');
+      const b2 = document.getElementById('loginAcct-admin2');
+      if (b1) b1.classList.toggle('active', selectedLoginAdmin === 'admin1');
+      if (b2) b2.classList.toggle('active', selectedLoginAdmin === 'admin2');
+      const err = document.getElementById('loginErrorMsg');
+      if (err) err.textContent = '';
+    }
+
+    function showLoginOverlay(errorMsg) {
+      const ov = document.getElementById('loginOverlay');
+      const err = document.getElementById('loginErrorMsg');
+      const pw = document.getElementById('loginPasswordInput');
+      if (err) err.textContent = errorMsg || '';
+      if (pw) pw.value = '';
+      if (ov) ov.classList.remove('hidden');
+      updateAuthHeaderUI();
+      if (pw) setTimeout(function () { try { pw.focus(); } catch (e) {} }, 60);
+    }
+
+    function hideLoginOverlay() {
+      const ov = document.getElementById('loginOverlay');
+      if (ov) ov.classList.add('hidden');
+      updateAuthHeaderUI();
+    }
+
+    function handleAuthRequired(msg) {
+      state.pin = '';
+      state.adminId = '';
+      state.adminLabel = '';
+      writeSavedSession('', null);
+      showLoading(false);
+      showLoginOverlay(msg || '로그인이 필요합니다.');
+    }
+
+    function bootstrapAuthAndLoad() {
+      const saved = readSavedSession();
+      if (!saved || !saved.token) {
+        showLoading(false);
+        showLoginOverlay('');
+        return;
+      }
+      showLoading(true, '로그인 세션을 확인하는 중...');
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (res && res.ok && res.admin) {
+            state.pin = saved.token;
+            state.adminId = res.admin.id;
+            state.adminLabel = res.admin.label;
+            writeSavedSession(saved.token, res.admin);
+            hideLoginOverlay();
+            loadInitialDataFromServer();
+          } else {
+            handleAuthRequired('');
+          }
+        })
+        .withFailureHandler(function () {
+          showLoading(false);
+          showLoginOverlay('서버 연결 상태를 확인한 뒤 다시 로그인해 주세요.');
+        })
+        .checkSession(saved.token);
+    }
+
+    function onLoginSubmit() {
+      const pwEl = document.getElementById('loginPasswordInput');
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('loginSubmitBtn');
+      const pw = pwEl ? String(pwEl.value || '') : '';
+      if (!pw) {
+        if (errEl) errEl.textContent = '비밀번호를 입력해 주세요.';
+        if (pwEl) pwEl.focus();
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      if (btn) btn.disabled = true;
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok || !res.token) {
+            if (errEl) errEl.textContent = (res && res.message) || '로그인에 실패했습니다.';
+            return;
+          }
+          state.pin = res.token;
+          state.adminId = res.admin ? res.admin.id : selectedLoginAdmin;
+          state.adminLabel = res.admin ? res.admin.label : (selectedLoginAdmin === 'admin1' ? '관리자 1' : '관리자 2');
+          writeSavedSession(state.pin, { id: state.adminId, label: state.adminLabel });
+          hideLoginOverlay();
+          showToast(state.adminLabel + ' 계정으로 로그인되었습니다.', 'success');
+          loadInitialDataFromServer();
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '로그인 요청 중 오류가 발생했습니다.';
+        })
+        .loginAdmin(selectedLoginAdmin, pw);
+    }
+
+    function onLogoutClick() {
+      const token = state.pin;
+      state.pin = '';
+      state.adminId = '';
+      state.adminLabel = '';
+      writeSavedSession('', null);
+      if (token && IS_GAS) {
+        try { getGasRunner().withSuccessHandler(function () {}).withFailureHandler(function () {}).logoutAdmin(token); } catch (e) {}
+      }
+      showLoginOverlay('로그아웃되었습니다.');
+    }
+
+    function openPasswordModal() {
+      if (!state.pin || !state.adminId) {
+        showLoginOverlay('먼저 로그인해 주세요.');
+        return;
+      }
+      const desc = document.getElementById('pwModalDesc');
+      if (desc) desc.textContent = '[' + (state.adminLabel || state.adminId) + '] 계정의 비밀번호만 변경됩니다. (다른 관리자 계정에는 영향 없음)';
+      const cur = document.getElementById('pwCurrentInput');
+      const nw = document.getElementById('pwNewInput');
+      const cf = document.getElementById('pwConfirmInput');
+      const err = document.getElementById('pwErrorMsg');
+      if (cur) cur.value = '';
+      if (nw) nw.value = '';
+      if (cf) cf.value = '';
+      if (err) err.textContent = '';
+      const modal = document.getElementById('passwordModal');
+      if (modal) modal.classList.remove('hidden');
+      if (cur) setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
+    }
+
+    function closePasswordModal() {
+      const modal = document.getElementById('passwordModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onChangePasswordSubmit() {
+      const curEl = document.getElementById('pwCurrentInput');
+      const newEl = document.getElementById('pwNewInput');
+      const cfEl = document.getElementById('pwConfirmInput');
+      const errEl = document.getElementById('pwErrorMsg');
+      const btn = document.getElementById('pwSaveBtn');
+      const curPw = curEl ? String(curEl.value || '') : '';
+      const newPw = newEl ? String(newEl.value || '') : '';
+      const cfPw = cfEl ? String(cfEl.value || '') : '';
+      if (!curPw) {
+        if (errEl) errEl.textContent = '현재 비밀번호를 입력해 주세요.';
+        return;
+      }
+      if (newPw.length < 4) {
+        if (errEl) errEl.textContent = '새 비밀번호는 4자 이상으로 입력해 주세요.';
+        return;
+      }
+      if (newPw !== cfPw) {
+        if (errEl) errEl.textContent = '새 비밀번호와 확인 입력이 일치하지 않습니다.';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      if (btn) btn.disabled = true;
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            if (res && res.error === 'AUTH_REQUIRED') {
+              closePasswordModal();
+              handleAuthRequired(res.message);
+              return;
+            }
+            if (errEl) errEl.textContent = (res && res.message) || '비밀번호 변경에 실패했습니다.';
+            return;
+          }
+          closePasswordModal();
+          showToast(res.message || '비밀번호가 변경되었습니다.', 'success');
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '비밀번호 변경 중 오류가 발생했습니다.';
+        })
+        .changeAdminPassword(state.pin, curPw, newPw);
+    }
 
     /* ==================== 공통 UI ==================== */
 
