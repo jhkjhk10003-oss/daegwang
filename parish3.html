@@ -1490,29 +1490,27 @@
       }
 
       if (!IS_GAS) {
-        const banner = document.getElementById('demoBanner');
-        if (banner) banner.classList.remove('hidden');
-        const saveBtn = document.getElementById('saveBtn');
-        if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
-        state.roster = DEMO_ROSTER.slice();
-        const demoList = readDemoMeetings();
-        state.meetings = buildDemoSummaries(demoList);
-        renderMeetingDropdown();
-        renderRosterUI();
-        if (demoList.length > 0) {
-          const last = demoList[demoList.length - 1];
-          applyMeetingToForm(last);
-          document.getElementById('meetingSelect').value = state.currentId;
-          setBadge('saved', '브라우저에 임시 저장됨 (' + (last.savedAt || '') + ')');
-        } else {
-          startBlankForm(true);
-        }
         initApiConfigUI();
+        if (hasApiServer()) {
+          // 저장된 /exec API 서버 주소가 있으면 데모 모드를 숨기고 실제 서버에 연결 시도
+          enterConnectedModeUI();
+          testApiConnection(true).then(function (ok) {
+            if (ok) {
+              loadInitialDataFromServer();
+            } else {
+              enterDemoModeUI();
+              showLoading(false);
+            }
+          });
+          return;
+        }
+        enterDemoModeUI();
         showLoading(false);
         return;
       }
 
       // 웹앱 모드: 비밀번호(PIN) 없이 바로 명단·회의록을 불러온다. (잠금 화면 없음)
+      enterConnectedModeUI();
       initApiConfigUI();
       loadInitialDataFromServer();
     }
@@ -1532,37 +1530,51 @@
     }
 
     function loadInitialDataFromServer() {
-      if (!IS_GAS) return;
+      if (!IS_GAS && !hasApiServer()) return;
       hideAppError();
       const retry = document.getElementById('retryLoadBtn');
       if (retry) retry.disabled = true;
       showLoading(true, KIND_WORD + ' 명단 및 회의록을 불러오는 중...');
-      google.script.run
-        .withSuccessHandler(function (res) {
-          showLoading(false);
-          if (retry) retry.disabled = false;
-          if (!res || !res.ok) {
-            const msg = (res && res.error === 'PIN_INVALID')
-              ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
-              : ((res && res.message) || '시트 초기화가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요.');
-            showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
-            showToast('불러오기 실패: ' + msg, 'error');
-            return;
-          }
-          state.pin = '';
-          state.roster = res.roster || [];
-          state.meetings = res.meetings || [];
-          hideAppError();
-          afterCloudDataLoaded(res);
-        })
-        .withFailureHandler(function (err) {
-          showLoading(false);
-          if (retry) retry.disabled = false;
-          const msg = (err && err.message ? err.message : String(err));
+
+      const onSuccess = function (res) {
+        showLoading(false);
+        if (retry) retry.disabled = false;
+        if (!res || !res.ok) {
+          const msg = (res && res.error === 'PIN_INVALID')
+            ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
+            : ((res && res.message) || '시트 초기화가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요.');
           showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
           showToast('불러오기 실패: ' + msg, 'error');
-        })
-        .getInitialData('');
+          return;
+        }
+        state.pin = '';
+        state.roster = res.roster || [];
+        state.meetings = res.meetings || [];
+        enterConnectedModeUI();
+        hideAppError();
+        afterCloudDataLoaded(res);
+      };
+
+      const onFailure = function (err) {
+        showLoading(false);
+        if (retry) retry.disabled = false;
+        const msg = (err && err.message ? err.message : String(err));
+        showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
+        showToast('불러오기 실패: ' + msg, 'error');
+      };
+
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .getInitialData('');
+      } else {
+        callGasApi('getInitialData', { pin: '' })
+          .then(function (data) {
+            onSuccess(extractApiResult(data));
+          })
+          .catch(onFailure);
+      }
     }
 
     function afterCloudDataLoaded(res) {
@@ -1996,7 +2008,7 @@
       }
       input.zone = input.zone || defaultMemberZone();
 
-      if (!IS_GAS) {
+      if (!IS_GAS && !isRemoteGasMode()) {
         const res = demoAddMember(input);
         if (!res.ok) {
           showToast(res.message, 'error');
@@ -2010,22 +2022,31 @@
 
       const btn = document.getElementById('addMemberBtn');
       if (btn) btn.disabled = true;
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (btn) btn.disabled = false;
-          if (!res || !res.ok) {
-            handleServerError(res);
-            return;
-          }
-          applyMemberResult(res);
-          clearNewMemberForm();
-          showToast(res.message || '회원을 추가했습니다.', res.duplicateNameWarning ? '' : 'success');
-        })
-        .withFailureHandler(function (err) {
-          if (btn) btn.disabled = false;
-          showToast('회원 추가 실패: ' + (err && err.message ? err.message : err), 'error');
-        })
-        .addMember(state.pin, { name: input.name, zone: input.zone, familyGroup: input.familyGroup, note: input.note });
+      const memberPayload = { name: input.name, zone: input.zone, familyGroup: input.familyGroup, note: input.note };
+      const onSuccess = function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        applyMemberResult(res);
+        clearNewMemberForm();
+        showToast(res.message || '회원을 추가했습니다.', res.duplicateNameWarning ? '' : 'success');
+      };
+      const onFailure = function (err) {
+        if (btn) btn.disabled = false;
+        showToast('회원 추가 실패: ' + (err && err.message ? err.message : err), 'error');
+      };
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .addMember(state.pin, memberPayload);
+      } else {
+        callGasApi('addMember', { pin: state.pin, memberData: memberPayload })
+          .then(function (data) { onSuccess(extractApiResult(data)); })
+          .catch(onFailure);
+      }
     }
 
     function requestDeleteMember(member) {
@@ -2041,7 +2062,7 @@
 
     function doDeleteMember(member) {
       const info = { zone: member.zone, name: member.name, familyGroup: member.familyGroup || '' };
-      if (!IS_GAS) {
+      if (!IS_GAS && !isRemoteGasMode()) {
         const res = demoDeleteMember(info);
         if (!res.ok) {
           showToast(res.message, 'error');
@@ -2051,19 +2072,27 @@
         showToast(res.message, 'success');
         return;
       }
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (!res || !res.ok) {
-            handleServerError(res);
-            return;
-          }
-          applyMemberResult(res);
-          showToast(res.message || '회원을 삭제했습니다.', 'success');
-        })
-        .withFailureHandler(function (err) {
-          showToast('회원 삭제 실패: ' + (err && err.message ? err.message : err), 'error');
-        })
-        .deleteMember(state.pin, info);
+      const onSuccess = function (res) {
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        applyMemberResult(res);
+        showToast(res.message || '회원을 삭제했습니다.', 'success');
+      };
+      const onFailure = function (err) {
+        showToast('회원 삭제 실패: ' + (err && err.message ? err.message : err), 'error');
+      };
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .deleteMember(state.pin, info);
+      } else {
+        callGasApi('deleteMember', { pin: state.pin, memberInfo: info })
+          .then(function (data) { onSuccess(extractApiResult(data)); })
+          .catch(onFailure);
+      }
     }
 
     /* ==================== 추가 참석 인원 · 비고 정리 ==================== */
@@ -2175,7 +2204,7 @@
         return;
       }
 
-      if (!IS_GAS) {
+      if (!IS_GAS && !isRemoteGasMode()) {
         const list = readDemoMeetings();
         const found = list.find(function (m) { return String(m.id) === String(id); });
         if (!found) {
@@ -2188,25 +2217,33 @@
       }
 
       showLoading(true, '회의록 데이터를 불러오는 중...');
-      google.script.run
-        .withSuccessHandler(function (res) {
-          showLoading(false);
-          if (!res || !res.ok) {
-            handleServerError(res);
-            return;
-          }
-          if (!res.meeting) {
-            showToast('해당 회의록을 찾을 수 없습니다.', 'error');
-            return;
-          }
-          applyMeetingToForm(res.meeting);
-          showToast('회의록을 불러왔습니다.', 'success');
-        })
-        .withFailureHandler(function (err) {
-          showLoading(false);
-          showToast('불러오기 오류: ' + (err.message || err), 'error');
-        })
-        .loadMeeting(state.pin, id);
+      const onSuccess = function (res) {
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        if (!res.meeting) {
+          showToast('해당 회의록을 찾을 수 없습니다.', 'error');
+          return;
+        }
+        applyMeetingToForm(res.meeting);
+        showToast('회의록을 불러왔습니다.', 'success');
+      };
+      const onFailure = function (err) {
+        showLoading(false);
+        showToast('불러오기 오류: ' + (err && err.message ? err.message : err), 'error');
+      };
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .loadMeeting(state.pin, id);
+      } else {
+        callGasApi('loadMeeting', { pin: state.pin, rowId: id })
+          .then(function (data) { onSuccess(extractApiResult(data)); })
+          .catch(onFailure);
+      }
     }
 
     function startBlankForm(silent) {
@@ -2259,7 +2296,7 @@
         remarks: document.getElementById('remarksText').value.trim()
       };
 
-      if (!IS_GAS) {
+      if (!IS_GAS && !isRemoteGasMode()) {
         const list = readDemoMeetings();
         const remarksSplit = splitExtraNamesFromRemarks(payload.remarks);
         const extraClean = getEffectiveExtraNames();
@@ -2318,32 +2355,40 @@
       saveBtn.disabled = true;
       showLoading(true, '시트에 저장하고 인쇄용 양식을 갱신 중...');
 
-      google.script.run
-        .withSuccessHandler(function (res) {
-          saveBtn.disabled = false;
-          showLoading(false);
-          if (!res || !res.ok) {
-            handleServerError(res);
-            return;
-          }
-          state.currentId = res.id;
-          state.savedAt = res.savedAt || '';
-          state.meetings = res.meetings || state.meetings;
-          renderMeetingDropdown();
-          document.getElementById('meetingSelect').value = res.id;
-          if (typeof res.extraNames === 'string') document.getElementById('extraNamesInput').value = res.extraNames;
-          if (typeof res.remarks === 'string') document.getElementById('remarksText').value = res.remarks;
-          updateDeleteButton();
-          updateStats();
-          setBadge('saved', '저장 완료 · 인쇄용_회의록 반영 (' + res.savedAt + ')');
-          showToast('저장 및 인쇄용_회의록 시트 반영 완료!', 'success');
-        })
-        .withFailureHandler(function (err) {
-          saveBtn.disabled = false;
-          showLoading(false);
-          showToast('저장 실패: ' + (err.message || err), 'error');
-        })
-        .saveMinutes(state.pin, payload);
+      const onSaveSuccess = function (res) {
+        saveBtn.disabled = false;
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        state.currentId = res.id;
+        state.savedAt = res.savedAt || '';
+        state.meetings = res.meetings || state.meetings;
+        renderMeetingDropdown();
+        document.getElementById('meetingSelect').value = res.id;
+        if (typeof res.extraNames === 'string') document.getElementById('extraNamesInput').value = res.extraNames;
+        if (typeof res.remarks === 'string') document.getElementById('remarksText').value = res.remarks;
+        updateDeleteButton();
+        updateStats();
+        setBadge('saved', '저장 완료 · 인쇄용_회의록 반영 (' + res.savedAt + ')');
+        showToast('저장 및 인쇄용_회의록 시트 반영 완료!', 'success');
+      };
+      const onSaveFailure = function (err) {
+        saveBtn.disabled = false;
+        showLoading(false);
+        showToast('저장 실패: ' + (err && err.message ? err.message : err), 'error');
+      };
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSaveSuccess)
+          .withFailureHandler(onSaveFailure)
+          .saveMinutes(state.pin, payload);
+      } else {
+        callGasApi('saveMinutes', { pin: state.pin, payload: payload })
+          .then(function (data) { onSaveSuccess(extractApiResult(data)); })
+          .catch(onSaveFailure);
+      }
     }
 
     /* ==================== 삭제 (확인 모달) ==================== */
@@ -2388,7 +2433,7 @@
       const id = state.currentId;
       if (!id) return;
 
-      if (!IS_GAS) {
+      if (!IS_GAS && !isRemoteGasMode()) {
         const list = readDemoMeetings();
         const idx = list.findIndex(function (m) { return String(m.id) === String(id); });
         if (idx < 0) {
@@ -2406,27 +2451,35 @@
       }
 
       showLoading(true, '회의록을 삭제하고 인쇄용 시트를 갱신 중...');
-      google.script.run
-        .withSuccessHandler(function (res) {
-          showLoading(false);
-          if (!res || !res.ok) {
-            handleServerError(res);
-            return;
-          }
-          state.meetings = res.meetings || [];
-          renderMeetingDropdown();
-          startBlankForm(true);
-          if (res.renderedId) {
-            showToast('회의록을 삭제하고 인쇄용_회의록을 최신 회의록으로 갱신했습니다.', 'success');
-          } else {
-            showToast('회의록을 삭제했습니다. 남은 회의록이 없어 인쇄용_회의록을 빈 양식으로 초기화했습니다.', 'success');
-          }
-        })
-        .withFailureHandler(function (err) {
-          showLoading(false);
-          showToast('삭제 실패: ' + (err.message || err), 'error');
-        })
-        .deleteMeeting(state.pin, id);
+      const onSuccess = function (res) {
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        state.meetings = res.meetings || [];
+        renderMeetingDropdown();
+        startBlankForm(true);
+        if (res.renderedId) {
+          showToast('회의록을 삭제하고 인쇄용_회의록을 최신 회의록으로 갱신했습니다.', 'success');
+        } else {
+          showToast('회의록을 삭제했습니다. 남은 회의록이 없어 인쇄용_회의록을 빈 양식으로 초기화했습니다.', 'success');
+        }
+      };
+      const onFailure = function (err) {
+        showLoading(false);
+        showToast('삭제 실패: ' + (err && err.message ? err.message : err), 'error');
+      };
+      if (IS_GAS) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .deleteMeeting(state.pin, id);
+      } else {
+        callGasApi('deleteMeeting', { pin: state.pin, rowId: id })
+          .then(function (data) { onSuccess(extractApiResult(data)); })
+          .catch(onFailure);
+      }
     }
 
     /* ==================== 인쇄 미리보기 (A4 양식) ==================== */
@@ -2547,12 +2600,47 @@
     /* ==================== API · CORS 안전 통신 · 버전 검증 표준 ==================== */
     const EXPECTED_API_VERSION = '2026-12-30-parish3-';
     const GAS_API_URL_KEY = 'jeju_daekwang_parish3_gas_api_url_v1';
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwC1_RujAZ2TUz9INzRBZzgk2gGEHGbVWr5SHT-lZVoE5X3nBKNc4D2n52CkuJoeVoZqQ/exec';
+    const DEFAULT_API_URL = '';
     const AI_MODEL_DISPLAY = 'gemini-3.5-flash-lite';
 
     let apiConnected = false;
     let apiVersion = '';
     let apiHasGeminiKey = false;
+
+    function hasApiServer() {
+      return Boolean(getStoredApiUrl());
+    }
+
+    function isRemoteGasMode() {
+      return !IS_GAS && hasApiServer() && apiConnected;
+    }
+
+    function enterConnectedModeUI() {
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.classList.add('hidden');
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
+    }
+
+    function enterDemoModeUI() {
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.classList.remove('hidden');
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+      state.roster = DEMO_ROSTER.slice();
+      const demoList = readDemoMeetings();
+      state.meetings = buildDemoSummaries(demoList);
+      renderMeetingDropdown();
+      renderRosterUI();
+      if (demoList.length > 0) {
+        const last = demoList[demoList.length - 1];
+        applyMeetingToForm(last);
+        document.getElementById('meetingSelect').value = state.currentId;
+        setBadge('saved', '브라우저에 임시 저장됨 (' + (last.savedAt || '') + ')');
+      } else {
+        startBlankForm(true);
+      }
+    }
 
     function getStoredApiUrl() {
       const storage = getSafeStorage();
@@ -2643,7 +2731,7 @@
         return;
       }
       if (url) {
-        testApiConnection(true);
+        setConnBadge('checking', '확인 중...', '저장된 서버(/exec) 연결을 확인하고 있습니다.');
       } else {
         setConnBadge('', '미연결', 'Apps Script 웹앱 배포 주소(/exec)를 입력하면 시트 저장·AI 요약(' + AI_MODEL_DISPLAY + ')·드라이브 백업이 연동됩니다.');
       }
@@ -2661,7 +2749,11 @@
         return;
       }
       setStoredApiUrl(url);
-      await testApiConnection(false);
+      const ok = await testApiConnection(false);
+      if (ok) {
+        enterConnectedModeUI();
+        loadInitialDataFromServer();
+      }
     }
 
     function clearApiUrl() {
@@ -2672,6 +2764,7 @@
       apiVersion = '';
       apiHasGeminiKey = false;
       setConnBadge('', '미연결', '서버 주소가 초기화되었습니다. 데모 모드로 동작합니다.');
+      enterDemoModeUI();
       showToast('서버 연결 주소를 초기화했습니다.');
     }
 
@@ -2698,6 +2791,7 @@
           const aiInfo = apiHasGeminiKey
             ? ('AI 키 등록됨 · ' + (res.aiModel || data.aiModel || AI_MODEL_DISPLAY))
             : ('GEMINI_API_KEY 미등록 — 스크립트 속성에 추가하세요');
+          enterConnectedModeUI();
           setConnBadge('connected', '연결됨', '버전 ' + ver + ' · ' + aiInfo);
           if (!silent) showToast('서버 연결됨 (' + ver + ')', 'success');
           return true;
