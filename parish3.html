@@ -666,6 +666,43 @@
     }
 
     /* ==================== 서버 연결(API) & 자동 녹음 / AI 요약 ==================== */
+    .church-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-conn-badge {
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+    .header-conn-badge.connected {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+    }
+    .header-conn-badge.checking {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .header-conn-badge.error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    #apiConfigModal { z-index: 62; }
+    .api-modal-card {
+      max-width: 520px;
+    }
+    .header-actions {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .conn-bar {
       display: flex;
       align-items: center;
@@ -818,10 +855,14 @@
   <header class="app-header">
     <div class="app-header-inner">
       <div>
-        <div class="church-label">제주대광교회</div>
+        <div class="church-label-row">
+          <div class="church-label">제주대광교회</div>
+          <span id="connStatusBadge" class="conn-badge header-conn-badge checking">연결 확인 중</span>
+        </div>
         <h1 class="app-title">3교구 회의록</h1>
       </div>
       <div class="header-actions">
+        <button type="button" id="serverSettingsBtn" class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 서버</button>
         <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
       </div>
@@ -837,23 +878,6 @@
   </div>
 
   <main class="container">
-    <!-- 서버 연결 설정 (Google Apps Script 웹앱 /exec 주소) -->
-    <section class="card" id="apiConfigCard">
-      <div class="conn-bar">
-        <span style="font-size:14px;font-weight:700;color:var(--primary);">구글 시트 · AI 서버 연결</span>
-        <span id="connStatusBadge" class="conn-badge">미연결</span>
-      </div>
-      <div class="conn-input-row">
-        <input type="text" id="gasApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
-        <button type="button" id="saveApiUrlBtn" class="btn btn-primary btn-sm" onclick="saveAndTestApiUrl()">연결·저장</button>
-        <button type="button" id="pingApiBtn" class="btn btn-outline btn-sm" onclick="testApiConnection()">연결 확인</button>
-        <button type="button" id="clearApiUrlBtn" class="btn btn-outline btn-sm" onclick="clearApiUrl()">초기화</button>
-      </div>
-      <div id="connStatusDetail" class="conn-meta">
-        Apps Script 웹앱 배포 주소(/exec)를 입력하면 시트 저장·AI 요약(gemini-3.5-flash-lite)·드라이브 백업이 연동됩니다.
-      </div>
-    </section>
-
     <!-- 저장된 회의록 불러오기 / 새로 작성 / 삭제 -->
     <section class="card">
       <div class="card-title">
@@ -1050,6 +1074,30 @@
         <span class="field-label" style="margin:0;">현재 명단 — 활성 <span id="memberCount">0</span>명</span>
       </div>
       <div id="memberList" class="member-list"></div>
+    </div>
+  </div>
+
+  <!-- 서버 연결 설정 모달 (⚙️ 서버 버튼으로 열기) -->
+  <div id="apiConfigModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeApiModal();">
+    <div class="modal-card api-modal-card" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+      <div class="modal-head">
+        <h3 id="apiModalTitle" class="modal-title">⚙️ 구글 시트 · AI 서버 설정</h3>
+        <button type="button" id="apiModalCloseBtn" class="btn btn-outline btn-sm" onclick="closeApiModal()">닫기</button>
+      </div>
+      <p class="member-summary" style="margin-bottom:10px;">
+        3교구 서버 주소(/exec)가 기본 내장되어 있습니다. 배포 주소가 바뀐 경우에만 아래 주소를 수정해 주세요.
+      </p>
+      <div class="conn-input-row" style="margin-bottom:8px;">
+        <input type="text" id="gasApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      </div>
+      <div class="ai-toolbar" style="justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" id="saveApiUrlBtn" class="btn btn-primary btn-sm" onclick="saveAndTestApiUrl()">연결·저장</button>
+        <button type="button" id="pingApiBtn" class="btn btn-outline btn-sm" onclick="testApiConnection()">연결 확인</button>
+        <button type="button" id="clearApiUrlBtn" class="btn btn-outline btn-sm" onclick="clearApiUrl()">초기화</button>
+      </div>
+      <div id="connStatusDetail" class="conn-meta">
+        기본 내장 서버 주소를 확인 중입니다.
+      </div>
     </div>
   </div>
 
@@ -2599,8 +2647,8 @@
 
     /* ==================== API · CORS 안전 통신 · 버전 검증 표준 ==================== */
     const EXPECTED_API_VERSION = '2026-12-30-parish3-';
-    const GAS_API_URL_KEY = 'jeju_daekwang_parish3_gas_api_url_v1';
-    const DEFAULT_API_URL = '';
+    const GAS_API_URL_KEY = 'jeju_daekwang_parish3_gas_api_url_v2';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwC1_RujAZ2TUz9INzRBZzgk2gGEHGbVWr5SHT-lZVoE5X3nBKNc4D2n52CkuJoeVoZqQ/exec';
     const AI_MODEL_DISPLAY = 'gemini-3.5-flash-lite';
 
     let apiConnected = false;
@@ -2687,7 +2735,7 @@
       const badge = document.getElementById('connStatusBadge');
       const detailEl = document.getElementById('connStatusDetail');
       if (badge) {
-        badge.className = 'conn-badge' + (kind ? ' ' + kind : '');
+        badge.className = 'conn-badge header-conn-badge' + (kind ? ' ' + kind : '');
         badge.textContent = text;
       }
       if (detailEl && typeof detail === 'string') {
@@ -2717,6 +2765,19 @@
         throw new Error('서버가 JSON이 아닌 응답을 반환했습니다. 배포 권한(모든 사용자)과 /exec 주소를 확인해 주세요.');
       }
       return data;
+    }
+
+
+    function openApiModal() {
+      const input = document.getElementById('gasApiUrlInput');
+      if (input) input.value = getStoredApiUrl();
+      const modal = document.getElementById('apiConfigModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      const modal = document.getElementById('apiConfigModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function initApiConfigUI() {
@@ -2759,7 +2820,20 @@
     function clearApiUrl() {
       setStoredApiUrl('');
       const input = document.getElementById('gasApiUrlInput');
-      if (input) input.value = '';
+      if (input) input.value = DEFAULT_API_URL;
+      if (DEFAULT_API_URL) {
+        setConnBadge('checking', '확인 중...', '사용자 지정 주소를 지우고 기본 내장 서버로 다시 연결합니다.');
+        testApiConnection(true).then(function (ok) {
+          if (ok) {
+            enterConnectedModeUI();
+            loadInitialDataFromServer();
+            showToast('기본 내장 서버 주소로 복원했습니다.', 'success');
+          } else {
+            enterDemoModeUI();
+          }
+        });
+        return;
+      }
       apiConnected = false;
       apiVersion = '';
       apiHasGeminiKey = false;
