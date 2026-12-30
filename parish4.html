@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>제주대광교회 4교구 회의록</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2d5488;
+      --accent: #2563eb;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --success: #0f766e;
+      --success-bg: #ecfdf5;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --extra-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    /* 상단 헤더 */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 18px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+    .app-header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .church-label {
+      font-size: 12px;
+      opacity: 0.85;
+      letter-spacing: 0.04em;
+    }
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 2px 0 0;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 미리보기 데모 배너 · 오류 안내 배너 */
+    .demo-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 1px solid #fcd34d;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .demo-banner.hidden { display: none; }
+    .demo-banner.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom-color: #fecaca;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 지난 회의록 선택 바 */
+    .history-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .history-bar select {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    /* 저장 상태 배지 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+    }
+    .status-badge::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .status-badge.draft { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .status-badge.editing { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-badge.saved { background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }
+    .status-badge.dirty { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+    /* 폼 필드 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.6;
+    }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #1d4ed8; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-danger-solid { background: var(--danger); color: #fff; }
+    .btn-danger-solid:hover { background: #991b1b; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 실시간 참석현황 카운터 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .stat-box.present { background: var(--success-bg); border-color: #a7f3d0; }
+    .stat-box.extra { background: var(--extra-bg); border-color: #bfdbfe; }
+    .stat-box.absent { background: var(--danger-bg); border-color: #fecaca; }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .stat-box.present .stat-value { color: var(--success); }
+    .stat-box.extra .stat-value { color: var(--accent); }
+    .stat-box.absent .stat-value { color: var(--danger); }
+
+    /* 구역별 출석 체크 */
+    .zone-block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f6;
+    }
+    .zone-block:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .zone-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .zone-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 6px;
+    }
+    .zone-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .families-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .family-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+    }
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s;
+    }
+    .member-pill input {
+      display: none;
+    }
+    .member-pill .mark {
+      font-size: 12px;
+      line-height: 1;
+    }
+    .member-pill.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(30, 58, 95, 0.25);
+    }
+
+    .empty-roster {
+      padding: 16px 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* 하단 고정 저장 바 */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .bottom-bar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .bottom-bar .btn-save {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.success { background: #0f766e; }
+    .toast.error { background: #b91c1c; }
+
+    /* 로딩 오버레이 (잠금 화면 위에도 보이도록 75) */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(243, 246, 250, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 75;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .loading-overlay.hidden { display: none; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid #cbd5e1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* 회원 관리 모달 */
+    .modal-card-wide {
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px 16px 16px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .modal-head .modal-title { margin: 0; }
+    .member-summary {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .member-add-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .member-add-box .form-grid { gap: 8px; }
+    .member-add-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .member-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .member-row-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .member-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .member-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      background: #eef2f6;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .member-note {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .member-empty {
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+    #memberModal { z-index: 60; }
+    #confirmModal { z-index: 70; }
+
+    /* 확인 모달 (삭제 확인) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.35);
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .modal-message {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* 연결됨 상태 배지 & API 연결 바 */
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+    }
+    .conn-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .conn-badge.connected {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .conn-badge.connected::before {
+      background: #16a34a;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+    }
+    .conn-badge.connecting {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .conn-badge.connecting::before {
+      background: #d97706;
+    }
+    .conn-badge.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+    .conn-badge.error::before {
+      background: #dc2626;
+    }
+    .api-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eef2f6;
+    }
+    .api-bar input[type="text"] {
+      flex: 1 1 240px;
+      font-size: 12.5px;
+      padding: 8px 10px;
+    }
+
+    /* 자동 녹음 · 실시간 자막 · AI 요약 · 드라이브 백업 패널 */
+    .voice-panel {
+      margin: 6px 0 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .voice-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .voice-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin-left: auto;
+    }
+    .voice-status.recording {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .voice-status.working {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .voice-status.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .voice-transcript {
+      margin-top: 8px;
+      min-height: 68px !important;
+      font-size: 12.5px !important;
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    .voice-interim {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+      min-height: 16px;
+      font-style: italic;
+    }
+    .voice-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .voice-autobackup {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-rec-active {
+      background: #dc2626 !important;
+      color: #fff !important;
+      border-color: #dc2626 !important;
+    }
+    .btn-ai {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .btn-ai:hover {
+      background: #1e40af;
+    }
+
+    /* 인쇄 전용 뷰 (평소엔 숨김) */
+    #printView {
+      display: none;
+      background: #fff;
+      color: #000;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    .print-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 14px;
+      letter-spacing: 0.08em;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+    .print-table th,
+    .print-table td {
+      border: 1px solid #222;
+      padding: 6px 8px;
+      vertical-align: middle;
+      word-break: keep-all;
+    }
+    .print-table th {
+      background: #f1f5f9 !important;
+      font-weight: 700;
+      text-align: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-table td.center { text-align: center; }
+    .print-table td.content-cell {
+      vertical-align: top;
+      padding: 12px 14px;
+      min-height: 260px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
+    .print-footer {
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 22px;
+      letter-spacing: 0.35em;
+    }
+
+    /* 반응형 */
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-grid { gap: 6px; }
+      .stat-value { font-size: 19px; }
+      .app-title { font-size: 18px; }
+    }
+
+    /* 인쇄 미디어 쿼리 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .app-header,
+      .demo-banner,
+      .container,
+      .bottom-bar,
+      .toast,
+      .loading-overlay,
+      .modal-backdrop {
+        display: none !important;
+      }
+      #printView {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <div id="loadingText">교구 명단 및 회의록을 불러오는 중...</div>
+  </div>
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div>
+        <div class="church-label">제주대광교회</div>
+        <h1 class="app-title">4교구 회의록</h1>
+      </div>
+      <div class="header-actions">
+        <span id="connBadge" class="conn-badge" title="Apps Script 서버 연결 상태">미연결</span>
+        <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="demoBanner" class="demo-banner hidden">
+    미리보기 데모 모드 — 실제 저장은 구글 시트 배포 후 동작합니다 (임시 데이터는 브라우저에 저장됨 · 비밀번호 없이 체험)
+  </div>
+  <div id="appErrorBanner" class="demo-banner error hidden" role="alert">
+    <span id="appErrorText"></span>
+    <button type="button" id="retryLoadBtn" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="loadInitialDataFromServer()">다시 불러오기</button>
+  </div>
+
+  <main class="container">
+    <!-- 저장된 회의록 불러오기 / 새로 작성 / 삭제 -->
+    <section class="card">
+      <div class="card-title">
+        <span>회의록 불러오기 / 관리</span>
+        <div class="card-title-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetForm()">＋ 새 회의록</button>
+          <button type="button" id="deleteBtn" class="btn btn-danger btn-sm" onclick="requestDelete()" disabled>🗑 삭제</button>
+        </div>
+      </div>
+      <div class="history-bar">
+        <select id="meetingSelect">
+          <option value="">저장된 회의록을 선택하세요</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" onclick="onLoadSelectedMeeting()">불러오기</button>
+      </div>
+      <div class="helper-text">저장할 때마다 구글 시트의 [회의록_DB]에 기록되고, 가장 최근에 저장한 회의록이 [인쇄용_회의록] 시트에 자동 반영됩니다.</div>
+      <div id="editingBadge" class="status-badge draft">새 회의록 작성 중</div>
+      <div id="apiConnBar" class="api-bar hidden">
+        <input type="text" id="apiUrlInput" placeholder="Apps Script 웹앱 배포 주소(/exec)를 붙여넣어 주세요" autocomplete="off" />
+        <button type="button" id="apiConnectBtn" class="btn btn-accent btn-sm" onclick="connectApiUrl()">연결 테스트</button>
+        <button type="button" id="apiClearBtn" class="btn btn-outline btn-sm" onclick="clearApiUrl()">초기화</button>
+      </div>
+      <div id="apiConnHint" class="helper-text hidden">연결 주소는 이 브라우저에 자동 저장되며, <code>ping</code> 응답의 서버 버전을 확인하면 상단에 초록색 <strong>연결됨</strong> 배지가 표시됩니다.</div>
+    </section>
+
+    <!-- 기본 정보 -->
+    <section class="card">
+      <h2 class="card-title">기본 정보</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label class="field-label" for="meetingTitle">회의명</label>
+          <input type="text" id="meetingTitle" placeholder="예: 9월 정기 교구 월례회" />
+        </div>
+        <div>
+          <label class="field-label" for="meetingDateTime">일시</label>
+          <input type="text" id="meetingDateTime" placeholder="예: 2025년 9월 14일 일요일 (12:20)" />
+        </div>
+        <div>
+          <label class="field-label" for="meetingLocation">장소</label>
+          <input type="text" id="meetingLocation" placeholder="예: 대예배실" value="대예배실" />
+        </div>
+        <div>
+          <label class="field-label" for="authorInput">작성자 (결재)</label>
+          <input type="text" id="authorInput" placeholder="작성자 성명" />
+        </div>
+        <div>
+          <label class="field-label" for="leaderApprovalInput">교구장 (결재)</label>
+          <input type="text" id="leaderApprovalInput" placeholder="예: 홍길동" value="" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 실시간 참석 현황 -->
+    <section class="card">
+      <h2 class="card-title">참석 현황 (자동 계산)</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">총원</div>
+          <div class="stat-value" id="statTotal">0명</div>
+        </div>
+        <div class="stat-box present">
+          <div class="stat-label">참석</div>
+          <div class="stat-value" id="statPresent">0명</div>
+        </div>
+        <div class="stat-box extra">
+          <div class="stat-label">추가 참석</div>
+          <div class="stat-value" id="statExtra">+0명</div>
+        </div>
+        <div class="stat-box absent">
+          <div class="stat-label">불참</div>
+          <div class="stat-value" id="statAbsent">0명</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label class="field-label" for="extraNamesInput">추가 참석 인원 (쉼표로 구분)</label>
+        <input type="text" id="extraNamesInput" placeholder="예: 홍길동, 김영희" oninput="updateStats()" />
+        <div class="helper-text">이름을 쉼표(,)로 구분해 입력하면 '추가 참석' 인원이 자동으로 계산됩니다. (비고에 적은 '추가 참석 인원 : ...' 줄도 함께 합쳐 중복 없이 정리됩니다)</div>
+      </div>
+    </section>
+
+    <!-- 구역별 출석 체크 -->
+    <section class="card">
+      <div class="card-title">
+        <span>출석 체크</span>
+        <div class="card-title-actions">
+          <span class="helper-text" style="margin:0;">■ 참석 / □ 불참 (점선 박스는 가족 묶음)</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
+        </div>
+      </div>
+      <div id="rosterContainer"></div>
+    </section>
+
+    <!-- 회의 내용 -->
+    <section class="card">
+      <h2 class="card-title">회의 내용</h2>
+      <div style="margin-bottom: 16px;">
+        <label class="field-label" for="activityText">1. 교구 활동</label>
+        <div class="voice-panel" id="voicePanel_activity">
+          <div class="voice-toolbar">
+            <button type="button" class="btn btn-outline btn-sm" id="recBtn_activity" onclick="toggleVoiceRecording('activity')">🎙 녹음 시작</button>
+            <button type="button" class="btn btn-ai btn-sm" id="aiBtn_activity" onclick="runAiSummary('activity')">✨ AI 요약</button>
+            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_activity" onclick="backupSectionToDrive('activity')">☁ 드라이브 백업</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('activity')">지우기</button>
+            <span class="voice-status" id="voiceStatus_activity">대기</span>
+          </div>
+          <textarea class="voice-transcript" id="transcript_activity" rows="3" placeholder="녹음을 시작하면 실시간 자막이 여기에 자동으로 기록됩니다. 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다."></textarea>
+          <div class="voice-interim" id="interim_activity"></div>
+          <div class="voice-meta">
+            <label class="voice-autobackup">
+              <input type="checkbox" id="autoBackup_activity" checked />
+              녹음 종료 · AI 요약 시 드라이브 자동 백업
+            </label>
+            <span id="backupLink_activity"></span>
+          </div>
+        </div>
+        <textarea id="activityText" rows="6" placeholder="예: 1) 이번 달 교구 활동 계획 나눔.&#10;2) ..."></textarea>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <label class="field-label" for="discussionText">2. 논의 사항</label>
+        <div class="voice-panel" id="voicePanel_discussion">
+          <div class="voice-toolbar">
+            <button type="button" class="btn btn-outline btn-sm" id="recBtn_discussion" onclick="toggleVoiceRecording('discussion')">🎙 녹음 시작</button>
+            <button type="button" class="btn btn-ai btn-sm" id="aiBtn_discussion" onclick="runAiSummary('discussion')">✨ AI 요약</button>
+            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_discussion" onclick="backupSectionToDrive('discussion')">☁ 드라이브 백업</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('discussion')">지우기</button>
+            <span class="voice-status" id="voiceStatus_discussion">대기</span>
+          </div>
+          <textarea class="voice-transcript" id="transcript_discussion" rows="3" placeholder="녹음을 시작하면 실시간 자막이 여기에 자동으로 기록됩니다. 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다."></textarea>
+          <div class="voice-interim" id="interim_discussion"></div>
+          <div class="voice-meta">
+            <label class="voice-autobackup">
+              <input type="checkbox" id="autoBackup_discussion" checked />
+              녹음 종료 · AI 요약 시 드라이브 자동 백업
+            </label>
+            <span id="backupLink_discussion"></span>
+          </div>
+        </div>
+        <textarea id="discussionText" rows="4" placeholder="예: 1) 다음 모임 준비.&#10;2) ..."></textarea>
+      </div>
+      <div>
+        <label class="field-label" for="remarksText">비고</label>
+        <input type="text" id="remarksText" placeholder="예: 특별 안건, 전달 사항 등 (추가 참석 인원은 위 입력칸에 적어 주세요)" />
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 고정 액션 바 -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn btn-outline" onclick="prepareAndPrint()">인쇄 미리보기</button>
+      <button type="button" id="saveBtn" class="btn btn-primary btn-save" onclick="onSave()">
+        💾 저장 및 인쇄용 시트 반영
+      </button>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 회원 관리 모달 (회원 추가 · 삭제) -->
+  <div id="memberModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+      <div class="modal-head">
+        <h3 id="memberModalTitle" class="modal-title">👥 회원 관리</h3>
+        <button type="button" id="memberModalCloseBtn" class="btn btn-outline btn-sm" onclick="closeMemberModal()">닫기</button>
+      </div>
+      <p id="memberSummary" class="member-summary"></p>
+
+      <div class="member-add-box">
+        <div class="field-label" style="margin-bottom:8px;">회원 추가</div>
+        <div class="form-grid member-form-grid">
+          <div>
+            <label class="field-label" for="newMemberName">이름 (필수)</label>
+            <input type="text" id="newMemberName" placeholder="예: 홍길동" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="newMemberZone">구분/구역</label>
+            <input type="text" id="newMemberZone" list="zoneSuggestList" placeholder="예: 소속 회원" autocomplete="off" />
+            <datalist id="zoneSuggestList"></datalist>
+          </div>
+          <div>
+            <label class="field-label" for="newMemberFamily">가족그룹 (선택)</label>
+            <input type="text" id="newMemberFamily" placeholder="비우면 겹치지 않게 자동 (G__)" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="newMemberNote">직분/비고 (선택)</label>
+            <input type="text" id="newMemberNote" placeholder="예: 서기, 권사" autocomplete="off" />
+          </div>
+        </div>
+        <div class="member-add-actions">
+          <button type="button" id="addMemberBtn" class="btn btn-primary btn-sm" onclick="onAddMember()">＋ 회원 추가</button>
+        </div>
+        <div class="helper-text">같은 가족은 가족그룹을 같은 값으로 맞춰 주세요. 비우면 서버가 겹치지 않는 새 가족그룹을 자동으로 붙입니다. 같은 구분에 같은 이름은 추가되지 않습니다.</div>
+      </div>
+
+      <div class="member-list-head">
+        <span class="field-label" style="margin:0;">현재 명단 — 활성 <span id="memberCount">0</span>명</span>
+      </div>
+      <div id="memberList" class="member-list"></div>
+    </div>
+  </div>
+
+  <!-- 확인 모달 -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h3 id="confirmTitle" class="modal-title">회의록 삭제</h3>
+      <p id="confirmMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">취소</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger-solid" onclick="confirmModalOk()">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인쇄 전용 뷰 (A4 원본 HWP 양식 재현) -->
+  <div id="printView">
+    <h1 class="print-title">4교구 회의록</h1>
+    <table class="print-table">
+      <colgroup>
+        <col style="width: 13%;" />
+        <col style="width: 12.5%;" />
+        <col style="width: 12.5%;" />
+        <col style="width: 12.5%;" />
+        <col style="width: 12.5%;" />
+        <col style="width: 11%;" />
+        <col style="width: 13%;" />
+        <col style="width: 13%;" />
+      </colgroup>
+      <tbody>
+        <tr>
+          <th rowspan="2">회 의 명</th>
+          <td colspan="4" rowspan="2" class="center" style="font-size:15px;font-weight:700;" id="pTitle"></td>
+          <th rowspan="2">결<br />재</th>
+          <th>작성자</th>
+          <th>교구장</th>
+        </tr>
+        <tr>
+          <td class="center" style="height:38px;" id="pAuthor"></td>
+          <td class="center" id="pLeaderApproval"></td>
+        </tr>
+        <tr>
+          <th>일 &nbsp; 시</th>
+          <td colspan="7" id="pDateTime"></td>
+        </tr>
+        <tr>
+          <th>장 &nbsp; 소</th>
+          <td colspan="7" id="pLocation"></td>
+        </tr>
+        <tr>
+          <th rowspan="2">참석현황</th>
+          <th colspan="2">총원</th>
+          <th colspan="2">참석</th>
+          <th>불참</th>
+          <th colspan="2">비고</th>
+        </tr>
+        <tr>
+          <td colspan="2" class="center" id="pTotal"></td>
+          <td colspan="2" class="center" id="pPresent"></td>
+          <td class="center" id="pAbsent"></td>
+          <td colspan="2" class="center"></td>
+        </tr>
+      </tbody>
+      <tbody id="pZoneRows"></tbody>
+      <tbody>
+        <tr>
+          <th>구 &nbsp; 분</th>
+          <th colspan="5">내 &nbsp; 용</th>
+          <th colspan="2">비고</th>
+        </tr>
+        <tr>
+          <th>회의내용</th>
+          <td colspan="5" class="content-cell" id="pContent"></td>
+          <td colspan="2"></td>
+        </tr>
+        <tr>
+          <th>비 &nbsp; 고</th>
+          <td colspan="7" style="height:44px;white-space:pre-wrap;" id="pRemarks"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="print-footer">제 주 대 광 교 회</div>
+  </div>
+
+  <script>
+    /* ==================== 이 장부 설정 (생성 시 주입) ==================== */
+    const DOC_TITLE = '4교구 회의록';
+    const KIND_WORD = '교구';
+    const LEADER_LABEL = '교구장';
+    const ACTIVITY_LABEL = '교구 활동';
+    const DEFAULT_TITLE = '정기 교구 월례회';
+    const DEFAULT_LEADER = '';
+    const ZONE_ORDER = ["소속 회원"];
+    const EMPTY_ZONE_LABEL = '소속 회원';
+    const DEMO_STORAGE_KEY = 'jeju_daekwang_minutes_parish_04_v1';
+    const DEMO_ROSTER = [];
+    const DEMO_SAMPLE_MEETING = null;
+    const EXPECTED_API_VERSION = '2026-12-30-parish4-v1';
+    const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+    const API_URL_STORAGE_KEY = DEMO_STORAGE_KEY + '_api_url';
+    // Vercel 배포 시 기본 연결할 Apps Script /exec 주소를 아래에 직접 넣어도 됩니다.
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwD0O5oG0Kl9VH06lDUn2A2BSdsG50Hb1pB7_Q8IxRQmrM4fr3LW4wqHa4t3JSVcen8/exec';
+
+    // Google Apps Script 배포 환경인지 판별 (단독 HTML / 미리보기 시 데모 모드 자동 전환)
+    function detectGasEnv() {
+      try {
+        return typeof google !== 'undefined' && Boolean(google && google.script && google.script.run);
+      } catch (e) {
+        return false;
+      }
+    }
+    const IS_GAS = detectGasEnv();
+    let activeApiUrl = '';
+    let isApiConnected = false;
+    let connectedVersion = '';
+
+    function getSavedApiUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const fromQuery = (params.get('api') || '').trim();
+        if (fromQuery) return fromQuery;
+      } catch (e) {}
+      const storage = getSafeStorage();
+      if (storage) {
+        try {
+          const saved = (storage.getItem(API_URL_STORAGE_KEY) || '').trim();
+          if (saved) return saved;
+        } catch (e) {}
+      }
+      return String(DEFAULT_API_URL || '').trim();
+    }
+
+    function saveApiUrl(url) {
+      const clean = String(url || '').trim();
+      const storage = getSafeStorage();
+      if (storage) {
+        try {
+          if (clean) storage.setItem(API_URL_STORAGE_KEY, clean);
+          else storage.removeItem(API_URL_STORAGE_KEY);
+        } catch (e) {}
+      }
+    }
+
+    function extractApiVersion(data) {
+      if (!data || typeof data !== 'object') return '';
+      if (data.result && typeof data.result === 'object' && data.result.version) {
+        return String(data.result.version).trim();
+      }
+      if (data.version) {
+        return String(data.version).trim();
+      }
+      return '';
+    }
+
+    function extractApiResult(data) {
+      if (!data || typeof data !== 'object') return null;
+      if (data.result && typeof data.result === 'object') return data.result;
+      return data;
+    }
+
+    function setConnectionBadge(mode, label, titleText) {
+      const badge = document.getElementById('connBadge');
+      if (!badge) return;
+      badge.className = 'conn-badge' + (mode ? ' ' + mode : '');
+      badge.textContent = label;
+      if (titleText) badge.title = titleText;
+    }
+
+    function isRemoteMode() {
+      return !IS_GAS && Boolean(activeApiUrl) && isApiConnected;
+    }
+
+    function isLiveServerMode() {
+      return IS_GAS || isRemoteMode();
+    }
+
+    function apiPost(action, extraBody) {
+      const targetUrl = activeApiUrl || getSavedApiUrl();
+      if (!targetUrl) {
+        return Promise.reject(new Error('연결된 Apps Script 웹앱 주소(/exec)가 없습니다.'));
+      }
+      const bodyObj = Object.assign({ action: action }, extraBody || {});
+      return fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        credentials: 'omit',
+        cache: 'no-store',
+        body: JSON.stringify(bodyObj)
+      }).then(function (resp) {
+        if (!resp.ok) {
+          throw new Error('서버 응답 오류 (HTTP ' + resp.status + ')');
+        }
+        return resp.text();
+      }).then(function (text) {
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (e) {
+          throw new Error('서버가 JSON 대신 다른 응답을 반환했습니다. 배포 권한(모든 사용자) 및 /exec 주소를 확인해 주세요.');
+        }
+        return parsed;
+      });
+    }
+
+    function callServer(action, extraBody, gasRunnerFn) {
+      if (IS_GAS) {
+        return new Promise(function (resolve, reject) {
+          gasRunnerFn(
+            google.script.run
+              .withSuccessHandler(function (res) { resolve(res); })
+              .withFailureHandler(function (err) { reject(err); })
+          );
+        });
+      }
+      return apiPost(action, extraBody).then(function (data) {
+        return extractApiResult(data);
+      });
+    }
+
+    function pingServer(urlToTest, loadAfter) {
+      const url = String(urlToTest || '').trim();
+      if (!url) {
+        setConnectionBadge('', '미연결', 'Apps Script /exec 주소를 입력해 주세요.');
+        return Promise.resolve(false);
+      }
+      activeApiUrl = url;
+      setConnectionBadge('connecting', '연결 중…', url);
+      return apiPost('ping', {}).then(function (data) {
+        const ver = extractApiVersion(data);
+        const ok = Boolean(data && data.ok && ver);
+        if (!ok) {
+          isApiConnected = false;
+          connectedVersion = '';
+          setConnectionBadge('error', '응답 오류', '서버 버전 정보를 확인할 수 없습니다.');
+          showToast('연결 응답에 버전 정보가 없습니다. Code.gs 배포 버전을 확인해 주세요.', 'error');
+          return false;
+        }
+        isApiConnected = true;
+        connectedVersion = ver;
+        saveApiUrl(url);
+        setConnectionBadge('connected', '연결됨', '서버 연결됨 · 버전 ' + ver);
+        const banner = document.getElementById('demoBanner');
+        if (banner) banner.classList.add('hidden');
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
+        if (loadAfter) {
+          loadInitialDataFromServer();
+        }
+        return true;
+      }).catch(function (err) {
+        isApiConnected = false;
+        connectedVersion = '';
+        setConnectionBadge('error', '연결 실패', err && err.message ? err.message : String(err));
+        showToast('연결 실패: ' + (err && err.message ? err.message : err), 'error');
+        return false;
+      });
+    }
+
+    function connectApiUrl() {
+      const input = document.getElementById('apiUrlInput');
+      const url = input ? input.value.trim() : '';
+      if (!url) {
+        showToast('Apps Script 웹앱 배포 주소(/exec)를 입력해 주세요.', 'error');
+        if (input) input.focus();
+        return;
+      }
+      pingServer(url, true).then(function (ok) {
+        if (ok) {
+          showToast('연결됨! (' + connectedVersion + ')', 'success');
+        }
+      });
+    }
+
+    function clearApiUrl() {
+      activeApiUrl = '';
+      isApiConnected = false;
+      connectedVersion = '';
+      saveApiUrl('');
+      const input = document.getElementById('apiUrlInput');
+      if (input) input.value = '';
+      setConnectionBadge('', '데모 모드', '서버 미연결 (브라우저 임시 저장)');
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.classList.remove('hidden');
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+      showToast('연결 주소를 초기화했습니다. 데모 모드로 전환됩니다.');
+    }
+
+    // localStorage 안전 래퍼 (인메모리 fallback 포함)
+    let demoMemoryMeetings = null;
+
+    function getSafeStorage() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          return window.localStorage;
+        }
+      } catch (e) {
+        // sandboxed blob: iframe에서 localStorage SecurityError 무시
+      }
+      return null;
+    }
+
+    function cloneJson(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function readDemoMeetings() {
+      const storage = getSafeStorage();
+      if (storage) {
+        try {
+          const raw = storage.getItem(DEMO_STORAGE_KEY);
+          if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // 저장소 읽기 실패 시 인메모리 사용
+        }
+      }
+      if (demoMemoryMeetings) {
+        return demoMemoryMeetings;
+      }
+      const seeded = DEMO_SAMPLE_MEETING ? [cloneJson(DEMO_SAMPLE_MEETING)] : [];
+      writeDemoMeetings(seeded);
+      return seeded;
+    }
+
+    function writeDemoMeetings(list) {
+      demoMemoryMeetings = list;
+      const storage = getSafeStorage();
+      if (!storage) return;
+      try {
+        storage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        // 저장 불가 환경에서는 인메모리 유지
+      }
+    }
+
+    function buildDemoSummaries(list) {
+      return list.slice().reverse().map(function (m) {
+        return {
+          id: m.id,
+          savedAt: m.savedAt || '',
+          title: m.title || '',
+          dateTime: m.dateTime || '',
+          presentCount: Number(m.presentCount || 0),
+          extraCount: Number(m.extraCount || 0),
+          totalCount: Number(m.totalCount || DEMO_ROSTER.length),
+          absentCount: Number(m.absentCount || 0)
+        };
+      });
+    }
+
+    function demoFormatTimestamp(d) {
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+
+    const state = {
+      roster: [],
+      meetings: [],
+      currentId: '',
+      checkedSet: new Set(),
+      pin: '',
+      savedAt: ''
+    };
+
+    let appInitialized = false;
+    function safeInitApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+      try {
+        initApp();
+      } catch (err) {
+        showLoading(false);
+        const banner = document.getElementById('demoBanner');
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.textContent = '초기화 중 오류가 발생했습니다: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
+    }
+
+    function initApp() {
+      const main = document.querySelector('main.container');
+      if (main) {
+        main.addEventListener('input', function (e) {
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+            markDirty();
+          }
+        });
+      }
+
+      if (!IS_GAS) {
+        const apiBar = document.getElementById('apiConnBar');
+        const apiHint = document.getElementById('apiConnHint');
+        if (apiBar) apiBar.classList.remove('hidden');
+        if (apiHint) apiHint.classList.remove('hidden');
+
+        const savedUrl = getSavedApiUrl();
+        const apiInput = document.getElementById('apiUrlInput');
+        if (apiInput && savedUrl) apiInput.value = savedUrl;
+
+        const banner = document.getElementById('demoBanner');
+        if (banner) banner.classList.remove('hidden');
+        const saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) saveBtn.textContent = '💾 임시 저장 (데모 모드)';
+        state.roster = DEMO_ROSTER.slice();
+        const demoList = readDemoMeetings();
+        state.meetings = buildDemoSummaries(demoList);
+        renderMeetingDropdown();
+        renderRosterUI();
+        if (demoList.length > 0) {
+          const last = demoList[demoList.length - 1];
+          applyMeetingToForm(last);
+          document.getElementById('meetingSelect').value = state.currentId;
+          setBadge('saved', '브라우저에 임시 저장됨 (' + (last.savedAt || '') + ')');
+        } else {
+          startBlankForm(true);
+        }
+        showLoading(false);
+        if (savedUrl) {
+          pingServer(savedUrl, true);
+        } else {
+          setConnectionBadge('', '데모 모드', 'Apps Script /exec 주소를 입력해 연결하세요.');
+        }
+        return;
+      }
+
+      // 웹앱 모드: 비밀번호(PIN) 없이 바로 명단·회의록을 불러온다. (잠금 화면 없음)
+      setConnectionBadge('connected', '연결됨', 'Apps Script 내장 실행 · 버전 ' + EXPECTED_API_VERSION);
+      loadInitialDataFromServer();
+    }
+
+    /* ==================== 웹앱 첫 데이터 불러오기 (비밀번호(PIN) 없음) ==================== */
+
+    function showAppError(message) {
+      const banner = document.getElementById('appErrorBanner');
+      const textEl = document.getElementById('appErrorText');
+      if (textEl) textEl.textContent = message || '';
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    function hideAppError() {
+      const banner = document.getElementById('appErrorBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function loadInitialDataFromServer() {
+      if (!isLiveServerMode()) return;
+      hideAppError();
+      const retry = document.getElementById('retryLoadBtn');
+      if (retry) retry.disabled = true;
+      showLoading(true, KIND_WORD + ' 명단 및 회의록을 불러오는 중...');
+      callServer('getInitialData', { pin: '' }, function (runner) {
+        runner.getInitialData('');
+      }).then(function (res) {
+        showLoading(false);
+        if (retry) retry.disabled = false;
+        if (!res || !res.ok) {
+          const msg = (res && res.error === 'PIN_INVALID')
+            ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
+            : ((res && res.message) || '시트 초기화가 아직 끝나지 않았습니다. 잠시 후 다시 시도해 주세요.');
+          showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
+          showToast('불러오기 실패: ' + msg, 'error');
+          return;
+        }
+        state.pin = '';
+        state.roster = res.roster || [];
+        state.meetings = res.meetings || [];
+        hideAppError();
+        afterCloudDataLoaded(res);
+      }).catch(function (err) {
+        showLoading(false);
+        if (retry) retry.disabled = false;
+        const msg = (err && err.message ? err.message : String(err));
+        showAppError('명단·회의록을 불러오지 못했습니다: ' + msg);
+        showToast('불러오기 실패: ' + msg, 'error');
+      });
+    }
+
+    function afterCloudDataLoaded(res) {
+      renderMeetingDropdown();
+      renderRosterUI();
+      startBlankForm(true);
+      if (isMemberModalOpen()) renderMemberModal();
+    }
+
+    function handleServerError(res) {
+      const msg = (res && res.error === 'PIN_INVALID')
+        ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
+        : ((res && res.message) || '알 수 없는 오류가 발생했습니다.');
+      showToast(msg, 'error');
+    }
+
+    /* ==================== 배지 · 상태 ==================== */
+
+    function setBadge(kind, text) {
+      const el = document.getElementById('editingBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'status-badge ' + (kind || 'draft');
+    }
+
+    function markDirty() {
+      if (state.currentId) {
+        setBadge('dirty', '수정됨 — 저장을 눌러 주세요 (마지막 저장: ' + (state.savedAt || '') + ')');
+      } else {
+        setBadge('draft', '새 회의록 작성 중 — 저장을 눌러 주세요');
+      }
+    }
+
+    function updateDeleteButton() {
+      const btn = document.getElementById('deleteBtn');
+      if (btn) btn.disabled = !state.currentId;
+    }
+
+    /* ==================== 기본값 · 드롭다운 ==================== */
+
+    function setDefaultDateTime() {
+      const input = document.getElementById('meetingDateTime');
+      if (input.value) return;
+      const now = new Date();
+      const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+      const yyyy = now.getFullYear();
+      const mm = now.getMonth() + 1;
+      const dd = now.getDate();
+      const dayName = days[now.getDay()];
+      input.value = yyyy + '년 ' + mm + '월 ' + dd + '일 ' + dayName + ' (12:20)';
+    }
+
+    function renderMeetingDropdown() {
+      const select = document.getElementById('meetingSelect');
+      const prev = select.value;
+      select.innerHTML = '<option value="">저장된 회의록을 선택하세요</option>';
+      state.meetings.forEach(function (m) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        const extraTxt = m.extraCount > 0 ? ' (+' + m.extraCount + ')' : '';
+        opt.textContent = '[' + m.title + '] ' + m.dateTime + ' — ' + m.presentCount + '/' + m.totalCount + '명' + extraTxt;
+        select.appendChild(opt);
+      });
+      if (prev) select.value = prev;
+    }
+
+    /* ==================== 명단 · 출석 체크 ==================== */
+
+    function getOrderedZones() {
+      const found = [];
+      ZONE_ORDER.forEach(function (z) {
+        if (found.indexOf(z) === -1 && state.roster.some(function (m) { return m.zone === z; })) found.push(z);
+      });
+      state.roster.forEach(function (m) {
+        if (found.indexOf(m.zone) === -1) found.push(m.zone);
+      });
+      return found;
+    }
+
+    function renderRosterUI() {
+      const container = document.getElementById('rosterContainer');
+      container.innerHTML = '';
+
+      if (state.roster.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-roster';
+        empty.textContent = '아직 등록된 명단이 없습니다. 오른쪽 위 [👥 회원 관리] 버튼으로 회원을 추가하거나, 구글 시트의 [명단] 시트에 구분·이름을 추가하면 여기에 표시됩니다. 지금도 회의록 작성·저장·인쇄는 그대로 사용할 수 있습니다.';
+        container.appendChild(empty);
+        return;
+      }
+
+      const foundZones = getOrderedZones();
+
+      foundZones.forEach(function (zone) {
+        const members = state.roster.filter(function (m) { return m.zone === zone; });
+        const block = document.createElement('div');
+        block.className = 'zone-block';
+
+        const header = document.createElement('div');
+        header.className = 'zone-header';
+
+        const titleWrap = document.createElement('div');
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'zone-title';
+        titleSpan.textContent = zone + ' (' + members.length + '명)';
+        const countSpan = document.createElement('span');
+        countSpan.className = 'zone-count';
+        countSpan.id = 'zoneCount_' + zone;
+        titleWrap.appendChild(titleSpan);
+        titleWrap.appendChild(countSpan);
+
+        const actions = document.createElement('div');
+        actions.className = 'zone-actions';
+        if (members.length > 1) {
+          const btnAll = document.createElement('button');
+          btnAll.type = 'button';
+          btnAll.className = 'btn btn-outline btn-sm';
+          btnAll.textContent = zone + ' 전체선택';
+          btnAll.onclick = function () { setZoneChecked(zone, true); };
+
+          const btnNone = document.createElement('button');
+          btnNone.type = 'button';
+          btnNone.className = 'btn btn-outline btn-sm';
+          btnNone.textContent = zone + ' 전체해제';
+          btnNone.onclick = function () { setZoneChecked(zone, false); };
+
+          actions.appendChild(btnAll);
+          actions.appendChild(btnNone);
+        }
+
+        header.appendChild(titleWrap);
+        header.appendChild(actions);
+        block.appendChild(header);
+
+        const families = [];
+        const familyMap = {};
+        members.forEach(function (m, idx) {
+          const gKey = m.familyGroup || ('U_' + idx);
+          if (!familyMap[gKey]) {
+            familyMap[gKey] = [];
+            families.push(familyMap[gKey]);
+          }
+          familyMap[gKey].push(m);
+        });
+
+        const wrap = document.createElement('div');
+        wrap.className = 'families-wrap';
+
+        families.forEach(function (fam) {
+          const groupDiv = document.createElement('div');
+          groupDiv.className = 'family-group';
+          fam.forEach(function (m) {
+            const label = document.createElement('label');
+            const isChecked = state.checkedSet.has(m.key);
+            label.className = 'member-pill' + (isChecked ? ' checked' : '');
+            label.dataset.key = m.key;
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = isChecked;
+            cb.onchange = function () {
+              if (cb.checked) {
+                state.checkedSet.add(m.key);
+              } else {
+                state.checkedSet.delete(m.key);
+              }
+              label.classList.toggle('checked', cb.checked);
+              label.querySelector('.mark').textContent = cb.checked ? '■' : '□';
+              updateStats();
+              markDirty();
+            };
+
+            const mark = document.createElement('span');
+            mark.className = 'mark';
+            mark.textContent = isChecked ? '■' : '□';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = m.name;
+
+            label.appendChild(cb);
+            label.appendChild(mark);
+            label.appendChild(nameSpan);
+            groupDiv.appendChild(label);
+          });
+          wrap.appendChild(groupDiv);
+        });
+
+        block.appendChild(wrap);
+        container.appendChild(block);
+      });
+    }
+
+    function setZoneChecked(zone, checked) {
+      state.roster.forEach(function (m) {
+        if (m.zone === zone) {
+          if (checked) state.checkedSet.add(m.key);
+          else state.checkedSet.delete(m.key);
+        }
+      });
+      syncPillUI();
+      updateStats();
+      markDirty();
+    }
+
+    function syncPillUI() {
+      const pills = document.querySelectorAll('.member-pill');
+      pills.forEach(function (pill) {
+        const key = pill.dataset.key;
+        const checked = state.checkedSet.has(key);
+        pill.classList.toggle('checked', checked);
+        const cb = pill.querySelector('input');
+        if (cb) cb.checked = checked;
+        const mark = pill.querySelector('.mark');
+        if (mark) mark.textContent = checked ? '■' : '□';
+      });
+    }
+
+    /* ==================== 회원 관리 (회원 추가 · 삭제) ==================== */
+
+    function isMemberModalOpen() {
+      const modal = document.getElementById('memberModal');
+      return !!(modal && !modal.classList.contains('hidden'));
+    }
+
+    function defaultMemberZone() {
+      if (ZONE_ORDER.indexOf(EMPTY_ZONE_LABEL) !== -1) return EMPTY_ZONE_LABEL;
+      const first = ZONE_ORDER.filter(function (z) { return z !== '교구장'; })[0] || ZONE_ORDER[0];
+      return first || EMPTY_ZONE_LABEL;
+    }
+
+    function getZoneSuggestions() {
+      const out = [];
+      ZONE_ORDER.forEach(function (z) { if (out.indexOf(z) === -1) out.push(z); });
+      state.roster.forEach(function (m) { if (out.indexOf(m.zone) === -1) out.push(m.zone); });
+      return out;
+    }
+
+    function nextFamilyGroup(roster) {
+      const used = {};
+      let max = 0;
+      (roster || []).forEach(function (m) {
+        const g = String(m.familyGroup || '').trim().toUpperCase();
+        used[g] = true;
+        const hit = /^G(\d+)$/.exec(g);
+        if (hit) {
+          const n = parseInt(hit[1], 10);
+          if (n > max) max = n;
+        }
+      });
+      let n = max + 1;
+      let candidate = 'G' + (n < 10 ? '0' + n : String(n));
+      while (used[candidate.toUpperCase()]) {
+        n++;
+        candidate = 'G' + (n < 10 ? '0' + n : String(n));
+      }
+      return candidate;
+    }
+
+    function pruneCheckedSet() {
+      const valid = {};
+      state.roster.forEach(function (m) { valid[m.key] = true; });
+      const keep = [];
+      state.checkedSet.forEach(function (k) { if (valid[k]) keep.push(k); });
+      state.checkedSet = new Set(keep);
+    }
+
+    function openMemberModal() {
+      renderMemberModal();
+      const modal = document.getElementById('memberModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('memberModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderMemberModal() {
+      const dl = document.getElementById('zoneSuggestList');
+      if (dl) {
+        dl.innerHTML = '';
+        getZoneSuggestions().forEach(function (z) {
+          const opt = document.createElement('option');
+          opt.value = z;
+          dl.appendChild(opt);
+        });
+      }
+      const zoneInput = document.getElementById('newMemberZone');
+      if (zoneInput && !zoneInput.value) zoneInput.value = defaultMemberZone();
+
+      const countEl = document.getElementById('memberCount');
+      if (countEl) countEl.textContent = String(state.roster.length);
+      const summary = document.getElementById('memberSummary');
+      if (summary) {
+        summary.textContent = '활성 회원 ' + state.roster.length + '명이 출석 체크와 총원에 포함됩니다. 회원을 삭제해도 지난 회의록 기록은 그대로 보존되며, 새 회의록의 총원에서만 빠집니다.';
+      }
+
+      const listEl = document.getElementById('memberList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (state.roster.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'member-empty';
+        empty.textContent = '등록된 회원이 없습니다. 위 [＋ 회원 추가]로 첫 회원을 추가해 보세요.';
+        listEl.appendChild(empty);
+        return;
+      }
+      state.roster.forEach(function (m) {
+        const row = document.createElement('div');
+        row.className = 'member-row';
+
+        const main = document.createElement('div');
+        main.className = 'member-row-main';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'member-name';
+        nameEl.textContent = m.name;
+        main.appendChild(nameEl);
+
+        const zoneEl = document.createElement('span');
+        zoneEl.className = 'member-tag';
+        zoneEl.textContent = m.zone;
+        main.appendChild(zoneEl);
+
+        const famEl = document.createElement('span');
+        famEl.className = 'member-tag';
+        famEl.textContent = m.familyGroup || '';
+        main.appendChild(famEl);
+
+        if (m.note) {
+          const noteEl = document.createElement('span');
+          noteEl.className = 'member-note';
+          noteEl.textContent = m.note;
+          main.appendChild(noteEl);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm member-delete-btn';
+        delBtn.textContent = '삭제';
+        delBtn.onclick = function () { requestDeleteMember(m); };
+
+        row.appendChild(main);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function readNewMemberInput() {
+      return {
+        name: String(document.getElementById('newMemberName').value || '').trim().replace(/\s+/g, ' '),
+        zone: String(document.getElementById('newMemberZone').value || '').trim(),
+        familyGroup: String(document.getElementById('newMemberFamily').value || '').trim(),
+        note: String(document.getElementById('newMemberNote').value || '').trim()
+      };
+    }
+
+    function clearNewMemberForm() {
+      const nameEl = document.getElementById('newMemberName');
+      const famEl = document.getElementById('newMemberFamily');
+      const noteEl = document.getElementById('newMemberNote');
+      if (nameEl) nameEl.value = '';
+      if (famEl) famEl.value = '';
+      if (noteEl) noteEl.value = '';
+      const zoneEl = document.getElementById('newMemberZone');
+      if (zoneEl) zoneEl.value = defaultMemberZone();
+    }
+
+    function demoAddMember(input) {
+      if (!input.name) {
+        return { ok: false, error: 'NAME_REQUIRED', message: '회원 이름을 입력해 주세요.' };
+      }
+      const same = state.roster.filter(function (m) { return m.zone === input.zone && m.name === input.name; });
+      if (same.length > 0) {
+        return { ok: false, error: 'DUPLICATE_MEMBER', message: "'" + input.zone + "' 구분에 같은 이름(" + input.name + ')이 이미 명단에 있습니다. 동명이인이면 구분을 나누거나 비고에 직분 등을 적어 구분해 주세요.' };
+      }
+      const other = state.roster.filter(function (m) { return m.name === input.name && m.zone !== input.zone; })[0];
+      const familyGroup = input.familyGroup || nextFamilyGroup(state.roster);
+      const member = {
+        zone: input.zone, name: input.name, familyGroup: familyGroup,
+        key: input.zone + '|' + input.name, note: input.note
+      };
+      state.roster = state.roster.concat([member]);
+      return {
+        ok: true,
+        member: member,
+        duplicateNameWarning: !!other,
+        message: other
+          ? ('회원을 추가했습니다. 같은 이름(' + input.name + ')이 \'' + other.zone + '\' 구분에도 있어 동명이인일 수 있으니 비고(직분 등)로 구분해 주세요.')
+          : '회원을 추가했습니다. (데모 모드)',
+        roster: cloneJson(state.roster)
+      };
+    }
+
+    function demoDeleteMember(info) {
+      const matches = state.roster.filter(function (m) {
+        return m.zone === info.zone && m.name === info.name && (!info.familyGroup || m.familyGroup === info.familyGroup);
+      });
+      if (matches.length === 0) {
+        return { ok: false, error: 'NOT_FOUND', message: '해당 회원을 명단에서 찾을 수 없습니다.' };
+      }
+      if (matches.length > 1) {
+        return { ok: false, error: 'AMBIGUOUS_MEMBER', message: '같은 이름·구분의 명단 행이 여러 개라 삭제하지 않았습니다.' };
+      }
+      const target = matches[0];
+      state.roster = state.roster.filter(function (m) { return m !== target; });
+      return {
+        ok: true,
+        deleted: { zone: target.zone, name: target.name, familyGroup: target.familyGroup, key: target.key },
+        message: '[' + target.name + '] 회원을 명단에서 삭제했습니다. (데모 모드)',
+        roster: cloneJson(state.roster)
+      };
+    }
+
+    function applyMemberResult(res) {
+      state.roster = res.roster || state.roster;
+      pruneCheckedSet();
+      renderRosterUI();
+      renderMemberModal();
+      updateStats();
+      if (state.currentId) markDirty();
+    }
+
+    function onAddMember() {
+      const input = readNewMemberInput();
+      if (!input.name) {
+        showToast('회원 이름을 입력해 주세요.', 'error');
+        const nameEl = document.getElementById('newMemberName');
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      input.zone = input.zone || defaultMemberZone();
+
+      if (!isLiveServerMode()) {
+        const res = demoAddMember(input);
+        if (!res.ok) {
+          showToast(res.message, 'error');
+          return;
+        }
+        applyMemberResult(res);
+        clearNewMemberForm();
+        showToast(res.message, res.duplicateNameWarning ? '' : 'success');
+        return;
+      }
+
+      const btn = document.getElementById('addMemberBtn');
+      if (btn) btn.disabled = true;
+      const memberPayload = { name: input.name, zone: input.zone, familyGroup: input.familyGroup, note: input.note };
+      callServer('addMember', { pin: state.pin, memberData: memberPayload }, function (runner) {
+        runner.addMember(state.pin, memberPayload);
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        applyMemberResult(res);
+        clearNewMemberForm();
+        showToast(res.message || '회원을 추가했습니다.', res.duplicateNameWarning ? '' : 'success');
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        showToast('회원 추가 실패: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    function requestDeleteMember(member) {
+      if (!member) return;
+      const groupTxt = member.familyGroup ? ', 가족그룹 ' + member.familyGroup : '';
+      openConfirmModal(
+        '회원 삭제',
+        '[' + member.name + '] (구분: ' + member.zone + groupTxt + ')\n이 회원을 [명단] 시트에서 삭제할까요?\n지난 회의록 기록은 그대로 보존됩니다.',
+        function () { doDeleteMember(member); },
+        '삭제'
+      );
+    }
+
+    function doDeleteMember(member) {
+      const info = { zone: member.zone, name: member.name, familyGroup: member.familyGroup || '' };
+      if (!isLiveServerMode()) {
+        const res = demoDeleteMember(info);
+        if (!res.ok) {
+          showToast(res.message, 'error');
+          return;
+        }
+        applyMemberResult(res);
+        showToast(res.message, 'success');
+        return;
+      }
+      callServer('deleteMember', { pin: state.pin, memberInfo: info }, function (runner) {
+        runner.deleteMember(state.pin, info);
+      }).then(function (res) {
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        applyMemberResult(res);
+        showToast(res.message || '회원을 삭제했습니다.', 'success');
+      }).catch(function (err) {
+        showToast('회원 삭제 실패: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    /* ==================== 추가 참석 인원 · 비고 정리 ==================== */
+
+    function parseNameList(text) {
+      return String(text === null || text === undefined ? '' : text)
+        .split(/[,\n]/)
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s.length > 0; });
+    }
+
+    function mergeNameLists() {
+      const out = [];
+      for (let a = 0; a < arguments.length; a++) {
+        const list = arguments[a] || [];
+        for (let i = 0; i < list.length; i++) {
+          const name = String(list[i] || '').trim();
+          if (name && out.indexOf(name) === -1) out.push(name);
+        }
+      }
+      return out;
+    }
+
+    function splitExtraNamesFromRemarks(remarks) {
+      const lines = String(remarks || '').split(/\r?\n/);
+      const kept = [];
+      const extras = [];
+      for (let i = 0; i < lines.length; i++) {
+        const m = /^\s*추가\s*참석\s*인원\s*[:：]\s*(.*)$/.exec(lines[i]);
+        if (m) {
+          parseNameList(m[1]).forEach(function (n) { extras.push(n); });
+        } else {
+          kept.push(lines[i]);
+        }
+      }
+      while (kept.length > 0 && !kept[0].trim()) kept.shift();
+      while (kept.length > 0 && !kept[kept.length - 1].trim()) kept.pop();
+      return { remarksClean: kept.join('\n'), extras: extras };
+    }
+
+    function getEffectiveExtraNames() {
+      const fromInput = parseNameList(document.getElementById('extraNamesInput').value);
+      if (fromInput.length > 0) return mergeNameLists(fromInput);
+      return mergeNameLists(splitExtraNamesFromRemarks(document.getElementById('remarksText').value).extras);
+    }
+
+    function buildRemarksDisplay(remarks, extraNames) {
+      const split = splitExtraNamesFromRemarks(remarks);
+      const given = parseNameList(extraNames);
+      const extras = given.length > 0 ? mergeNameLists(given) : mergeNameLists(split.extras);
+      const extraLine = extras.length > 0 ? ('추가 참석 인원 : ' + extras.join(', ')) : '';
+      if (!extraLine) return split.remarksClean;
+      return split.remarksClean ? (extraLine + '\n' + split.remarksClean) : extraLine;
+    }
+
+    function updateStats() {
+      const total = state.roster.length;
+      const validKeys = new Set(state.roster.map(function (m) { return m.key; }));
+      let present = 0;
+      state.checkedSet.forEach(function (k) {
+        if (validKeys.has(k)) present++;
+      });
+      const extra = getEffectiveExtraNames().length;
+      const absent = Math.max(0, total - present);
+
+      document.getElementById('statTotal').textContent = total + '명';
+      document.getElementById('statPresent').textContent = present + '명';
+      document.getElementById('statExtra').textContent = '+' + extra + '명';
+      document.getElementById('statAbsent').textContent = absent + '명';
+
+      const zones = {};
+      state.roster.forEach(function (m) {
+        if (!zones[m.zone]) zones[m.zone] = { total: 0, present: 0 };
+        zones[m.zone].total++;
+        if (state.checkedSet.has(m.key)) zones[m.zone].present++;
+      });
+      Object.keys(zones).forEach(function (z) {
+        const el = document.getElementById('zoneCount_' + z);
+        if (el) el.textContent = '참석 ' + zones[z].present + ' / ' + zones[z].total;
+      });
+    }
+
+    /* ==================== 폼 채우기 · 불러오기 ==================== */
+
+    function applyMeetingToForm(data) {
+      state.currentId = data.id || '';
+      state.savedAt = data.savedAt || '';
+      document.getElementById('meetingTitle').value = data.title || '';
+      document.getElementById('meetingDateTime').value = data.dateTime || '';
+      document.getElementById('meetingLocation').value = data.location || '';
+      document.getElementById('authorInput').value = data.author || '';
+      document.getElementById('leaderApprovalInput').value = data.leaderApproval || '';
+      document.getElementById('extraNamesInput').value = data.extraNames || '';
+      document.getElementById('activityText').value = data.activityText || '';
+      document.getElementById('discussionText').value = data.discussionText || '';
+      document.getElementById('remarksText').value = data.remarks || '';
+
+      state.checkedSet = new Set(data.attendees || []);
+      syncPillUI();
+      updateStats();
+      updateDeleteButton();
+      setBadge('editing', '저장된 회의록 편집 중 (마지막 저장 ' + (data.savedAt || '-') + ')');
+    }
+
+    function onLoadSelectedMeeting() {
+      const id = document.getElementById('meetingSelect').value;
+      if (!id) {
+        showToast('불러올 회의록을 선택해 주세요.', 'error');
+        return;
+      }
+
+      if (!isLiveServerMode()) {
+        const list = readDemoMeetings();
+        const found = list.find(function (m) { return String(m.id) === String(id); });
+        if (!found) {
+          showToast('해당 회의록을 찾을 수 없습니다.', 'error');
+          return;
+        }
+        applyMeetingToForm(found);
+        showToast('회의록을 불러왔습니다. (데모 모드)', 'success');
+        return;
+      }
+
+      showLoading(true, '회의록 데이터를 불러오는 중...');
+      callServer('loadMeeting', { pin: state.pin, id: id }, function (runner) {
+        runner.loadMeeting(state.pin, id);
+      }).then(function (res) {
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        if (!res.meeting) {
+          showToast('해당 회의록을 찾을 수 없습니다.', 'error');
+          return;
+        }
+        applyMeetingToForm(res.meeting);
+        showToast('회의록을 불러왔습니다.', 'success');
+      }).catch(function (err) {
+        showLoading(false);
+        showToast('불러오기 오류: ' + (err.message || err), 'error');
+      });
+    }
+
+    function startBlankForm(silent) {
+      state.currentId = '';
+      state.savedAt = '';
+      state.checkedSet = new Set();
+      document.getElementById('meetingSelect').value = '';
+      document.getElementById('meetingTitle').value = '';
+      document.getElementById('meetingDateTime').value = '';
+      setDefaultDateTime();
+      document.getElementById('meetingLocation').value = '대예배실';
+      document.getElementById('authorInput').value = '';
+      document.getElementById('leaderApprovalInput').value = DEFAULT_LEADER;
+      document.getElementById('extraNamesInput').value = '';
+      document.getElementById('activityText').value = '';
+      document.getElementById('discussionText').value = '';
+      document.getElementById('remarksText').value = '';
+      updateDeleteButton();
+      setBadge('draft', '새 회의록 작성 중');
+      syncPillUI();
+      updateStats();
+      if (!silent) showToast('새 회의록 양식으로 초기화했습니다.');
+    }
+
+    function resetForm() {
+      startBlankForm(false);
+    }
+
+    /* ==================== 저장 ==================== */
+
+    function onSave() {
+      const title = document.getElementById('meetingTitle').value.trim();
+      if (!title) {
+        showToast('회의명을 입력해 주세요.', 'error');
+        document.getElementById('meetingTitle').focus();
+        return;
+      }
+
+      const payload = {
+        id: state.currentId,
+        title: title,
+        dateTime: document.getElementById('meetingDateTime').value.trim(),
+        location: document.getElementById('meetingLocation').value.trim(),
+        author: document.getElementById('authorInput').value.trim(),
+        leaderApproval: document.getElementById('leaderApprovalInput').value.trim(),
+        extraNames: document.getElementById('extraNamesInput').value.trim(),
+        attendees: Array.from(state.checkedSet),
+        activityText: document.getElementById('activityText').value.trim(),
+        discussionText: document.getElementById('discussionText').value.trim(),
+        remarks: document.getElementById('remarksText').value.trim()
+      };
+
+      if (!isLiveServerMode()) {
+        const list = readDemoMeetings();
+        const remarksSplit = splitExtraNamesFromRemarks(payload.remarks);
+        const extraClean = getEffectiveExtraNames();
+        const remarksClean = remarksSplit.remarksClean;
+        const validKeys = new Set(state.roster.map(function (m) { return m.key; }));
+        const filteredAtt = payload.attendees.filter(function (k) { return validKeys.has(k); });
+        const totalCount = state.roster.length;
+        const presentCount = filteredAtt.length;
+        const extraCount = extraClean.length;
+        const absentCount = Math.max(0, totalCount - presentCount);
+        const nowStr = demoFormatTimestamp(new Date());
+        const recordId = payload.id || ('DEMO-' + Date.now());
+
+        const newRecord = {
+          id: recordId,
+          savedAt: nowStr,
+          title: payload.title,
+          dateTime: payload.dateTime,
+          location: payload.location,
+          author: payload.author,
+          leaderApproval: payload.leaderApproval,
+          totalCount: totalCount,
+          presentCount: presentCount,
+          extraCount: extraCount,
+          absentCount: absentCount,
+          extraNames: extraClean.join(', '),
+          attendees: filteredAtt,
+          activityText: payload.activityText,
+          discussionText: payload.discussionText,
+          remarks: remarksClean
+        };
+
+        const existingIdx = list.findIndex(function (m) { return String(m.id) === String(recordId); });
+        if (existingIdx >= 0) {
+          list[existingIdx] = newRecord;
+        } else {
+          list.push(newRecord);
+        }
+        writeDemoMeetings(list);
+
+        state.currentId = recordId;
+        state.savedAt = nowStr;
+        state.meetings = buildDemoSummaries(list);
+        renderMeetingDropdown();
+        document.getElementById('meetingSelect').value = recordId;
+        document.getElementById('extraNamesInput').value = newRecord.extraNames;
+        document.getElementById('remarksText').value = newRecord.remarks;
+        updateDeleteButton();
+        updateStats();
+        setBadge('saved', '임시 저장 완료 (' + nowStr + ')');
+        showToast('데모 모드: 브라우저에 임시 저장되었습니다.', 'success');
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      showLoading(true, '시트에 저장하고 인쇄용 양식을 갱신 중...');
+
+      callServer('saveMinutes', { pin: state.pin, payload: payload }, function (runner) {
+        runner.saveMinutes(state.pin, payload);
+      }).then(function (res) {
+        saveBtn.disabled = false;
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        state.currentId = res.id;
+        state.savedAt = res.savedAt || '';
+        state.meetings = res.meetings || state.meetings;
+        renderMeetingDropdown();
+        document.getElementById('meetingSelect').value = res.id;
+        if (typeof res.extraNames === 'string') document.getElementById('extraNamesInput').value = res.extraNames;
+        if (typeof res.remarks === 'string') document.getElementById('remarksText').value = res.remarks;
+        updateDeleteButton();
+        updateStats();
+        setBadge('saved', '저장 완료 · 인쇄용_회의록 반영 (' + res.savedAt + ')');
+        showToast('저장 및 인쇄용_회의록 시트 반영 완료!', 'success');
+      }).catch(function (err) {
+        saveBtn.disabled = false;
+        showLoading(false);
+        showToast('저장 실패: ' + (err.message || err), 'error');
+      });
+    }
+
+    /* ==================== 삭제 (확인 모달) ==================== */
+
+    let pendingConfirm = null;
+
+    function openConfirmModal(title, message, onOk, okLabel) {
+      pendingConfirm = onOk || null;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const okBtn = document.getElementById('confirmOkBtn');
+      if (okBtn) okBtn.textContent = okLabel || '삭제';
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirm = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function confirmModalOk() {
+      const cb = pendingConfirm;
+      pendingConfirm = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (cb) cb();
+    }
+
+    function requestDelete() {
+      if (!state.currentId) {
+        showToast('삭제할 저장된 회의록을 먼저 선택해 주세요.', 'error');
+        return;
+      }
+      const title = document.getElementById('meetingTitle').value.trim() || '이 회의록';
+      openConfirmModal(
+        '회의록 삭제',
+        '[' + title + ']\n이 회의록을 [회의록_DB]에서 삭제할까요?\n삭제한 회의록은 되돌릴 수 없습니다.',
+        doDeleteCurrent
+      );
+    }
+
+    function doDeleteCurrent() {
+      const id = state.currentId;
+      if (!id) return;
+
+      if (!isLiveServerMode()) {
+        const list = readDemoMeetings();
+        const idx = list.findIndex(function (m) { return String(m.id) === String(id); });
+        if (idx < 0) {
+          showToast('해당 회의록을 찾을 수 없습니다.', 'error');
+          return;
+        }
+        list.splice(idx, 1);
+        writeDemoMeetings(list);
+        state.meetings = buildDemoSummaries(list);
+        renderMeetingDropdown();
+        startBlankForm(true);
+        setBadge('draft', '새 회의록 작성 중');
+        showToast('회의록을 삭제했습니다. (데모 모드)', 'success');
+        return;
+      }
+
+      showLoading(true, '회의록을 삭제하고 인쇄용 시트를 갱신 중...');
+      callServer('deleteMeeting', { pin: state.pin, id: id }, function (runner) {
+        runner.deleteMeeting(state.pin, id);
+      }).then(function (res) {
+        showLoading(false);
+        if (!res || !res.ok) {
+          handleServerError(res);
+          return;
+        }
+        state.meetings = res.meetings || [];
+        renderMeetingDropdown();
+        startBlankForm(true);
+        if (res.renderedId) {
+          showToast('회의록을 삭제하고 인쇄용_회의록을 최신 회의록으로 갱신했습니다.', 'success');
+        } else {
+          showToast('회의록을 삭제했습니다. 남은 회의록이 없어 인쇄용_회의록을 빈 양식으로 초기화했습니다.', 'success');
+        }
+      }).catch(function (err) {
+        showLoading(false);
+        showToast('삭제 실패: ' + (err.message || err), 'error');
+      });
+    }
+
+    /* ==================== 인쇄 미리보기 (A4 양식) ==================== */
+
+    function formatZoneTextForPrint(zone) {
+      const members = state.roster.filter(function (m) { return m.zone === zone; });
+      const groups = [];
+      const groupMap = {};
+      members.forEach(function (m, idx) {
+        const gKey = m.familyGroup || ('U_' + idx);
+        if (!groupMap[gKey]) {
+          groupMap[gKey] = [];
+          groups.push(groupMap[gKey]);
+        }
+        const mark = state.checkedSet.has(m.key) ? '■' : '□';
+        groupMap[gKey].push(mark + m.name);
+      });
+      return groups.map(function (g) { return g.join('/'); }).join(', ');
+    }
+
+    function renderPrintZoneRows() {
+      const zoneBody = document.getElementById('pZoneRows');
+      zoneBody.innerHTML = '';
+      const zones = getOrderedZones();
+
+      if (zones.length === 0) {
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.textContent = EMPTY_ZONE_LABEL + ' (0명)';
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.textContent = '등록된 명단이 없습니다. 오른쪽 위 [👥 회원 관리] 버튼으로 회원을 추가해 주세요.';
+        tr.appendChild(th);
+        tr.appendChild(td);
+        zoneBody.appendChild(tr);
+        return;
+      }
+
+      zones.forEach(function (zone) {
+        const members = state.roster.filter(function (m) { return m.zone === zone; });
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.textContent = zone + ' (' + members.length + '명)';
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.textContent = formatZoneTextForPrint(zone);
+        tr.appendChild(th);
+        tr.appendChild(td);
+        zoneBody.appendChild(tr);
+      });
+    }
+
+    function prepareAndPrint() {
+      const total = state.roster.length;
+      const validKeys = new Set(state.roster.map(function (m) { return m.key; }));
+      let present = 0;
+      state.checkedSet.forEach(function (k) {
+        if (validKeys.has(k)) present++;
+      });
+      const extraList = getEffectiveExtraNames();
+      const extraCount = extraList.length;
+      const absent = Math.max(0, total - present);
+
+      document.getElementById('pTitle').textContent =
+        document.getElementById('meetingTitle').value.trim() || DEFAULT_TITLE;
+      document.getElementById('pAuthor').textContent =
+        document.getElementById('authorInput').value.trim();
+      document.getElementById('pLeaderApproval').textContent =
+        document.getElementById('leaderApprovalInput').value.trim();
+      document.getElementById('pDateTime').textContent =
+        document.getElementById('meetingDateTime').value.trim();
+      document.getElementById('pLocation').textContent =
+        document.getElementById('meetingLocation').value.trim();
+
+      document.getElementById('pTotal').textContent = total + '명';
+      document.getElementById('pPresent').innerHTML = extraCount > 0
+        ? present + '명<br>(+' + extraCount + '명)'
+        : present + '명';
+      document.getElementById('pAbsent').textContent = absent + '명';
+
+      renderPrintZoneRows();
+
+      const activity = document.getElementById('activityText').value.trim();
+      const discussion = document.getElementById('discussionText').value.trim();
+      const content =
+        '1. ' + ACTIVITY_LABEL + '\n' +
+        (activity ? activity.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '') +
+        '\n\n2. 논의 사항\n' +
+        (discussion ? discussion.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '');
+      document.getElementById('pContent').textContent = content;
+
+      const remarks = document.getElementById('remarksText').value.trim();
+      document.getElementById('pRemarks').textContent =
+        buildRemarksDisplay(remarks, extraList.join(', '));
+
+      window.print();
+    }
+
+    /* ==================== 공통 UI ==================== */
+
+    function showLoading(show, text) {
+      const overlay = document.getElementById('loadingOverlay');
+      if (text) document.getElementById('loadingText').textContent = text;
+      overlay.classList.toggle('hidden', !show);
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    /* ==================== 자동 녹음 · 실시간 자막 · AI 요약 · 드라이브 백업 ==================== */
+
+    const voiceState = {
+      activity: { recording: false, recorder: null, stream: null, recognition: null, chunks: [], lastBlob: null, lastMime: 'audio/webm', startedAt: 0, timer: null },
+      discussion: { recording: false, recorder: null, stream: null, recognition: null, chunks: [], lastBlob: null, lastMime: 'audio/webm', startedAt: 0, timer: null }
+    };
+
+    function setVoiceStatus(section, kind, text) {
+      const el = document.getElementById('voiceStatus_' + section);
+      if (!el) return;
+      el.className = 'voice-status' + (kind ? ' ' + kind : '');
+      el.textContent = text;
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function toggleVoiceRecording(section) {
+      const st = voiceState[section];
+      if (!st) return;
+      if (st.recording) stopVoiceRecording(section);
+      else startVoiceRecording(section);
+    }
+
+    function startVoiceRecording(section) {
+      const st = voiceState[section];
+      if (!st || st.recording) return;
+
+      const btn = document.getElementById('recBtn_' + section);
+      const trEl = document.getElementById('transcript_' + section);
+      const interimEl = document.getElementById('interim_' + section);
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      st.chunks = [];
+      st.lastBlob = null;
+      st.recording = true;
+      st.startedAt = Date.now();
+      if (btn) {
+        btn.textContent = '⏹ 녹음 중지';
+        btn.classList.add('btn-rec-active');
+      }
+      setVoiceStatus(section, 'recording', '녹음 중 00:00');
+      if (interimEl) interimEl.textContent = '음성을 듣고 있습니다…';
+
+      if (st.timer) clearInterval(st.timer);
+      st.timer = setInterval(function () {
+        if (!st.recording) return;
+        const elapsed = (Date.now() - st.startedAt) / 1000;
+        setVoiceStatus(section, 'recording', '녹음 중 ' + formatDuration(elapsed));
+      }, 1000);
+
+      // 1) 오디오 녹음 (MediaRecorder)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          if (!st.recording) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            return;
+          }
+          st.stream = stream;
+          let mime = 'audio/webm';
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+          else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+          st.lastMime = mime;
+          const recorder = new MediaRecorder(stream, { mimeType: mime });
+          st.recorder = recorder;
+          recorder.ondataavailable = function (ev) {
+            if (ev && ev.data && ev.data.size > 0) st.chunks.push(ev.data);
+          };
+          recorder.onstop = function () {
+            if (st.chunks.length > 0) {
+              st.lastBlob = new Blob(st.chunks, { type: st.lastMime });
+            }
+            if (st.stream) {
+              st.stream.getTracks().forEach(function (t) { t.stop(); });
+              st.stream = null;
+            }
+            const autoChk = document.getElementById('autoBackup_' + section);
+            if (autoChk && autoChk.checked && isLiveServerMode()) {
+              backupSectionToDrive(section, true);
+            }
+          };
+          recorder.start(1000);
+        }).catch(function () {
+          showToast('마이크 권한을 확인할 수 없어 실시간 자막 모드로만 시도합니다.', '');
+        });
+      }
+
+      // 2) 실시간 한국어 자막 (Web Speech API)
+      if (SpeechRec) {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = 'ko-KR';
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.onresult = function (event) {
+            let finalText = '';
+            let interimText = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const t = event.results[i][0] ? event.results[i][0].transcript : '';
+              if (event.results[i].isFinal) finalText += t + ' ';
+              else interimText += t;
+            }
+            if (finalText.trim() && trEl) {
+              trEl.value = (trEl.value ? trEl.value.trim() + ' ' : '') + finalText.trim();
+            }
+            if (interimEl) interimEl.textContent = interimText;
+          };
+          rec.onerror = function () {};
+          rec.onend = function () {
+            if (st.recording && st.recognition === rec) {
+              try { rec.start(); } catch (eRestart) {}
+            }
+          };
+          st.recognition = rec;
+          rec.start();
+        } catch (eRec) {}
+      } else if (interimEl) {
+        interimEl.textContent = '이 브라우저는 실시간 자막을 지원하지 않습니다. 녹음 후 직접 입력하거나 Chrome을 이용해 주세요.';
+      }
+    }
+
+    function stopVoiceRecording(section) {
+      const st = voiceState[section];
+      if (!st) return;
+      st.recording = false;
+      if (st.timer) {
+        clearInterval(st.timer);
+        st.timer = null;
+      }
+      const btn = document.getElementById('recBtn_' + section);
+      if (btn) {
+        btn.textContent = '🎙 녹음 시작';
+        btn.classList.remove('btn-rec-active');
+      }
+      const interimEl = document.getElementById('interim_' + section);
+      if (interimEl) interimEl.textContent = '';
+
+      if (st.recognition) {
+        const rec = st.recognition;
+        st.recognition = null;
+        try { rec.stop(); } catch (e) {}
+      }
+      if (st.recorder && st.recorder.state !== 'inactive') {
+        try { st.recorder.stop(); } catch (e) {}
+      } else if (st.stream) {
+        st.stream.getTracks().forEach(function (t) { t.stop(); });
+        st.stream = null;
+      }
+      setVoiceStatus(section, 'done', '녹음 종료');
+    }
+
+    function clearVoiceTranscript(section) {
+      const trEl = document.getElementById('transcript_' + section);
+      const interimEl = document.getElementById('interim_' + section);
+      if (trEl) trEl.value = '';
+      if (interimEl) interimEl.textContent = '';
+      const st = voiceState[section];
+      if (st) {
+        st.chunks = [];
+        st.lastBlob = null;
+      }
+      const linkEl = document.getElementById('backupLink_' + section);
+      if (linkEl) linkEl.innerHTML = '';
+      setVoiceStatus(section, '', '대기');
+    }
+
+    function runAiSummary(section) {
+      const trEl = document.getElementById('transcript_' + section);
+      const transcript = trEl ? trEl.value.trim() : '';
+      if (!transcript) {
+        showToast('요약할 녹음 자막(텍스트)이 없습니다.', 'error');
+        if (trEl) trEl.focus();
+        return;
+      }
+      if (!isLiveServerMode()) {
+        showToast('AI 요약은 Apps Script 서버 연결 후 동작합니다. 상단에서 /exec 주소를 연결해 주세요.', 'error');
+        return;
+      }
+
+      const targetId = section === 'discussion' ? 'discussionText' : 'activityText';
+      const targetEl = document.getElementById(targetId);
+      const title = (document.getElementById('meetingTitle').value || '').trim() || DEFAULT_TITLE;
+      const aiBtn = document.getElementById('aiBtn_' + section);
+      if (aiBtn) aiBtn.disabled = true;
+      setVoiceStatus(section, 'working', 'AI 요약 중…');
+
+      const payload = {
+        transcript: transcript,
+        section: section,
+        title: title,
+        model: DEFAULT_GEMINI_MODEL
+      };
+
+      callServer('summarizeTranscript', { pin: state.pin, payload: payload }, function (runner) {
+        runner.summarizeTranscript(state.pin, payload);
+      }).then(function (res) {
+        if (aiBtn) aiBtn.disabled = false;
+        if (!res || !res.ok) {
+          setVoiceStatus(section, '', '요약 실패');
+          handleServerError(res);
+          return;
+        }
+        const summary = String(res.summary || '').trim();
+        if (targetEl && summary) {
+          targetEl.value = targetEl.value.trim()
+            ? (targetEl.value.trim() + '\n\n' + summary)
+            : summary;
+          markDirty();
+        }
+        setVoiceStatus(section, 'done', 'AI 요약 완료');
+        showToast('AI 요약을 회의록 칸에 반영했습니다.', 'success');
+        const autoChk = document.getElementById('autoBackup_' + section);
+        if (autoChk && autoChk.checked) {
+          backupSectionToDrive(section, true);
+        }
+      }).catch(function (err) {
+        if (aiBtn) aiBtn.disabled = false;
+        setVoiceStatus(section, '', '요약 실패');
+        showToast('AI 요약 오류: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onloadend = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function (err) { reject(err); };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function backupSectionToDrive(section, silent) {
+      if (!isLiveServerMode()) {
+        if (!silent) showToast('드라이브 백업은 Apps Script 서버 연결 후 동작합니다.', 'error');
+        return;
+      }
+      const st = voiceState[section];
+      const trEl = document.getElementById('transcript_' + section);
+      const targetEl = document.getElementById(section === 'discussion' ? 'discussionText' : 'activityText');
+      const transcript = trEl ? trEl.value.trim() : '';
+      const summary = targetEl ? targetEl.value.trim() : '';
+      const hasBlob = Boolean(st && st.lastBlob && st.lastBlob.size > 0);
+      if (!hasBlob && !transcript && !summary) {
+        if (!silent) showToast('백업할 녹음 파일이나 자막·요약 내용이 없습니다.', 'error');
+        return;
+      }
+
+      const title = (document.getElementById('meetingTitle').value || '').trim() || DEFAULT_TITLE;
+      const btn = document.getElementById('backupBtn_' + section);
+      if (btn) btn.disabled = true;
+      setVoiceStatus(section, 'working', '백업 중…');
+
+      const sendBackup = function (base64Data) {
+        const payload = {
+          section: section,
+          meetingTitle: title,
+          transcript: transcript,
+          summary: summary,
+          base64Data: base64Data || '',
+          mimeType: (st && st.lastMime) || 'audio/webm'
+        };
+        const action = base64Data ? 'backupRecording' : 'backupTranscript';
+        return callServer(action, { pin: state.pin, payload: payload }, function (runner) {
+          if (base64Data) runner.backupRecording(state.pin, payload);
+          else runner.backupTranscript(state.pin, payload);
+        });
+      };
+
+      const job = hasBlob ? blobToBase64(st.lastBlob).then(sendBackup) : sendBackup('');
+      job.then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          setVoiceStatus(section, '', '백업 실패');
+          if (!silent) handleServerError(res);
+          return;
+        }
+        setVoiceStatus(section, 'done', '백업 완료');
+        const linkEl = document.getElementById('backupLink_' + section);
+        const url = res.textFileUrl || res.audioFileUrl || res.folderUrl || '';
+        if (linkEl && url) {
+          linkEl.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;">드라이브 폴더 열기</a>';
+        }
+        if (!silent) showToast(res.message || 'Google Drive에 백업했습니다.', 'success');
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        setVoiceStatus(section, '', '백업 실패');
+        if (!silent) showToast('백업 실패: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+  </script>
+</body>
+</html>
+
