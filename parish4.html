@@ -409,7 +409,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
-      z-index: 100;
+      z-index: 150;
       max-width: 92vw;
       text-align: center;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
@@ -541,7 +541,7 @@
       font-size: 13px;
       text-align: center;
     }
-    #serverModal { z-index: 62; }
+    #serverModal { z-index: 120; }
     .server-status-line {
       font-size: 12.5px;
       color: var(--muted);
@@ -742,6 +742,101 @@
       background: #1e40af;
     }
 
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .conn-badge.legacy {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .conn-badge.legacy::before {
+      background: #d97706;
+    }
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      white-space: nowrap;
+    }
+    .mobile-menu-btn {
+      display: none;
+    }
+    .mobile-menu-panel {
+      display: none;
+      max-width: 780px;
+      margin: 10px auto 0;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-menu-panel.open {
+      display: flex;
+    }
+    .mobile-menu-admin {
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 4px 6px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 2px;
+    }
+    .mobile-menu-panel .btn {
+      justify-content: flex-start;
+      width: 100%;
+    }
+    .voice-transcript-wrap.collapsed {
+      display: none;
+    }
+    #loginModal { z-index: 80; }
+    #changePasswordModal { z-index: 110; }
+    #serverModal { z-index: 120; }
+    .auth-field { margin-bottom: 10px; }
+    .auth-error {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .auth-error.hidden { display: none; }
+
+    /* 모바일 우선(390px ~ 640px) 미니멀 UI */
+    @media (max-width: 640px) {
+      .app-header { padding: 12px 12px; }
+      .app-header-inner { gap: 8px; flex-wrap: nowrap; }
+      .app-title { font-size: 17px; white-space: nowrap; }
+      .church-label { font-size: 11px; }
+      .header-desktop-actions { display: none !important; }
+      .mobile-menu-btn { display: inline-flex !important; }
+      .form-grid { grid-template-columns: 1fr !important; }
+      .member-form-grid { grid-template-columns: 1fr !important; }
+      input[type="text"],
+      input[type="password"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      .voice-help-long { display: none !important; }
+      .bottom-bar {
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      }
+      .stats-grid { gap: 6px; }
+      .stat-value { font-size: 18px; }
+    }
+
     /* 인쇄 전용 뷰 (평소엔 숨김) */
     #printView {
       display: none;
@@ -839,10 +934,24 @@
       </div>
       <div class="header-actions">
         <span id="connBadge" class="conn-badge" title="Apps Script 서버 연결 상태">연결 중…</span>
-        <button type="button" id="serverSettingsBtn" class="btn btn-ghost btn-sm" onclick="openServerModal()">⚙️ 서버</button>
-        <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
+        <div class="header-desktop-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span id="headerAdminPill" class="admin-pill hidden"></span>
+          <button type="button" id="serverSettingsBtn" class="btn btn-ghost btn-sm" onclick="openServerModal()">⚙️ 서버</button>
+          <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
+          <button type="button" id="changePwBtn" class="btn btn-ghost btn-sm hidden" onclick="openChangePasswordModal()">🔑 비밀번호 변경</button>
+          <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogout()">로그아웃</button>
+        </div>
+        <button type="button" id="mobileMenuBtn" class="btn btn-ghost btn-sm mobile-menu-btn" onclick="toggleMobileMenu()">☰ 메뉴</button>
       </div>
+    </div>
+    <div id="mobileMenuPanel" class="mobile-menu-panel" aria-label="모바일 메뉴">
+      <div id="mobileAdminInfo" class="mobile-menu-admin">접속 상태: 미로그인</div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); openServerModal();">⚙️ 서버</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); openMemberModal();">👥 회원 관리</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); prepareAndPrint();">🖨️ 인쇄/PDF</button>
+      <button type="button" id="mobileChangePwBtn" class="btn btn-ghost btn-sm hidden" onclick="closeMobileMenu(); openChangePasswordModal();">🔑 비밀번호 변경</button>
+      <button type="button" id="mobileLogoutBtn" class="btn btn-ghost btn-sm hidden" onclick="closeMobileMenu(); onLogout();">로그아웃</button>
     </div>
   </header>
 
@@ -951,18 +1060,22 @@
           <div class="voice-toolbar">
             <button type="button" class="btn btn-outline btn-sm" id="recBtn_activity" onclick="toggleVoiceRecording('activity')">🎙 녹음 시작</button>
             <button type="button" class="btn btn-ai btn-sm" id="aiBtn_activity" onclick="runAiSummary('activity')">✨ AI 요약</button>
-            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_activity" onclick="backupSectionToDrive('activity')">☁ 드라이브 백업</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('activity')">지우기</button>
+            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_activity" onclick="backupSectionToDrive('activity')">☁ 백업</button>
+            <button type="button" class="btn btn-outline btn-sm" id="transcriptToggle_activity" onclick="toggleTranscriptBox('activity')">자막 열기</button>
             <span class="voice-status" id="voiceStatus_activity">대기</span>
           </div>
-          <textarea class="voice-transcript" id="transcript_activity" rows="3" placeholder="녹음을 시작하면 실시간 자막이 여기에 자동으로 기록됩니다. 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다."></textarea>
-          <div class="voice-interim" id="interim_activity"></div>
-          <div class="voice-meta">
-            <label class="voice-autobackup">
-              <input type="checkbox" id="autoBackup_activity" checked />
-              녹음 종료 · AI 요약 시 드라이브 자동 백업
-            </label>
-            <span id="backupLink_activity"></span>
+          <div id="transcriptWrap_activity" class="voice-transcript-wrap collapsed">
+            <textarea class="voice-transcript" id="transcript_activity" rows="3" placeholder="실시간 자막이 기록됩니다."></textarea>
+            <div class="voice-interim" id="interim_activity"></div>
+            <div class="voice-meta">
+              <label class="voice-autobackup">
+                <input type="checkbox" id="autoBackup_activity" checked />
+                자동 백업
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('activity')">자막 지우기</button>
+              <span id="backupLink_activity"></span>
+            </div>
+            <div class="helper-text voice-help-long">녹음을 시작하면 한국어 실시간 자막이 기록되며, 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다.</div>
           </div>
         </div>
         <textarea id="activityText" rows="6" placeholder="예: 1) 이번 달 교구 활동 계획 나눔.&#10;2) ..."></textarea>
@@ -973,18 +1086,22 @@
           <div class="voice-toolbar">
             <button type="button" class="btn btn-outline btn-sm" id="recBtn_discussion" onclick="toggleVoiceRecording('discussion')">🎙 녹음 시작</button>
             <button type="button" class="btn btn-ai btn-sm" id="aiBtn_discussion" onclick="runAiSummary('discussion')">✨ AI 요약</button>
-            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_discussion" onclick="backupSectionToDrive('discussion')">☁ 드라이브 백업</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('discussion')">지우기</button>
+            <button type="button" class="btn btn-outline btn-sm" id="backupBtn_discussion" onclick="backupSectionToDrive('discussion')">☁ 백업</button>
+            <button type="button" class="btn btn-outline btn-sm" id="transcriptToggle_discussion" onclick="toggleTranscriptBox('discussion')">자막 열기</button>
             <span class="voice-status" id="voiceStatus_discussion">대기</span>
           </div>
-          <textarea class="voice-transcript" id="transcript_discussion" rows="3" placeholder="녹음을 시작하면 실시간 자막이 여기에 자동으로 기록됩니다. 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다."></textarea>
-          <div class="voice-interim" id="interim_discussion"></div>
-          <div class="voice-meta">
-            <label class="voice-autobackup">
-              <input type="checkbox" id="autoBackup_discussion" checked />
-              녹음 종료 · AI 요약 시 드라이브 자동 백업
-            </label>
-            <span id="backupLink_discussion"></span>
+          <div id="transcriptWrap_discussion" class="voice-transcript-wrap collapsed">
+            <textarea class="voice-transcript" id="transcript_discussion" rows="3" placeholder="실시간 자막이 기록됩니다."></textarea>
+            <div class="voice-interim" id="interim_discussion"></div>
+            <div class="voice-meta">
+              <label class="voice-autobackup">
+                <input type="checkbox" id="autoBackup_discussion" checked />
+                자동 백업
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearVoiceTranscript('discussion')">자막 지우기</button>
+              <span id="backupLink_discussion"></span>
+            </div>
+            <div class="helper-text voice-help-long">녹음을 시작하면 한국어 실시간 자막이 기록되며, 텍스트를 직접 붙여넣어 AI 요약만 실행할 수도 있습니다.</div>
           </div>
         </div>
         <textarea id="discussionText" rows="4" placeholder="예: 1) 다음 모임 준비.&#10;2) ..."></textarea>
@@ -1008,6 +1125,59 @@
 
   <!-- 토스트 메시지 -->
   <div id="toast" class="toast"></div>
+
+  <!-- 관리자 2명 로그인 모달 (z-index: 80) -->
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="loginModalTitle" class="modal-title">🔐 4교구 관리자 로그인</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openServerModal()">⚙️ 서버</button>
+      </div>
+      <p class="modal-message" style="margin-bottom:12px;">관리자 계정을 선택하고 비밀번호를 입력하세요. (6시간 세션 유지)</p>
+      <div id="loginError" class="auth-error hidden"></div>
+      <div class="auth-field">
+        <label class="field-label" for="loginAdminSelect">관리자 계정</label>
+        <select id="loginAdminSelect">
+          <option value="admin1">관리자 1</option>
+          <option value="admin2">관리자 2</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label class="field-label" for="loginPasswordInput">비밀번호</label>
+        <input type="password" id="loginPasswordInput" placeholder="비밀번호 입력" autocomplete="current-password" onkeydown="if(event.key==='Enter') onLoginSubmit();" />
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button type="button" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="onLoginSubmit()">로그인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 비밀번호 변경 모달 (z-index: 110) -->
+  <div id="changePasswordModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeChangePasswordModal();" role="dialog" aria-modal="true" aria-labelledby="changePwTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="changePwTitle" class="modal-title">🔑 비밀번호 변경</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeChangePasswordModal()">닫기</button>
+      </div>
+      <div id="changePwError" class="auth-error hidden"></div>
+      <div class="auth-field">
+        <label class="field-label" for="currentPwInput">현재 비밀번호</label>
+        <input type="password" id="currentPwInput" placeholder="현재 비밀번호" autocomplete="current-password" />
+      </div>
+      <div class="auth-field">
+        <label class="field-label" for="newPwInput">새 비밀번호 (4자 이상)</label>
+        <input type="password" id="newPwInput" placeholder="새 비밀번호" autocomplete="new-password" />
+      </div>
+      <div class="auth-field">
+        <label class="field-label" for="newPwConfirmInput">새 비밀번호 확인</label>
+        <input type="password" id="newPwConfirmInput" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" onkeydown="if(event.key==='Enter') onChangePasswordSubmit();" />
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeChangePasswordModal()">취소</button>
+        <button type="button" id="changePwSubmitBtn" class="btn btn-primary" onclick="onChangePasswordSubmit()">변경 저장</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 서버 설정 모달 (헤더 ⚙️ 서버 클릭 시 열림) -->
   <div id="serverModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeServerModal();">
@@ -1168,9 +1338,12 @@
     const DEMO_STORAGE_KEY = 'jeju_daekwang_minutes_parish_04_v1';
     const DEMO_ROSTER = [];
     const DEMO_SAMPLE_MEETING = null;
-    const EXPECTED_API_VERSION = '2026-12-30-parish4-v1';
+    const EXPECTED_API_VERSION = '2026-12-31-parish4-v2-auth2';
+    const API_VERSION = '2026-12-31-parish4-v2-auth2';
     const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const API_URL_STORAGE_KEY = DEMO_STORAGE_KEY + '_api_url_v2';
+    const GAS_API_URL_KEY = DEMO_STORAGE_KEY + '_api_url_v3';
+    const API_URL_STORAGE_KEY = GAS_API_URL_KEY;
+    const SESSION_STORAGE_KEY = DEMO_STORAGE_KEY + '_session_v2';
     // 4교구 기본 내장 Apps Script 웹앱 주소 (/exec)
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwD0O5oG0Kl9VH06lDUn2A2BSdsG50Hb1pB7_Q8IxRQmrM4fr3LW4wqHa4t3JSVcen8/exec';
 
@@ -1225,6 +1398,18 @@
       return '';
     }
 
+    function parsePingResponse(data) {
+      const ver = extractApiVersion(data);
+      const ok = Boolean(data && data.ok && ver);
+      if (!ok) {
+        return { ok: false, status: 'error', version: '' };
+      }
+      if (ver.indexOf('v2-auth2') !== -1) {
+        return { ok: true, status: 'connected', version: ver };
+      }
+      return { ok: false, status: 'legacy', version: ver };
+    }
+
     function extractApiResult(data) {
       if (!data || typeof data !== 'object') return null;
       if (data.result && typeof data.result === 'object') return data.result;
@@ -1252,7 +1437,7 @@
       if (!targetUrl) {
         return Promise.reject(new Error('연결된 Apps Script 웹앱 주소(/exec)가 없습니다.'));
       }
-      const bodyObj = Object.assign({ action: action }, extraBody || {});
+      const bodyObj = Object.assign({ action: action, token: (typeof state !== 'undefined' && state.sessionToken) ? state.sessionToken : '' }, extraBody || {});
       return fetch(targetUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1300,15 +1485,23 @@
       activeApiUrl = url;
       setConnectionBadge('connecting', '연결 중…', url);
       return apiPost('ping', {}).then(function (data) {
-        const ver = extractApiVersion(data);
-        const ok = Boolean(data && data.ok && ver);
-        if (!ok) {
+        const parsed = parsePingResponse(data);
+        if (parsed.status === 'legacy') {
+          isApiConnected = false;
+          connectedVersion = parsed.version;
+          setConnectionBadge('legacy', '구버전', '구버전 서버 감지 (' + parsed.version + ') — v2-auth2 재배포 필요');
+          updateServerStatusLine('구버전 서버 (' + parsed.version + ') · Code.gs 재배포가 필요합니다.');
+          showToast('구버전 서버입니다 (' + parsed.version + '). v2-auth2로 새 버전을 배포해 주세요.', 'error');
+          return false;
+        }
+        if (parsed.status !== 'connected') {
           isApiConnected = false;
           connectedVersion = '';
           setConnectionBadge('error', '응답 오류', '서버 버전 정보를 확인할 수 없습니다.');
           showToast('연결 응답에 버전 정보가 없습니다. Code.gs 배포 버전을 확인해 주세요.', 'error');
           return false;
         }
+        const ver = parsed.version;
         isApiConnected = true;
         connectedVersion = ver;
         saveApiUrl(url);
@@ -1318,8 +1511,12 @@
         if (banner) banner.classList.add('hidden');
         const saveBtn = document.getElementById('saveBtn');
         if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
+        const res = extractApiResult(data);
+        if (res && Array.isArray(res.admins)) {
+          populateLoginAdmins(res.admins);
+        }
         if (loadAfter) {
-          loadInitialDataFromServer();
+          startAuthenticatedFlow();
         }
         return true;
       }).catch(function (err) {
@@ -1482,6 +1679,9 @@
       currentId: '',
       checkedSet: new Set(),
       pin: '',
+      sessionToken: '',
+      adminId: '',
+      adminLabel: '',
       savedAt: ''
     };
 
@@ -1555,7 +1755,7 @@
 
       // 웹앱 모드: 비밀번호(PIN) 없이 바로 명단·회의록을 불러온다. (잠금 화면 없음)
       setConnectionBadge('connected', '연결됨', 'Apps Script 내장 실행 · 버전 ' + EXPECTED_API_VERSION);
-      loadInitialDataFromServer();
+      startAuthenticatedFlow();
     }
 
     /* ==================== 웹앱 첫 데이터 불러오기 (비밀번호(PIN) 없음) ==================== */
@@ -1613,6 +1813,11 @@
     }
 
     function handleServerError(res) {
+      if (res && res.error === 'AUTH_REQUIRED') {
+        clearSessionState();
+        openLoginModal(res.message || '로그인이 필요합니다.');
+        return;
+      }
       const msg = (res && res.error === 'PIN_INVALID')
         ? '서버 코드(Code.gs)가 예전 비밀번호(PIN) 방식 그대로입니다. Code.gs 도 새 파일로 바꾸고 새 버전을 배포해 주세요.'
         : ((res && res.message) || '알 수 없는 오류가 발생했습니다.');
@@ -2871,6 +3076,255 @@
         if (btn) btn.disabled = false;
         setVoiceStatus(section, '', '백업 실패');
         if (!silent) showToast('백업 실패: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    /* ==================== 모바일 메뉴 · 자막 토글 ==================== */
+
+    function toggleMobileMenu() {
+      const p = document.getElementById('mobileMenuPanel');
+      if (p) p.classList.toggle('open');
+    }
+
+    function closeMobileMenu() {
+      const p = document.getElementById('mobileMenuPanel');
+      if (p) p.classList.remove('open');
+    }
+
+    function toggleTranscriptBox(section) {
+      const wrap = document.getElementById('transcriptWrap_' + section);
+      const btn = document.getElementById('transcriptToggle_' + section);
+      if (!wrap) return;
+      const collapsed = wrap.classList.toggle('collapsed');
+      if (btn) btn.textContent = collapsed ? '자막 열기' : '자막 접기';
+    }
+
+    /* ==================== 관리자 2명 인증 (v2-auth2) ==================== */
+
+    function readStoredSession() {
+      const storage = getSafeStorage();
+      if (!storage) return null;
+      try {
+        const raw = storage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.token && parsed.expiresAt && Number(parsed.expiresAt) > Date.now()) {
+          return parsed;
+        }
+        storage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+      return null;
+    }
+
+    function saveStoredSession(session) {
+      const storage = getSafeStorage();
+      if (!storage) return;
+      try {
+        if (session && session.token) storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+        else storage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function updateAuthUI() {
+      const loggedIn = Boolean(state.sessionToken);
+      const pill = document.getElementById('headerAdminPill');
+      const mInfo = document.getElementById('mobileAdminInfo');
+      const chBtn = document.getElementById('changePwBtn');
+      const loBtn = document.getElementById('logoutBtn');
+      const mChBtn = document.getElementById('mobileChangePwBtn');
+      const mLoBtn = document.getElementById('mobileLogoutBtn');
+
+      if (loggedIn) {
+        const txt = '접속: ' + (state.adminLabel || state.adminId || '관리자');
+        if (pill) { pill.textContent = txt; pill.classList.remove('hidden'); }
+        if (mInfo) mInfo.textContent = txt;
+        if (chBtn) chBtn.classList.remove('hidden');
+        if (loBtn) loBtn.classList.remove('hidden');
+        if (mChBtn) mChBtn.classList.remove('hidden');
+        if (mLoBtn) mLoBtn.classList.remove('hidden');
+      } else {
+        if (pill) pill.classList.add('hidden');
+        if (mInfo) mInfo.textContent = '접속 상태: 미로그인';
+        if (chBtn) chBtn.classList.add('hidden');
+        if (loBtn) loBtn.classList.add('hidden');
+        if (mChBtn) mChBtn.classList.add('hidden');
+        if (mLoBtn) mLoBtn.classList.add('hidden');
+      }
+    }
+
+    function clearSessionState() {
+      state.sessionToken = '';
+      state.pin = '';
+      state.adminId = '';
+      state.adminLabel = '';
+      saveStoredSession(null);
+      updateAuthUI();
+    }
+
+    function populateLoginAdmins(admins) {
+      const sel = document.getElementById('loginAdminSelect');
+      if (!sel || !Array.isArray(admins) || admins.length === 0) return;
+      const prev = sel.value;
+      sel.innerHTML = '';
+      admins.forEach(function (a) {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.label + (a.configured ? '' : ' (미설정)');
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function openLoginModal(errMsg) {
+      const modal = document.getElementById('loginModal');
+      const errEl = document.getElementById('loginError');
+      const pwEl = document.getElementById('loginPasswordInput');
+      if (errEl) {
+        if (errMsg) { errEl.textContent = errMsg; errEl.classList.remove('hidden'); }
+        else { errEl.classList.add('hidden'); }
+      }
+      if (pwEl) pwEl.value = '';
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById('loginModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function startAuthenticatedFlow() {
+      const stored = readStoredSession();
+      if (!stored) {
+        clearSessionState();
+        openLoginModal('');
+        return;
+      }
+      callServer('verifySession', { token: stored.token }, function (runner) {
+        runner.verifySessionApi(stored.token);
+      }).then(function (res) {
+        if (res && res.ok) {
+          state.sessionToken = stored.token;
+          state.pin = stored.token;
+          state.adminId = res.adminId || stored.adminId;
+          state.adminLabel = res.label || stored.label;
+          updateAuthUI();
+          closeLoginModal();
+          loadInitialDataFromServer();
+        } else {
+          clearSessionState();
+          openLoginModal('');
+        }
+      }).catch(function () {
+        clearSessionState();
+        openLoginModal('');
+      });
+    }
+
+    function onLoginSubmit() {
+      const adminId = document.getElementById('loginAdminSelect').value;
+      const password = document.getElementById('loginPasswordInput').value;
+      const errEl = document.getElementById('loginError');
+      if (!password) {
+        if (errEl) { errEl.textContent = '비밀번호를 입력해 주세요.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const btn = document.getElementById('loginSubmitBtn');
+      if (btn) btn.disabled = true;
+      if (errEl) errEl.classList.add('hidden');
+
+      callServer('login', { adminId: adminId, password: password }, function (runner) {
+        runner.loginAdmin(adminId, password);
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          if (errEl) {
+            errEl.textContent = (res && res.message) || '로그인에 실패했습니다.';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+        state.sessionToken = res.token;
+        state.pin = res.token;
+        state.adminId = res.adminId;
+        state.adminLabel = res.label;
+        saveStoredSession({ token: res.token, adminId: res.adminId, label: res.label, expiresAt: res.expiresAt });
+        updateAuthUI();
+        closeLoginModal();
+        showToast(res.label + ' 로그인 완료', 'success');
+        loadInitialDataFromServer();
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        if (errEl) {
+          errEl.textContent = '로그인 오류: ' + (err && err.message ? err.message : err);
+          errEl.classList.remove('hidden');
+        }
+      });
+    }
+
+    function onLogout() {
+      const tk = state.sessionToken;
+      clearSessionState();
+      if (tk && isLiveServerMode()) {
+        callServer('logout', { token: tk }, function (runner) {
+          runner.logoutAdmin(tk);
+        }).catch(function () {});
+      }
+      showToast('로그아웃되었습니다.');
+      openLoginModal('');
+    }
+
+    function openChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      const errEl = document.getElementById('changePwError');
+      if (errEl) errEl.classList.add('hidden');
+      document.getElementById('currentPwInput').value = '';
+      document.getElementById('newPwInput').value = '';
+      document.getElementById('newPwConfirmInput').value = '';
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('changePasswordModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onChangePasswordSubmit() {
+      const currentPassword = document.getElementById('currentPwInput').value;
+      const newPassword = document.getElementById('newPwInput').value;
+      const confirmPw = document.getElementById('newPwConfirmInput').value;
+      const errEl = document.getElementById('changePwError');
+      if (!currentPassword || !newPassword) {
+        if (errEl) { errEl.textContent = '현재 비밀번호와 새 비밀번호를 모두 입력해 주세요.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (newPassword.length < 4) {
+        if (errEl) { errEl.textContent = '새 비밀번호는 4자 이상으로 입력해 주세요.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (newPassword !== confirmPw) {
+        if (errEl) { errEl.textContent = '새 비밀번호와 확인 값이 일치하지 않습니다.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const btn = document.getElementById('changePwSubmitBtn');
+      if (btn) btn.disabled = true;
+      callServer('changePassword', { token: state.sessionToken, currentPassword: currentPassword, newPassword: newPassword }, function (runner) {
+        runner.changeAdminPassword(state.sessionToken, currentPassword, newPassword);
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          if (errEl) { errEl.textContent = (res && res.message) || '비밀번호 변경 실패'; errEl.classList.remove('hidden'); }
+          if (res && res.error === 'AUTH_REQUIRED') {
+            closeChangePasswordModal();
+            clearSessionState();
+            openLoginModal(res.message);
+          }
+          return;
+        }
+        closeChangePasswordModal();
+        showToast(res.message || '비밀번호가 변경되었습니다.', 'success');
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        if (errEl) { errEl.textContent = '오류: ' + (err && err.message ? err.message : err); errEl.classList.remove('hidden'); }
       });
     }
   </script>
