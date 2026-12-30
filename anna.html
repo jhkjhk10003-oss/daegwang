@@ -409,7 +409,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
-      z-index: 100;
+      z-index: 150;
       max-width: 92vw;
       text-align: center;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
@@ -975,7 +975,8 @@
     }
 
     /* 서버 연결 설정 모달 */
-    #apiModal { z-index: 85; }
+    #apiModal { z-index: 120; }
+    #passwordModal { z-index: 110; }
     .api-status-msg {
       margin-top: 8px;
       font-size: 12.5px;
@@ -1097,7 +1098,7 @@
     .login-overlay {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      z-index: 80;
       background: rgba(15, 23, 42, 0.62);
       backdrop-filter: blur(4px);
       display: flex;
@@ -3632,6 +3633,19 @@
       const modal = document.getElementById('apiModal');
       if (modal) modal.classList.remove('hidden');
     }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      const apiModal = document.getElementById('apiModal');
+      if (apiModal && !apiModal.classList.contains('hidden')) {
+        closeApiModal();
+        return;
+      }
+      const pwModal = document.getElementById('passwordModal');
+      if (pwModal && !pwModal.classList.contains('hidden')) {
+        closePasswordModal();
+      }
+    });
 
     function closeApiModal() {
       const modal = document.getElementById('apiModal');
