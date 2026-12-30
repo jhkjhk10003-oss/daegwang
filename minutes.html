@@ -848,6 +848,25 @@
     .ai-status.hidden { display: none; }
     .ai-status.success { color: var(--success); }
     .ai-status.error { color: var(--danger); }
+    /* 상단 서버 연결 상태 배지 */
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .conn-pill.ok { background: #10b981; color: #fff; }
+    .conn-pill.warn { background: #f59e0b; color: #1e293b; }
+    .conn-pill.error { background: #ef4444; color: #fff; }
+    .conn-pill.hidden { display: none; }
+
     /* 모바일 서버 URL 미설정 상단 안내 배지 */
     .api-unset-banner {
       background: #1d4ed8;
@@ -1205,7 +1224,7 @@
   <header class="app-header">
     <div class="app-header-inner">
       <div>
-        <div class="church-label">제주대광교회</div>
+        <div class="church-label">제주대광교회<span id="connBadge" class="conn-pill hidden">연결 확인 중…</span></div>
         <h1 class="app-title">제직 교육 및 월례회의록</h1>
       </div>
       <div class="header-actions">
@@ -1564,12 +1583,13 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="closeApiModal()">닫기</button>
       </div>
       <p class="modal-message" style="margin-bottom:10px;">
-        Apps Script 배포 후 복사한 <strong>웹앱 URL</strong>(<code>.../exec</code>)을 한 번 입력해 두면 이 브라우저에 저장되어 계속 연결됩니다.
+        기본 서버 주소가 코드에 내장되어 있어 별도 입력 없이 자동 연결됩니다. 배포 URL이 바뀐 경우에만 새 주소(<code>.../exec</code>)를 저장하세요.
       </p>
       <label class="field-label" for="apiUrlInput">Apps Script 웹앱 URL</label>
       <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
       <div id="apiTestStatus" class="api-status-msg"></div>
       <div class="modal-actions" style="margin-top:14px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="resetApiUrlToDefault()">기본 주소로 되돌리기</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="disconnectApiUrl()">연결 해제(데모)</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="testApiConnection()">연결 테스트</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="saveApiUrlAndLoad()">저장 및 불러오기</button>
@@ -1792,6 +1812,12 @@
     /* ==================== 환경 판별 · 저장소 ==================== */
 
     const GAS_API_URL_KEY = 'jeju_daekwang_gas_api_url_v1';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwpEtUb3_g14OGMj5WmF0H15SS-7U8WK8JPI-HTpR6U6rJcrs78ljCOrpSPaowSQJduQQ/exec';
+    const EXPECTED_API_VERSION = '2026-12-30-v2';
+
+    function isValidGasExecUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
+    }
 
     function detectNativeGasEnv() {
       try {
@@ -1804,12 +1830,17 @@
 
     function getSavedApiUrl() {
       const storage = getSafeStorage();
-      if (!storage) return '';
-      try {
-        return String(storage.getItem(GAS_API_URL_KEY) || '').trim();
-      } catch (e) {
-        return '';
+      if (storage) {
+        try {
+          const custom = String(storage.getItem(GAS_API_URL_KEY) || '').trim();
+          if (custom && isValidGasExecUrl(custom)) return custom;
+          // 잘못된 이전 URL이 남아 있으면 정리하고 기본 URL로 자동 복귀
+          if (custom && !isValidGasExecUrl(custom)) {
+            storage.removeItem(GAS_API_URL_KEY);
+          }
+        } catch (e) {}
       }
+      return DEFAULT_API_URL;
     }
 
     function setSavedApiUrl(url) {
@@ -1831,15 +1862,25 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: action, args: args || [] })
       }).then(function (res) {
-        if (!res.ok) {
-          throw new Error('서버 응답 오류 (HTTP ' + res.status + ')');
-        }
-        return res.json();
-      }).then(function (data) {
-        if (!data || data.ok === false) {
-          throw new Error((data && data.error) || '서버 API 호출에 실패했습니다.');
-        }
-        return data.result;
+        return res.text().then(function (rawText) {
+          const trimmed = String(rawText || '').trim();
+          if (/^<!doctype\s+html|^<html/i.test(trimmed) || res.status === 401 || res.status === 403) {
+            throw new Error('Apps Script에서 새 버전 · 모든 사용자로 배포해 주세요.');
+          }
+          if (!res.ok) {
+            throw new Error('서버 응답 오류 (HTTP ' + res.status + ')');
+          }
+          let data = null;
+          try {
+            data = JSON.parse(trimmed || '{}');
+          } catch (e) {
+            throw new Error('Apps Script에서 새 버전 · 모든 사용자로 배포해 주세요.');
+          }
+          if (!data || data.ok === false) {
+            throw new Error((data && (data.message || data.error)) || '서버 API 호출에 실패했습니다.');
+          }
+          return data.result;
+        });
       });
     }
 
@@ -2024,7 +2065,9 @@
         return;
       }
 
-      // 웹앱 모드: 비밀번호(PIN) 없이 바로 제직 명단·회의록을 불러온다. (잠금 화면 없음)
+      // 웹앱 모드: 기본 URL로 자동 연결하고 조용히 헬스체크(?api=ping) + 초기 데이터 로드
+      updateApiUnsetBanner();
+      if (!IS_NATIVE_GAS) checkApiHealth();
       loadInitialDataFromServer();
     }
 
@@ -3395,32 +3438,130 @@
       return u.split('?')[0];
     }
 
+    function parsePingResponse(httpStatus, rawText, expectedVersion) {
+      const text = String(rawText || '').trim();
+      if (/^<!doctype\s+html|^<html/i.test(text) || httpStatus === 401 || httpStatus === 403) {
+        return {
+          kind: 'auth',
+          badge: '권한 확인',
+          message: 'Apps Script에서 새 버전 · 모든 사용자로 배포해 주세요.'
+        };
+      }
+      if (httpStatus < 200 || httpStatus >= 300) {
+        return {
+          kind: 'error',
+          badge: '연결 오류',
+          message: '서버 응답 오류 (HTTP ' + httpStatus + ') — 배포 상태를 확인해 주세요.'
+        };
+      }
+      let data = null;
+      try {
+        data = JSON.parse(text || '{}');
+      } catch (e) {
+        return {
+          kind: 'auth',
+          badge: '권한 확인',
+          message: 'Apps Script에서 새 버전 · 모든 사용자로 배포해 주세요.'
+        };
+      }
+      if (!data || data.ok === false) {
+        return {
+          kind: 'error',
+          badge: '연결 오류',
+          message: (data && (data.message || data.error)) || '서버가 정상 응답하지 않았습니다.'
+        };
+      }
+      const info = data.result || {};
+      if (!info.version || (expectedVersion && info.version !== expectedVersion)) {
+        return {
+          kind: 'outdated',
+          badge: '구버전',
+          info: info,
+          message: 'Apps Script에서 새 버전 · 모든 사용자로 다시 배포해 주세요.'
+        };
+      }
+      return {
+        kind: 'ok',
+        badge: '연결됨',
+        info: info,
+        message: ''
+      };
+    }
+
+    function setConnBadge(kind, text) {
+      const el = document.getElementById('connBadge');
+      if (!el) return;
+      if (!text) {
+        el.className = 'conn-pill hidden';
+        el.textContent = '';
+        return;
+      }
+      el.textContent = text;
+      const cls = kind === 'ok' ? 'ok' : (kind === 'outdated' ? 'warn' : (kind === 'checking' ? '' : 'error'));
+      el.className = 'conn-pill' + (cls ? ' ' + cls : '');
+    }
+
+    async function checkApiHealth() {
+      const url = getSavedApiUrl();
+      if (!url) {
+        setConnBadge('error', '미연결');
+        return;
+      }
+      setConnBadge('checking', '연결 확인 중…');
+      try {
+        const res = await fetch(url + '?api=ping', { method: 'GET' });
+        const rawText = await res.text();
+        const parsed = parsePingResponse(res.status, rawText, EXPECTED_API_VERSION);
+        setConnBadge(parsed.kind, parsed.badge);
+        if (parsed.kind !== 'ok' && parsed.message) {
+          showAppError(parsed.message);
+        }
+      } catch (err) {
+        setConnBadge('error', '연결 오류');
+        showAppError('서버에 연결할 수 없습니다. 인터넷 연결과 Apps Script 배포(새 버전 · 모든 사용자)를 확인해 주세요.');
+      }
+    }
+
+    function resetApiUrlToDefault() {
+      setSavedApiUrl('');
+      const input = document.getElementById('apiUrlInput');
+      if (input) input.value = DEFAULT_API_URL;
+      IS_GAS = true;
+      updateApiUnsetBanner();
+      setApiTestStatus('기본 서버 주소로 되돌렸습니다. 연결을 확인합니다…', 'success');
+      checkApiHealth();
+      loadInitialDataFromServer();
+    }
+
     async function testApiConnection() {
       const input = document.getElementById('apiUrlInput');
-      const url = normalizeExecUrl(input ? input.value : '');
-      if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
+      const url = normalizeExecUrl(input ? input.value : '') || DEFAULT_API_URL;
+      if (!isValidGasExecUrl(url)) {
         setApiTestStatus('올바른 Apps Script 웹앱 URL(https://script.google.com/macros/s/.../exec)을 입력해 주세요.', 'error');
         return;
       }
       setApiTestStatus('연결 확인 중…', '');
       try {
         const res = await fetch(url + '?api=ping', { method: 'GET' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || '응답 형식 오류');
-        const info = data.result || {};
-        setApiTestStatus(
-          '연결 성공! ' + (info.church || '') + ' ' + (info.docTitle || '') +
-          ' · AI 키: ' + (info.aiConfigured ? '설정됨' : '미설정') +
-          ' · 모델: ' + (info.aiModel || ''),
-          'success'
-        );
+        const rawText = await res.text();
+        const parsed = parsePingResponse(res.status, rawText, EXPECTED_API_VERSION);
+        if (parsed.kind === 'ok') {
+          const info = parsed.info || {};
+          setConnBadge('ok', '연결됨');
+          setApiTestStatus(
+            '연결됨! ' + (info.church || '') + ' ' + (info.docTitle || '') +
+            ' · 버전: ' + (info.version || '') +
+            ' · AI 키: ' + (info.aiConfigured ? '설정됨' : '미설정') +
+            ' · 모델: ' + (info.aiModel || ''),
+            'success'
+          );
+        } else {
+          setConnBadge(parsed.kind, parsed.badge);
+          setApiTestStatus(parsed.message, 'error');
+        }
       } catch (err) {
-        setApiTestStatus(
-          '연결 실패: ' + (err && err.message ? err.message : err) +
-          ' (Apps Script 배포 권한이 "모든 사용자"인지, 새 버전으로 배포했는지 확인해 주세요.)',
-          'error'
-        );
+        setConnBadge('error', '연결 오류');
+        setApiTestStatus('연결 실패: Apps Script에서 새 버전 · 모든 사용자로 배포해 주세요.', 'error');
       }
     }
 
