@@ -556,7 +556,7 @@
       justify-content: center;
       padding: 20px;
     }
-    .modal-backdrop.hidden { display: none; }
+    .modal-backdrop.hidden { display: none !important; }
     .modal-card {
       width: 100%;
       max-width: 360px;
@@ -2189,10 +2189,10 @@
         return;
       }
 
-      // 웹앱 모드: 기본 URL 자동 연결 + 조용히 헬스체크(?api=ping) + 초기 데이터 로드
+      // 웹앱 모드: 기본 URL 자동 연결 + 헬스체크(?api=ping) + 관리자 로그인 게이트 선행
       updateApiUnsetBanner();
       if (!IS_NATIVE_GAS) checkApiHealth();
-      loadInitialDataFromServer();
+      startAuthGate();
     }
 
     /* ==================== 웹앱 첫 데이터 불러오기 (비밀번호(PIN) 없음) ==================== */
@@ -2211,6 +2211,7 @@
 
     function loadInitialDataFromServer() {
       if (!IS_GAS) return;
+      if (!getAuthToken()) { openLoginModal('관리자 로그인이 필요합니다.'); return; }
       hideAppError();
       const retry = document.getElementById('retryLoadBtn');
       if (retry) retry.disabled = true;
@@ -4466,41 +4467,73 @@
     }
   
     /* ==================== 관리자 2명 세션 · 메뉴 · 자막 토글 ==================== */
-    const AUTH_TOKEN_KEY = 'jeju_daekwang_parish1_auth_token_v2';
-    const AUTH_ADMIN_KEY = 'jeju_daekwang_parish1_auth_admin_v2';
+    const AUTH_TOKEN_KEY = 'jeju_daekwang_parish1_auth_token_v3';
+    const AUTH_ADMIN_KEY = 'jeju_daekwang_parish1_auth_admin_v3';
+    let authMemoryToken = '';
+    let authMemoryAdmin = null;
+
+    function getAuthStorage() {
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          return window.sessionStorage;
+        }
+      } catch (e) {}
+      return null;
+    }
 
     function getAuthToken() {
-      const storage = getSafeStorage();
-      if (!storage) return '';
-      try { return String(storage.getItem(AUTH_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+      const storage = getAuthStorage();
+      if (storage) {
+        try {
+          const val = String(storage.getItem(AUTH_TOKEN_KEY) || '').trim();
+          if (val) return val;
+        } catch (e) {}
+      }
+      return String(authMemoryToken || '').trim();
     }
 
     function getAuthAdmin() {
-      const storage = getSafeStorage();
-      if (!storage) return null;
-      try {
-        const raw = storage.getItem(AUTH_ADMIN_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
+      const storage = getAuthStorage();
+      if (storage) {
+        try {
+          const raw = storage.getItem(AUTH_ADMIN_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+      }
+      return authMemoryAdmin;
     }
 
     function setAuthSession(token, admin) {
-      const storage = getSafeStorage();
-      if (!storage) return;
-      try {
-        storage.setItem(AUTH_TOKEN_KEY, String(token || ''));
-        storage.setItem(AUTH_ADMIN_KEY, JSON.stringify(admin || null));
-      } catch (e) {}
+      authMemoryToken = String(token || '').trim();
+      authMemoryAdmin = admin || null;
+      const storage = getAuthStorage();
+      if (storage) {
+        try {
+          storage.setItem(AUTH_TOKEN_KEY, authMemoryToken);
+          storage.setItem(AUTH_ADMIN_KEY, JSON.stringify(authMemoryAdmin));
+        } catch (e) {}
+      }
       renderAuthHeader();
     }
 
     function clearAuthSession() {
-      const storage = getSafeStorage();
-      if (!storage) return;
-      try {
-        storage.removeItem(AUTH_TOKEN_KEY);
-        storage.removeItem(AUTH_ADMIN_KEY);
-      } catch (e) {}
+      authMemoryToken = '';
+      authMemoryAdmin = null;
+      const storage = getAuthStorage();
+      if (storage) {
+        try {
+          storage.removeItem(AUTH_TOKEN_KEY);
+          storage.removeItem(AUTH_ADMIN_KEY);
+        } catch (e) {}
+      }
+      // 예전 v2 localStorage 잔존 토큰도 함께 정리
+      const ls = getSafeStorage();
+      if (ls) {
+        try {
+          ls.removeItem('jeju_daekwang_parish1_auth_token_v2');
+          ls.removeItem('jeju_daekwang_parish1_auth_admin_v2');
+        } catch (e) {}
+      }
       renderAuthHeader();
     }
 
@@ -4511,7 +4544,7 @@
       const nameEl = document.getElementById('adminUserName');
       const pwBtn = document.getElementById('pwChangeBtn');
       const logoutBtn = document.getElementById('logoutBtn');
-      const show = IS_GAS && !IS_NATIVE_GAS && hasToken && Boolean(admin);
+      const show = IS_GAS && hasToken && Boolean(admin);
       if (chip) chip.classList.toggle('hidden', !show);
       if (nameEl && admin) nameEl.textContent = admin.label || '관리자';
       if (pwBtn) pwBtn.classList.toggle('hidden', !show);
@@ -4545,6 +4578,7 @@
     }
 
     function openLoginModal(msg) {
+      showLoading(false);
       const modal = document.getElementById('loginModal');
       const errEl = document.getElementById('loginErrorMsg');
       const input = document.getElementById('loginPasswordInput');
@@ -4559,7 +4593,36 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    async function onAdminLoginSubmit() {
+    function verifyServerSession(tok) {
+      return new Promise(function (resolve) {
+        if (!tok) { resolve({ ok: false }); return; }
+        getGasRunner()
+          .withSuccessHandler(function (res) { resolve(res || { ok: false }); })
+          .withFailureHandler(function () { resolve({ ok: false }); })
+          .verifySession(tok);
+      });
+    }
+
+    async function startAuthGate() {
+      renderAuthHeader();
+      const tok = getAuthToken();
+      if (!tok) {
+        clearAuthSession();
+        openLoginModal('');
+        return;
+      }
+      const res = await verifyServerSession(tok);
+      if (res && res.ok && res.admin) {
+        setAuthSession(tok, res.admin);
+        closeLoginModal();
+        loadInitialDataFromServer();
+      } else {
+        clearAuthSession();
+        openLoginModal('세션이 만료되었거나 로그인이 필요합니다.');
+      }
+    }
+
+    function onAdminLoginSubmit() {
       const input = document.getElementById('loginPasswordInput');
       const errEl = document.getElementById('loginErrorMsg');
       const btn = document.getElementById('loginSubmitBtn');
@@ -4570,29 +4633,35 @@
       }
       if (btn) btn.disabled = true;
       if (errEl) errEl.textContent = '';
-      try {
-        const res = await callGasHttpApi('loginAdmin', [pw]);
-        if (!res || !res.ok) {
-          if (errEl) errEl.textContent = (res && res.message) || '비밀번호가 올바르지 않습니다.';
-          return;
-        }
-        setAuthSession(res.token, res.admin);
-        closeLoginModal();
-        showToast(res.message || '로그인되었습니다.', 'success');
-        loadInitialDataFromServer();
-      } catch (err) {
-        if (errEl) errEl.textContent = (err && err.message) || '로그인 중 오류가 발생했습니다.';
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok || !res.token) {
+            if (errEl) errEl.textContent = (res && res.message) || '비밀번호가 올바르지 않습니다.';
+            return;
+          }
+          setAuthSession(res.token, res.admin);
+          closeLoginModal();
+          showToast(res.message || '로그인되었습니다.', 'success');
+          loadInitialDataFromServer();
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '로그인 중 오류가 발생했습니다.';
+        })
+        .loginAdmin(pw);
     }
 
-    async function onAdminLogout() {
+    function onAdminLogout() {
       const tok = getAuthToken();
       clearAuthSession();
-      try {
-        if (tok && IS_GAS && !IS_NATIVE_GAS) await callGasHttpApi('logoutAdmin', [tok]);
-      } catch (e) {}
+      if (tok && IS_GAS) {
+        getGasRunner()
+          .withSuccessHandler(function () {})
+          .withFailureHandler(function () {})
+          .logoutAdmin(tok);
+      }
       showToast('로그아웃되었습니다.');
       openLoginModal('');
     }
@@ -4616,7 +4685,7 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    async function onSubmitChangePassword() {
+    function onSubmitChangePassword() {
       const cur = String((document.getElementById('curPasswordInput') || {}).value || '');
       const nxt = String((document.getElementById('newPasswordInput') || {}).value || '');
       const cfm = String((document.getElementById('newPasswordConfirmInput') || {}).value || '');
@@ -4636,28 +4705,23 @@
       }
       if (btn) btn.disabled = true;
       if (errEl) errEl.textContent = '';
-      try {
-        const res = await callGasHttpApi('changeAdminPassword', [cur, nxt]);
-        if (!res || !res.ok) {
-          if (errEl) errEl.textContent = (res && res.message) || '비밀번호 변경에 실패했습니다.';
-          return;
-        }
-        closePwChangeModal();
-        showToast(res.message || '비밀번호를 변경했습니다.', 'success');
-      } catch (err) {
-        if (errEl) errEl.textContent = (err && err.message) || '비밀번호 변경 중 오류가 발생했습니다.';
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+      const tok = getAuthToken();
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            if (errEl) errEl.textContent = (res && res.message) || '비밀번호 변경에 실패했습니다.';
+            return;
+          }
+          closePwChangeModal();
+          showToast(res.message || '비밀번호를 변경했습니다.', 'success');
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '비밀번호 변경 중 오류가 발생했습니다.';
+        })
+        .changeAdminPassword(tok, cur, nxt);
     }
-
-    // 초기화 직후 세션 확인 (외부 정적 호스팅 모드일 때)
-    document.addEventListener('DOMContentLoaded', function () {
-      renderAuthHeader();
-      if (IS_GAS && !IS_NATIVE_GAS && !getAuthToken()) {
-        openLoginModal('');
-      }
-    });
 
   </script>
 </body>
