@@ -1745,11 +1745,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -3483,6 +3478,12 @@
         if (btn) btn.disabled = false;
         if (errEl) { errEl.textContent = '오류: ' + (err && err.message ? err.message : err); errEl.classList.remove('hidden'); }
       });
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
     }
   </script>
 </body>

@@ -1792,11 +1792,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -3953,6 +3948,12 @@
         showLoading(false);
         showToast('드라이브 백업 실패: ' + (err && err.message ? err.message : err), 'error');
       }
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
     }
   </script>
 </body>

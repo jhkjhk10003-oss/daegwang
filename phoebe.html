@@ -2385,11 +2385,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -5156,6 +5151,12 @@
       });
     })();
 
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
+    }
   </script>
 </body>
 </html>

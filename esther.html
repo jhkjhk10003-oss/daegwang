@@ -2347,11 +2347,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -4713,7 +4708,6 @@
     function updateAuthHeaderUI() {
       const chip = document.getElementById('authAdminChip');
       const unitBtn = document.getElementById('unitSettingsBtn');
-      if (unitBtn) unitBtn.classList.toggle('hidden', !loggedIn);
       const pwBtn = document.getElementById('pwChangeBtn');
       const outBtn = document.getElementById('logoutBtn');
       const loggedIn = Boolean(IS_GAS && state.pin && state.adminId);
@@ -4721,6 +4715,7 @@
         chip.textContent = loggedIn ? (state.adminLabel || state.adminId) : '';
         chip.classList.toggle('hidden', !loggedIn);
       }
+      if (unitBtn) unitBtn.classList.toggle('hidden', !loggedIn);
       if (pwBtn) pwBtn.classList.toggle('hidden', !loggedIn);
       if (outBtn) outBtn.classList.toggle('hidden', !loggedIn);
     }
@@ -5096,6 +5091,12 @@
       }
     }
 
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
+    }
   </script>
 </body>
 </html>

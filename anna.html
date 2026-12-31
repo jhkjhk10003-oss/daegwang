@@ -2284,11 +2284,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -5038,6 +5033,12 @@
       toastTimer = setTimeout(function () {
         el.classList.remove('show');
       }, 2800);
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
     }
   </script>
 </body>

@@ -2361,11 +2361,6 @@
       }
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', safeInitApp);
-    } else {
-      safeInitApp();
-    }
 
     function initApp() {
       const main = document.querySelector('main.container');
@@ -5037,6 +5032,12 @@
           if (errEl) errEl.textContent = (err && err.message) || '요청에 실패했습니다.';
         })
         .updateUnitSettings(unitName, unitKind);
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', safeInitApp);
+    } else {
+      safeInitApp();
     }
   </script>
 </body>
