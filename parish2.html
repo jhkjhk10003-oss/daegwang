@@ -1119,6 +1119,7 @@
     #loadingOverlay { z-index: 75; }
     #loginModal { z-index: 80; }
     #pwChangeModal { z-index: 110; }
+    #unitModal { z-index: 115; }
     #apiModal { z-index: 120; }
     #toast { z-index: 150; }
 
@@ -1335,7 +1336,7 @@
       <div style="min-width:0;">
         <div class="church-label">제주대광교회<span id="headerAdminChip" class="header-admin-chip hidden"></span></div>
         <div class="header-title-row">
-          <h1 class="app-title">2교구 회의록</h1>
+          <h1 class="app-title" id="appTitleText">2교구 회의록</h1>
           <span id="connBadge" class="conn-pill hidden">연결 확인 중…</span>
         </div>
       </div>
@@ -1343,6 +1344,7 @@
         <button type="button" id="apiConfigBtn" class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 서버</button>
         <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
+        <button type="button" id="unitSettingsBtn" class="btn btn-ghost btn-sm" onclick="openUnitModal()">✏️ 이름·단위</button>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm" onclick="openPwChangeModal()">🔑 비밀번호 변경</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm" onclick="onLogout()">로그아웃</button>
       </div>
@@ -1353,6 +1355,7 @@
           <button type="button" class="mobile-menu-item" onclick="closeMobileMenu(); openApiModal();">⚙️ 서버</button>
           <button type="button" class="mobile-menu-item" onclick="closeMobileMenu(); openMemberModal();">👥 회원 관리</button>
           <button type="button" class="mobile-menu-item" onclick="closeMobileMenu(); prepareAndPrint();">🖨️ 인쇄/PDF</button>
+          <button type="button" class="mobile-menu-item" onclick="closeMobileMenu(); openUnitModal();">✏️ 이름·단위 설정</button>
           <button type="button" class="mobile-menu-item" onclick="closeMobileMenu(); openPwChangeModal();">🔑 비밀번호 변경</button>
           <button type="button" class="mobile-menu-item danger" onclick="closeMobileMenu(); onLogout();">🚪 로그아웃</button>
         </div>
@@ -1412,7 +1415,7 @@
           <input type="text" id="authorInput" placeholder="작성자 성명" />
         </div>
         <div>
-          <label class="field-label" for="leaderApprovalInput">교구장 (결재)</label>
+          <label class="field-label" for="leaderApprovalInput" id="leaderApprovalLabel">교구장 (결재)</label>
           <input type="text" id="leaderApprovalInput" placeholder="예: 홍길동" value="" />
         </div>
       </div>
@@ -1463,11 +1466,11 @@
     <section class="card">
       <h2 class="card-title">회의 내용</h2>
       <div style="margin-bottom: 14px;">
-        <label class="field-label" for="activityText">1. 교구 활동</label>
+        <label class="field-label" for="activityText" id="activityLabelEl">1. 교구 활동</label>
         <textarea id="activityText" rows="6" placeholder="예: 1) 이번 달 교구 활동 계획 나눔.&#10;2) ..."></textarea>
         <div class="ai-box" id="aiBox-activity">
           <div class="ai-box-head">
-            <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. 교구 활동)</span>
+            <span class="ai-box-title" id="aiBoxTitleActivity">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. 교구 활동)</span>
             <span class="ai-key-hint hidden" id="aiKeyHint-activity">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
           <div class="mr-box" id="mrBox-activity">
@@ -1741,6 +1744,36 @@
     </div>
   </div>
 
+  <!-- 조직 이름·단위 설정 모달 (z-index: 115) -->
+  <div id="unitModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:400px;" role="dialog" aria-modal="true" aria-labelledby="unitModalTitle">
+      <div class="modal-head">
+        <h3 id="unitModalTitle" class="modal-title">✏️ 조직 이름·단위 설정</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeUnitModal()">닫기</button>
+      </div>
+      <p class="member-summary" style="margin-bottom:10px;">변경된 이름과 단위는 헤더, 로그인 창, 활동 항목, 결재란, 인쇄 양식에 즉시 반영되며, 과거 회의록은 저장 당시 이름으로 보존됩니다.</p>
+      <form onsubmit="onSaveUnitSettings(event)">
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="unitNameInput">조직 이름 (예: 2교구, 에스더회, 2구역)</label>
+          <input type="text" id="unitNameInput" maxlength="30" placeholder="예: 2교구" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="unitKindSelect">조직 단위</label>
+          <select id="unitKindSelect">
+            <option value="부서">부서 (부서 활동 · 부서장)</option>
+            <option value="교구">교구 (교구 활동 · 교구장)</option>
+            <option value="구역">구역 (구역 활동 · 구역장)</option>
+          </select>
+        </div>
+        <p id="unitErrorMsg" class="auth-err-msg"></p>
+        <div class="modal-actions" style="margin-top:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeUnitModal()">취소</button>
+          <button type="submit" id="unitSaveBtn" class="btn btn-primary">저장 및 반영</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="apiModal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
       <div class="modal-head">
@@ -1822,7 +1855,7 @@
 
   <!-- 인쇄 전용 뷰 (A4 원본 HWP 양식 재현) -->
   <div id="printView">
-    <h1 class="print-title">2교구 회의록</h1>
+    <h1 class="print-title" id="printTitleText">2교구 회의록</h1>
     <table class="print-table">
       <colgroup>
         <col style="width: 13%;" />
@@ -1840,7 +1873,7 @@
           <td colspan="4" rowspan="2" class="center" style="font-size:15px;font-weight:700;" id="pTitle"></td>
           <th rowspan="2">결<br />재</th>
           <th>작성자</th>
-          <th>교구장</th>
+          <th id="pLeaderApprovalTh">교구장</th>
         </tr>
         <tr>
           <td class="center" style="height:38px;" id="pAuthor"></td>
@@ -2109,9 +2142,9 @@
     const DEMO_SAMPLE_MEETING = null;
 
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
-    const GAS_API_URL_KEY = 'jeju_daekwang_parish2_gas_api_url_v3';
+    const GAS_API_URL_KEY = 'jeju_daekwang_parish2_gas_api_url_v4';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyIflJOAlWgpt62agiMYeFxCFN3X9LCsD1Lh3adS6edKJwMj6S-8Pv6ANUuKfc3cqN9/exec';
-    const EXPECTED_API_VERSION = '2026-12-31-parish2-v2-auth2';
+    const EXPECTED_API_VERSION = '2026-12-31-parish2-v4-unit';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
@@ -2411,6 +2444,7 @@
           state.meetings = res.meetings || [];
           state.aiConfigured = Boolean(res.aiConfigured);
           state.aiModel = res.aiModel || 'gemini-3.5-flash-lite';
+          if (res.unitName && res.unitKind) { state.currentUnitMeta = buildUnitMeta(res); applyUnitMeta(state.currentUnitMeta); }
           updateAiHints();
           hideAppError();
           afterCloudDataLoaded(res);
@@ -3011,6 +3045,9 @@
     function applyMeetingToForm(data) {
       state.currentId = data.id || '';
       state.savedAt = data.savedAt || '';
+      if (data.unitMeta && data.unitMeta.unitName && data.unitMeta.unitKind) {
+        applyUnitMeta(buildUnitMeta(data.unitMeta));
+      }
       document.getElementById('meetingTitle').value = data.title || '';
       document.getElementById('meetingDateTime').value = data.dateTime || '';
       document.getElementById('meetingLocation').value = data.location || '';
@@ -3072,6 +3109,7 @@
     function startBlankForm(silent) {
       state.currentId = '';
       state.savedAt = '';
+      if (state.currentUnitMeta) applyUnitMeta(state.currentUnitMeta);
       state.checkedSet = new Set();
       document.getElementById('meetingSelect').value = '';
       document.getElementById('meetingTitle').value = '';
@@ -3351,7 +3389,7 @@
       const absent = Math.max(0, total - present);
 
       document.getElementById('pTitle').textContent =
-        document.getElementById('meetingTitle').value.trim() || DEFAULT_TITLE;
+        document.getElementById('meetingTitle').value.trim() || activeUnitMeta.defaultTitle;
       document.getElementById('pAuthor').textContent =
         document.getElementById('authorInput').value.trim();
       document.getElementById('pLeaderApproval').textContent =
@@ -3372,7 +3410,7 @@
       const activity = document.getElementById('activityText').value.trim();
       const discussion = document.getElementById('discussionText').value.trim();
       const content =
-        '1. ' + ACTIVITY_LABEL + '\n' +
+        '1. ' + activeUnitMeta.activityLabel + '\n' +
         (activity ? activity.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '') +
         '\n\n2. 논의 사항\n' +
         (discussion ? discussion.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '');
@@ -3984,6 +4022,7 @@
         const rawText = await res.text();
         const parsed = parsePingResponse(res.status, rawText, EXPECTED_API_VERSION);
         setConnBadge(parsed.kind, parsed.badge);
+        if (parsed.kind === 'ok' && parsed.info && parsed.info.unitName && parsed.info.unitKind) { state.currentUnitMeta = buildUnitMeta(parsed.info); applyUnitMeta(state.currentUnitMeta); }
         if (parsed.kind !== 'ok' && parsed.message) {
           showAppError(parsed.message);
         }
@@ -4892,6 +4931,112 @@
           if (errEl) errEl.textContent = (err && err.message) || '비밀번호 변경 요청에 실패했습니다.';
         })
         .changePassword(cur, next);
+    }
+
+    /* ==================== v4-unit 동적 조직 이름·단위 반영 ==================== */
+    function getUnitPresetClient(unitKind) {
+      const k = String(unitKind || '').trim();
+      if (k === '부서') return { unitKind: '부서', activityLabel: '부서 활동', leaderLabel: '부서장 (결재)', leaderShort: '부서장', defaultTitle: '정기 부서 월례회' };
+      if (k === '구역') return { unitKind: '구역', activityLabel: '구역 활동', leaderLabel: '구역장 (결재)', leaderShort: '구역장', defaultTitle: '정기 구역 예배' };
+      return { unitKind: '교구', activityLabel: '교구 활동', leaderLabel: '교구장 (결재)', leaderShort: '교구장', defaultTitle: '정기 교구 월례회' };
+    }
+
+    function buildUnitMeta(src) {
+      const preset = getUnitPresetClient((src && src.unitKind) || KIND_WORD);
+      const unitName = String((src && src.unitName) || '2교구').trim() || '2교구';
+      return {
+        unitName: unitName,
+        unitKind: preset.unitKind,
+        docTitle: String((src && src.docTitle) || (unitName + ' 회의록')),
+        activityLabel: String((src && src.activityLabel) || preset.activityLabel),
+        leaderLabel: String((src && src.leaderLabel) || preset.leaderLabel),
+        leaderShort: String((src && src.leaderShort) || preset.leaderShort),
+        defaultTitle: String((src && src.defaultTitle) || preset.defaultTitle)
+      };
+    }
+
+    let activeUnitMeta = buildUnitMeta({ unitName: '2교구', unitKind: '교구' });
+    state.currentUnitMeta = activeUnitMeta;
+
+    function applyUnitMeta(meta) {
+      if (!meta) return;
+      activeUnitMeta = buildUnitMeta(meta);
+      try { document.title = '제주대광교회 ' + activeUnitMeta.docTitle; } catch (e) {}
+      const appTitle = document.getElementById('appTitleText');
+      if (appTitle) appTitle.textContent = activeUnitMeta.docTitle;
+      const printTitle = document.getElementById('printTitleText');
+      if (printTitle) printTitle.textContent = activeUnitMeta.docTitle;
+      const loginTitle = document.getElementById('loginModalTitle');
+      if (loginTitle) loginTitle.textContent = '🔐 ' + activeUnitMeta.docTitle + ' 관리자 로그인';
+      const actLabel = document.getElementById('activityLabelEl');
+      if (actLabel) actLabel.textContent = '1. ' + activeUnitMeta.activityLabel;
+      const aiTitle = document.getElementById('aiBoxTitleActivity');
+      if (aiTitle) aiTitle.textContent = '🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. ' + activeUnitMeta.activityLabel + ')';
+      const leaderLabel = document.getElementById('leaderApprovalLabel');
+      if (leaderLabel) leaderLabel.textContent = activeUnitMeta.leaderLabel;
+      const pLeaderTh = document.getElementById('pLeaderApprovalTh');
+      if (pLeaderTh) pLeaderTh.textContent = activeUnitMeta.leaderShort;
+      const titleInput = document.getElementById('meetingTitle');
+      if (titleInput) titleInput.placeholder = '예: ' + activeUnitMeta.defaultTitle;
+    }
+
+    function openUnitModal() {
+      if (IS_GAS && !getSessionToken() && !IS_NATIVE_GAS) {
+        openLoginModal('먼저 로그인해 주세요.');
+        return;
+      }
+      const cur = state.currentUnitMeta || activeUnitMeta;
+      const nameInput = document.getElementById('unitNameInput');
+      const kindSel = document.getElementById('unitKindSelect');
+      const errEl = document.getElementById('unitErrorMsg');
+      if (nameInput) nameInput.value = cur.unitName;
+      if (kindSel) kindSel.value = cur.unitKind;
+      if (errEl) errEl.textContent = '';
+      const modal = document.getElementById('unitModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeUnitModal() {
+      const modal = document.getElementById('unitModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onSaveUnitSettings(ev) {
+      if (ev) ev.preventDefault();
+      const unitName = String(document.getElementById('unitNameInput').value || '').trim();
+      const unitKind = String(document.getElementById('unitKindSelect').value || '교구').trim();
+      const errEl = document.getElementById('unitErrorMsg');
+      const btn = document.getElementById('unitSaveBtn');
+      if (!unitName) {
+        if (errEl) errEl.textContent = '조직 이름을 입력해 주세요.';
+        return;
+      }
+      if (!IS_GAS) {
+        state.currentUnitMeta = buildUnitMeta({ unitName: unitName, unitKind: unitKind });
+        applyUnitMeta(state.currentUnitMeta);
+        closeUnitModal();
+        showToast('데모 모드: ' + state.currentUnitMeta.docTitle + ' (' + unitKind + ')로 반영했습니다.', 'success');
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      if (btn) btn.disabled = true;
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            if (errEl) errEl.textContent = (res && res.message) || '변경에 실패했습니다.';
+            return;
+          }
+          state.currentUnitMeta = buildUnitMeta(res);
+          applyUnitMeta(state.currentUnitMeta);
+          closeUnitModal();
+          showToast(res.message || '조직 이름·단위가 변경되었습니다.', 'success');
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '요청에 실패했습니다.';
+        })
+        .updateUnitSettings(unitName, unitKind);
     }
   </script>
 </body>
