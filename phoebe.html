@@ -977,6 +977,7 @@
     /* 서버 연결 설정 모달 */
     #apiModal { z-index: 120; }
     #passwordModal { z-index: 110; }
+    #unitSettingsModal { z-index: 115; }
     .api-status-msg {
       margin-top: 8px;
       font-size: 12.5px;
@@ -1506,6 +1507,7 @@
       <div id="headerActionsMenu" class="header-actions">
         <span id="authAdminChip" class="auth-chip hidden"></span>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
+        <button type="button" id="unitSettingsBtn" class="btn btn-ghost btn-sm hidden" onclick="openUnitSettingsModal()">✏️ 이름·단위 설정</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
         <button type="button" id="apiConfigBtn" class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 서버</button>
         <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
@@ -1911,6 +1913,34 @@
     </div>
   </div>
 
+
+  <!-- 조직 이름·단위 설정 모달 (v4-unit, z-index: 115) -->
+  <div id="unitSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="unitSettingsModalTitle">
+      <div class="modal-head">
+        <h3 id="unitSettingsModalTitle" class="modal-title">✏️ 조직 이름·단위 설정</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeUnitSettingsModal()">닫기</button>
+      </div>
+      <p class="helper-text" style="margin:0 0 12px;">현재 이름과 단위(부서/교구/구역)를 바꾸면 화면 제목과 새 회의록 기본 양식이 즉시 변경됩니다. 과거에 저장한 회의록은 저장 당시 이름으로 보존됩니다.</p>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="unitNameInput">조직 이름</label>
+        <input type="text" id="unitNameInput" maxlength="30" placeholder="예: 뵈뵈회, 1교구, 3구역" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="unitKindSelect">조직 단위</label>
+        <select id="unitKindSelect">
+          <option value="부서">부서 (부서장 · 부서 활동)</option>
+          <option value="교구">교구 (교구장 · 교구 활동)</option>
+          <option value="구역">구역 (구역장 · 구역 활동)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeUnitSettingsModal()">취소</button>
+        <button type="button" id="saveUnitSettingsBtn" class="btn btn-primary" onclick="onSaveUnitSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 메시지 -->
   <div id="toast" class="toast"></div>
 
@@ -2138,9 +2168,9 @@
     const DEMO_SAMPLE_MEETING = null;
 
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
-    const GAS_API_URL_KEY = 'jeju_daekwang_phoebe_gas_api_url_v2';
+    const GAS_API_URL_KEY = 'jeju_daekwang_phoebe_gas_api_url_v4';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzqDX1Sq-hNoY6_BDjMxTWl0NMho_tlIc_ayKFKHPygWbBTd_RTEWNM07AH-fh5IR3r/exec';
-    const EXPECTED_API_VERSION = '2026-12-30-phoebe-v2-auth2';
+    const EXPECTED_API_VERSION = '2026-12-31-phoebe-v4-unit';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
@@ -3986,9 +4016,7 @@
       const info = (data && data.result && typeof data.result === 'object') ? data.result : (data || {});
       const serverVer = String(info.version || data.version || '').trim();
       const verOk = Boolean(serverVer) && (
-        !expectedVersion ||
-        serverVer === expectedVersion ||
-        serverVer.indexOf('2026-12-30-phoebe-') === 0
+        serverVer === (expectedVersion || '2026-12-31-phoebe-v4-unit')
       );
       if (!verOk) {
         return {
@@ -4967,6 +4995,164 @@
       });
       window.addEventListener('resize', function () {
         if (window.innerWidth > 640) closeMobileMenu();
+      });
+    })();
+
+  
+    /* ==================== v4-unit: 조직 이름·단위 동적 반영 ==================== */
+    let currentUnitSettings = {
+      unitName: '뵈뵈회',
+      unitKind: '부서',
+      docTitle: '뵈뵈회 회의록',
+      activityLabel: '부서 활동',
+      leaderLabel: '부서장',
+      defaultTitle: '정기 부서 회의'
+    };
+
+    function deriveClientUnitSettings(rawName, rawKind) {
+      const name = String(rawName || '').trim() || '뵈뵈회';
+      const k = String(rawKind || '').trim();
+      let unitKind = '부서', activityLabel = '부서 활동', leaderLabel = '부서장', defaultTitle = '정기 부서 회의';
+      if (k === '교구') {
+        unitKind = '교구'; activityLabel = '교구 활동'; leaderLabel = '교구장'; defaultTitle = '정기 교구 회의';
+      } else if (k === '구역') {
+        unitKind = '구역'; activityLabel = '구역 활동'; leaderLabel = '구역장'; defaultTitle = '정기 구역 회의';
+      }
+      return {
+        unitName: name,
+        unitKind: unitKind,
+        docTitle: name + ' 회의록',
+        activityLabel: activityLabel,
+        leaderLabel: leaderLabel,
+        defaultTitle: defaultTitle
+      };
+    }
+
+    function applyUnitSettingsToUI(meta) {
+      if (!meta || typeof meta !== 'object') return;
+      const cfg = deriveClientUnitSettings(meta.unitName || currentUnitSettings.unitName, meta.unitKind || currentUnitSettings.unitKind);
+      document.title = '제주대광교회 ' + cfg.docTitle;
+      const appTitle = document.querySelector('.app-title');
+      if (appTitle) appTitle.textContent = cfg.docTitle;
+      const loginTitle = document.getElementById('loginTitle');
+      if (loginTitle) loginTitle.textContent = cfg.docTitle + ' 로그인';
+      const printTitle = document.querySelector('.print-title');
+      if (printTitle) printTitle.textContent = cfg.docTitle;
+
+      const actLabel = document.querySelector('label[for="activityText"]');
+      if (actLabel) actLabel.textContent = '1. ' + cfg.activityLabel;
+      const leaderLabel = document.querySelector('label[for="leaderApprovalInput"]');
+      if (leaderLabel) leaderLabel.textContent = cfg.leaderLabel + ' (결재)';
+      const titleInput = document.getElementById('meetingTitle');
+      if (titleInput) titleInput.placeholder = '예: ' + cfg.defaultTitle;
+
+      const aiActTitle = document.querySelector('#aiBox-activity .ai-box-title');
+      if (aiActTitle) aiActTitle.textContent = '🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. ' + cfg.activityLabel + ')';
+    }
+
+    function showUnitSettingsButton(show) {
+      const btn = document.getElementById('unitSettingsBtn');
+      if (btn) btn.classList.toggle('hidden', !show);
+    }
+
+    function openUnitSettingsModal() {
+      const nameInput = document.getElementById('unitNameInput');
+      const kindSelect = document.getElementById('unitKindSelect');
+      if (nameInput) nameInput.value = currentUnitSettings.unitName || '뵈뵈회';
+      if (kindSelect) kindSelect.value = currentUnitSettings.unitKind || '부서';
+      const modal = document.getElementById('unitSettingsModal');
+      if (modal) modal.classList.remove('hidden');
+      if (nameInput) setTimeout(function () { nameInput.focus(); }, 60);
+    }
+
+    function closeUnitSettingsModal() {
+      const modal = document.getElementById('unitSettingsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onSaveUnitSettings() {
+      const nameInput = document.getElementById('unitNameInput');
+      const kindSelect = document.getElementById('unitKindSelect');
+      const newName = String(nameInput ? nameInput.value : '').trim();
+      const newKind = String(kindSelect ? kindSelect.value : '부서').trim();
+      if (!newName || newName.length > 30) {
+        showToast('조직 이름은 1~30자로 입력해 주세요.', 'error');
+        return;
+      }
+      const btn = document.getElementById('saveUnitSettingsBtn');
+      if (btn) btn.disabled = true;
+
+      const done = function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          showToast((res && res.message) || '이름·단위 저장에 실패했습니다.', 'error');
+          return;
+        }
+        currentUnitSettings = deriveClientUnitSettings(res.unitName, res.unitKind);
+        applyUnitSettingsToUI(currentUnitSettings);
+        closeUnitSettingsModal();
+        showToast('조직 이름·단위를 [' + currentUnitSettings.docTitle + ']로 저장했습니다.', 'success');
+      };
+
+      if (!IS_NATIVE_GAS && !getSavedApiUrl()) {
+        done(Object.assign({ ok: true }, deriveClientUnitSettings(newName, newKind)));
+        return;
+      }
+      if (IS_NATIVE_GAS) {
+        google.script.run
+          .withSuccessHandler(done)
+          .withFailureHandler(function (err) {
+            if (btn) btn.disabled = false;
+            showToast('저장 오류: ' + (err && err.message ? err.message : err), 'error');
+          })
+          .updateUnitSettings(state.pin, newName, newKind);
+      } else {
+        callGasHttpApi('updateUnitSettings', [state.pin, newName, newKind])
+          .then(done)
+          .catch(function (err) {
+            if (btn) btn.disabled = false;
+            showToast('저장 오류: ' + (err && err.message ? err.message : err), 'error');
+          });
+      }
+    }
+
+    // Hook into afterCloudDataLoaded, applyMeetingToForm, startBlankForm, ESC close
+    (function hookUnitSettingsLifecycle() {
+      const origAfter = (typeof afterCloudDataLoaded === 'function') ? afterCloudDataLoaded : null;
+      if (origAfter) {
+        window.afterCloudDataLoaded = function (res) {
+          if (res && (res.unitName || res.unitKind)) {
+            currentUnitSettings = deriveClientUnitSettings(res.unitName, res.unitKind);
+            applyUnitSettingsToUI(currentUnitSettings);
+          }
+          showUnitSettingsButton(true);
+          return origAfter.apply(this, arguments);
+        };
+      }
+      const origApply = (typeof applyMeetingToForm === 'function') ? applyMeetingToForm : null;
+      if (origApply) {
+        window.applyMeetingToForm = function (data) {
+          const ret = origApply.apply(this, arguments);
+          if (data && data.unitMeta) {
+            applyUnitSettingsToUI(data.unitMeta);
+          } else {
+            applyUnitSettingsToUI(currentUnitSettings);
+          }
+          return ret;
+        };
+      }
+      const origBlank = (typeof startBlankForm === 'function') ? startBlankForm : null;
+      if (origBlank) {
+        window.startBlankForm = function () {
+          const ret = origBlank.apply(this, arguments);
+          applyUnitSettingsToUI(currentUnitSettings);
+          return ret;
+        };
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeUnitSettingsModal();
+        }
       });
     })();
 

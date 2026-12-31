@@ -800,6 +800,7 @@
     }
     #loginModal { z-index: 80; }
     #changePasswordModal { z-index: 110; }
+    #unitSettingsModal { z-index: 115; }
     #serverModal { z-index: 120; }
     .auth-field { margin-bottom: 10px; }
     .auth-error {
@@ -939,6 +940,7 @@
           <button type="button" id="serverSettingsBtn" class="btn btn-ghost btn-sm" onclick="openServerModal()">⚙️ 서버</button>
           <button type="button" id="memberManageBtn" class="btn btn-ghost btn-sm" onclick="openMemberModal()">👥 회원 관리</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="prepareAndPrint()">🖨️ 인쇄/PDF</button>
+          <button type="button" id="unitSettingsBtn" class="btn btn-ghost btn-sm hidden" onclick="openUnitSettingsModal()">✏️ 이름·단위 설정</button>
           <button type="button" id="changePwBtn" class="btn btn-ghost btn-sm hidden" onclick="openChangePasswordModal()">🔑 비밀번호 변경</button>
           <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogout()">로그아웃</button>
         </div>
@@ -950,6 +952,7 @@
       <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); openServerModal();">⚙️ 서버</button>
       <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); openMemberModal();">👥 회원 관리</button>
       <button type="button" class="btn btn-ghost btn-sm" onclick="closeMobileMenu(); prepareAndPrint();">🖨️ 인쇄/PDF</button>
+      <button type="button" id="mobileUnitSettingsBtn" class="btn btn-ghost btn-sm hidden" onclick="closeMobileMenu(); openUnitSettingsModal();">✏️ 이름·단위 설정</button>
       <button type="button" id="mobileChangePwBtn" class="btn btn-ghost btn-sm hidden" onclick="closeMobileMenu(); openChangePasswordModal();">🔑 비밀번호 변경</button>
       <button type="button" id="mobileLogoutBtn" class="btn btn-ghost btn-sm hidden" onclick="closeMobileMenu(); onLogout();">로그아웃</button>
     </div>
@@ -1179,6 +1182,34 @@
     </div>
   </div>
 
+  <!-- 조직 이름·단위 설정 모달 (z-index: 115) -->
+  <div id="unitSettingsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeUnitSettingsModal();" role="dialog" aria-modal="true" aria-labelledby="unitSettingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="unitSettingsTitle" class="modal-title">✏️ 이름·단위 설정</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeUnitSettingsModal()">닫기</button>
+      </div>
+      <p class="modal-message" style="margin-bottom:10px;">조직 이름과 단위를 바꾸면 새 회의록 제목·결재란·활동명이 자동으로 바뀝니다. (과거 저장 회의록 스냅샷은 그대로 보존)</p>
+      <div id="unitSettingsError" class="auth-error hidden"></div>
+      <div class="auth-field">
+        <label class="field-label" for="unitNameInput">조직 이름 (예: 4교구, 4구역, 청년부)</label>
+        <input type="text" id="unitNameInput" placeholder="예: 4교구" maxlength="30" />
+      </div>
+      <div class="auth-field">
+        <label class="field-label" for="unitKindSelect">조직 단위</label>
+        <select id="unitKindSelect">
+          <option value="부서">부서 (결재: 부장 / 활동: 부서 활동)</option>
+          <option value="교구">교구 (결재: 교구장 / 활동: 교구 활동)</option>
+          <option value="구역">구역 (결재: 구역장 / 활동: 구역 활동)</option>
+        </select>
+      </div>
+      <div class="modal-actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeUnitSettingsModal()">취소</button>
+        <button type="button" id="unitSettingsSaveBtn" class="btn btn-primary" onclick="onSaveUnitSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 서버 설정 모달 (헤더 ⚙️ 서버 클릭 시 열림) -->
   <div id="serverModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeServerModal();">
     <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
@@ -1276,7 +1307,7 @@
           <td colspan="4" rowspan="2" class="center" style="font-size:15px;font-weight:700;" id="pTitle"></td>
           <th rowspan="2">결<br />재</th>
           <th>작성자</th>
-          <th>교구장</th>
+          <th id="pLeaderLabel">교구장</th>
         </tr>
         <tr>
           <td class="center" style="height:38px;" id="pAuthor"></td>
@@ -1338,10 +1369,10 @@
     const DEMO_STORAGE_KEY = 'jeju_daekwang_minutes_parish_04_v1';
     const DEMO_ROSTER = [];
     const DEMO_SAMPLE_MEETING = null;
-    const EXPECTED_API_VERSION = '2026-12-31-parish4-v2-auth2';
-    const API_VERSION = '2026-12-31-parish4-v2-auth2';
+    const EXPECTED_API_VERSION = '2026-12-31-parish4-v4-unit';
+    const API_VERSION = '2026-12-31-parish4-v4-unit';
     const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-    const GAS_API_URL_KEY = DEMO_STORAGE_KEY + '_api_url_v3';
+    const GAS_API_URL_KEY = 'jeju_daekwang_parish4_gas_api_url_v4';
     const API_URL_STORAGE_KEY = GAS_API_URL_KEY;
     const SESSION_STORAGE_KEY = DEMO_STORAGE_KEY + '_session_v2';
     // 4교구 기본 내장 Apps Script 웹앱 주소 (/exec)
@@ -1404,7 +1435,7 @@
       if (!ok) {
         return { ok: false, status: 'error', version: '' };
       }
-      if (ver.indexOf('v2-auth2') !== -1) {
+      if (ver.indexOf('v4-unit') !== -1) {
         return { ok: true, status: 'connected', version: ver };
       }
       return { ok: false, status: 'legacy', version: ver };
@@ -1489,9 +1520,9 @@
         if (parsed.status === 'legacy') {
           isApiConnected = false;
           connectedVersion = parsed.version;
-          setConnectionBadge('legacy', '구버전', '구버전 서버 감지 (' + parsed.version + ') — v2-auth2 재배포 필요');
+          setConnectionBadge('legacy', '구버전', '구버전 서버 감지 (' + parsed.version + ') — v4-unit 재배포 필요');
           updateServerStatusLine('구버전 서버 (' + parsed.version + ') · Code.gs 재배포가 필요합니다.');
-          showToast('구버전 서버입니다 (' + parsed.version + '). v2-auth2로 새 버전을 배포해 주세요.', 'error');
+          showToast('구버전 서버입니다 (' + parsed.version + '). v4-unit으로 새 버전을 배포해 주세요.', 'error');
           return false;
         }
         if (parsed.status !== 'connected') {
@@ -1512,6 +1543,10 @@
         const saveBtn = document.getElementById('saveBtn');
         if (saveBtn) saveBtn.textContent = '💾 저장 및 인쇄용 시트 반영';
         const res = extractApiResult(data);
+        if (res && res.unitName) {
+          state.unitConfig = normalizeUnitCfg(res);
+          applyUnitConfig(state.unitConfig);
+        }
         if (res && Array.isArray(res.admins)) {
           populateLoginAdmins(res.admins);
         }
@@ -1682,6 +1717,15 @@
       sessionToken: '',
       adminId: '',
       adminLabel: '',
+      unitConfig: {
+        unitName: '4교구',
+        unitKind: '교구',
+        docTitle: '4교구 회의록',
+        leaderLabel: '교구장',
+        activityLabel: '교구 활동',
+        defaultTitle: '정기 교구 월례회'
+      },
+      activeUnit: null,
       savedAt: ''
     };
 
@@ -1806,6 +1850,10 @@
     }
 
     function afterCloudDataLoaded(res) {
+      if (res && res.unitName) {
+        state.unitConfig = normalizeUnitCfg(res);
+        applyUnitConfig(state.unitConfig);
+      }
       renderMeetingDropdown();
       renderRosterUI();
       startBlankForm(true);
@@ -2409,6 +2457,11 @@
       syncPillUI();
       updateStats();
       updateDeleteButton();
+      if (data && data.unitMeta && data.unitMeta.unitName) {
+        applyUnitConfig(normalizeUnitCfg(data.unitMeta));
+      } else {
+        applyUnitConfig(state.unitConfig);
+      }
       setBadge('editing', '저장된 회의록 편집 중 (마지막 저장 ' + (data.savedAt || '-') + ')');
     }
 
@@ -2468,6 +2521,7 @@
       document.getElementById('discussionText').value = '';
       document.getElementById('remarksText').value = '';
       updateDeleteButton();
+      applyUnitConfig(state.unitConfig);
       setBadge('draft', '새 회의록 작성 중');
       syncPillUI();
       updateStats();
@@ -2732,7 +2786,7 @@
       const absent = Math.max(0, total - present);
 
       document.getElementById('pTitle').textContent =
-        document.getElementById('meetingTitle').value.trim() || DEFAULT_TITLE;
+        document.getElementById('meetingTitle').value.trim() || getActiveUnit().defaultTitle;
       document.getElementById('pAuthor').textContent =
         document.getElementById('authorInput').value.trim();
       document.getElementById('pLeaderApproval').textContent =
@@ -2753,7 +2807,7 @@
       const activity = document.getElementById('activityText').value.trim();
       const discussion = document.getElementById('discussionText').value.trim();
       const content =
-        '1. ' + ACTIVITY_LABEL + '\n' +
+        '1. ' + getActiveUnit().activityLabel + '\n' +
         (activity ? activity.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '') +
         '\n\n2. 논의 사항\n' +
         (discussion ? discussion.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '');
@@ -3130,6 +3184,8 @@
       const pill = document.getElementById('headerAdminPill');
       const mInfo = document.getElementById('mobileAdminInfo');
       const chBtn = document.getElementById('changePwBtn');
+      const uBtn = document.getElementById('unitSettingsBtn');
+      const mUBtn = document.getElementById('mobileUnitSettingsBtn');
       const loBtn = document.getElementById('logoutBtn');
       const mChBtn = document.getElementById('mobileChangePwBtn');
       const mLoBtn = document.getElementById('mobileLogoutBtn');
@@ -3139,6 +3195,8 @@
         if (pill) { pill.textContent = txt; pill.classList.remove('hidden'); }
         if (mInfo) mInfo.textContent = txt;
         if (chBtn) chBtn.classList.remove('hidden');
+        if (uBtn) uBtn.classList.remove('hidden');
+        if (mUBtn) mUBtn.classList.remove('hidden');
         if (loBtn) loBtn.classList.remove('hidden');
         if (mChBtn) mChBtn.classList.remove('hidden');
         if (mLoBtn) mLoBtn.classList.remove('hidden');
@@ -3146,6 +3204,8 @@
         if (pill) pill.classList.add('hidden');
         if (mInfo) mInfo.textContent = '접속 상태: 미로그인';
         if (chBtn) chBtn.classList.add('hidden');
+        if (uBtn) uBtn.classList.add('hidden');
+        if (mUBtn) mUBtn.classList.add('hidden');
         if (loBtn) loBtn.classList.add('hidden');
         if (mChBtn) mChBtn.classList.add('hidden');
         if (mLoBtn) mLoBtn.classList.add('hidden');
@@ -3322,6 +3382,103 @@
         }
         closeChangePasswordModal();
         showToast(res.message || '비밀번호가 변경되었습니다.', 'success');
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        if (errEl) { errEl.textContent = '오류: ' + (err && err.message ? err.message : err); errEl.classList.remove('hidden'); }
+      });
+    }
+
+    /* ==================== 조직 이름·단위 동적 변경 (v4-unit) ==================== */
+
+    function normalizeUnitCfg(raw) {
+      const unitName = String((raw && raw.unitName) || '4교구').trim() || '4교구';
+      const rk = String((raw && raw.unitKind) || '교구').trim();
+      const unitKind = (rk === '부서' || rk === '구역' || rk === '교구') ? rk : '교구';
+      const leaderLabel = (raw && raw.leaderLabel) || (unitKind === '부서' ? '부장' : (unitKind === '구역' ? '구역장' : '교구장'));
+      return {
+        unitName: unitName,
+        unitKind: unitKind,
+        docTitle: (raw && raw.docTitle) || (unitName + ' 회의록'),
+        leaderLabel: leaderLabel,
+        activityLabel: (raw && raw.activityLabel) || (unitKind + ' 활동'),
+        defaultTitle: (raw && raw.defaultTitle) || ('정기 ' + unitKind + ' 월례회')
+      };
+    }
+
+    function getActiveUnit() {
+      return state.activeUnit || state.unitConfig || normalizeUnitCfg(null);
+    }
+
+    function applyUnitConfig(cfg) {
+      const u = normalizeUnitCfg(cfg);
+      state.activeUnit = u;
+      try { document.title = '제주대광교회 ' + u.docTitle; } catch (e) {}
+      const appTitle = document.querySelector('.app-title');
+      if (appTitle) appTitle.textContent = u.docTitle;
+      const pTitle = document.querySelector('.print-title');
+      if (pTitle) pTitle.textContent = u.docTitle;
+      const pLeader = document.getElementById('pLeaderLabel');
+      if (pLeader) pLeader.textContent = u.leaderLabel;
+      const leaderLbl = document.querySelector('label[for="leaderApprovalInput"]');
+      if (leaderLbl) leaderLbl.textContent = u.leaderLabel + ' (결재)';
+      const actLbl = document.querySelector('label[for="activityText"]');
+      if (actLbl) actLbl.textContent = '1. ' + u.activityLabel;
+      const titleInput = document.getElementById('meetingTitle');
+      if (titleInput) titleInput.placeholder = '예: 9월 ' + u.defaultTitle;
+    }
+
+    function openUnitSettingsModal() {
+      const modal = document.getElementById('unitSettingsModal');
+      const errEl = document.getElementById('unitSettingsError');
+      if (errEl) errEl.classList.add('hidden');
+      const cur = state.unitConfig || normalizeUnitCfg(null);
+      const nameInput = document.getElementById('unitNameInput');
+      const kindSelect = document.getElementById('unitKindSelect');
+      if (nameInput) nameInput.value = cur.unitName;
+      if (kindSelect) kindSelect.value = cur.unitKind;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeUnitSettingsModal() {
+      const modal = document.getElementById('unitSettingsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onSaveUnitSettings() {
+      const nameInput = document.getElementById('unitNameInput');
+      const kindSelect = document.getElementById('unitKindSelect');
+      const errEl = document.getElementById('unitSettingsError');
+      const unitName = nameInput ? nameInput.value.trim() : '';
+      const unitKind = kindSelect ? kindSelect.value.trim() : '교구';
+      if (!unitName) {
+        if (errEl) { errEl.textContent = '조직 이름을 입력해 주세요.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!isLiveServerMode()) {
+        if (errEl) { errEl.textContent = '서버 연결 및 로그인 후 변경할 수 있습니다.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      const btn = document.getElementById('unitSettingsSaveBtn');
+      if (btn) btn.disabled = true;
+      if (errEl) errEl.classList.add('hidden');
+
+      callServer('updateUnitSettings', { token: state.sessionToken, unitName: unitName, unitKind: unitKind }, function (runner) {
+        runner.updateUnitSettings(state.sessionToken, unitName, unitKind);
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          if (errEl) { errEl.textContent = (res && res.message) || '설정 저장 실패'; errEl.classList.remove('hidden'); }
+          if (res && res.error === 'AUTH_REQUIRED') {
+            closeUnitSettingsModal();
+            clearSessionState();
+            openLoginModal(res.message);
+          }
+          return;
+        }
+        state.unitConfig = normalizeUnitCfg(res);
+        applyUnitConfig(state.unitConfig);
+        closeUnitSettingsModal();
+        showToast(res.message || (state.unitConfig.docTitle + ' 설정으로 변경했습니다.'), 'success');
       }).catch(function (err) {
         if (btn) btn.disabled = false;
         if (errEl) { errEl.textContent = '오류: ' + (err && err.message ? err.message : err); errEl.classList.remove('hidden'); }

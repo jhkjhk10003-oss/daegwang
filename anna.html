@@ -977,6 +977,7 @@
     /* 서버 연결 설정 모달 */
     #apiModal { z-index: 120; }
     #passwordModal { z-index: 110; }
+    #unitSettingsModal { z-index: 115; }
     .api-status-msg {
       margin-top: 8px;
       font-size: 12.5px;
@@ -1392,11 +1393,12 @@
     <div class="app-header-inner">
       <div class="app-header-brand">
         <div class="church-label">제주대광교회<span id="connBadge" class="conn-pill hidden">연결 확인 중…</span></div>
-        <h1 class="app-title">안나회 회의록</h1>
+        <h1 id="appHeaderTitle" class="app-title">안나회 회의록</h1>
       </div>
       <button type="button" id="mobileMenuToggleBtn" class="btn btn-ghost btn-sm mobile-menu-toggle" onclick="toggleMobileHeaderMenu()" aria-expanded="false" aria-controls="headerActions">☰ 메뉴</button>
       <div id="headerActions" class="header-actions">
         <span id="authAdminChip" class="auth-chip hidden"></span>
+        <button type="button" id="unitSettingsBtn" class="btn btn-ghost btn-sm hidden" onclick="openUnitSettingsModal()">✏️ 이름·단위 설정</button>
         <button type="button" id="pwChangeBtn" class="btn btn-ghost btn-sm hidden" onclick="openPasswordModal()">🔑 비밀번호 변경</button>
         <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm hidden" onclick="onLogoutClick()">로그아웃</button>
         <button type="button" id="apiConfigBtn" class="btn btn-ghost btn-sm" onclick="openApiModal()">⚙️ 서버</button>
@@ -1458,7 +1460,7 @@
           <input type="text" id="authorInput" placeholder="작성자 성명" />
         </div>
         <div>
-          <label class="field-label" for="leaderApprovalInput">부서장 (결재)</label>
+          <label id="leaderApprovalLabel" class="field-label" for="leaderApprovalInput">부서장 (결재)</label>
           <input type="text" id="leaderApprovalInput" placeholder="예: 홍길동" value="" />
         </div>
       </div>
@@ -1509,11 +1511,11 @@
     <section class="card">
       <h2 class="card-title">회의 내용</h2>
       <div style="margin-bottom: 14px;">
-        <label class="field-label" for="activityText">1. 부서 활동</label>
+        <label id="activityFieldLabel" class="field-label" for="activityText">1. 부서 활동</label>
         <textarea id="activityText" rows="6" placeholder="예: 1) 이번 달 부서 활동 계획 나눔.&#10;2) ..."></textarea>
         <div class="ai-box" id="aiBox-activity">
           <div class="ai-box-head">
-            <span class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. 부서 활동)</span>
+            <span id="aiBoxTitle-activity" class="ai-box-title">🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. 부서 활동)</span>
             <button type="button" id="srToggleBtn-activity" class="sr-toggle-btn" onclick="toggleSrBox('activity')" aria-expanded="true" aria-controls="srBox-activity">자막 접기</button>
             <span class="ai-key-hint hidden" id="aiKeyHint-activity">시트 상단 메뉴 → Gemini API 키 설정</span>
           </div>
@@ -1802,6 +1804,39 @@
     </div>
   </div>
 
+  <!-- 조직 이름·단위 설정 모달 (v4-unit, z-index: 115) -->
+  <div id="unitSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px;" role="dialog" aria-modal="true" aria-labelledby="unitSettingsTitle">
+      <div class="modal-head">
+        <h3 id="unitSettingsTitle" class="modal-title">✏️ 이름·단위 설정</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeUnitSettingsModal()">닫기</button>
+      </div>
+      <p class="modal-message" style="margin-bottom:10px;">
+        조직 이름과 단위(부서/교구/구역)를 변경하면 새 회의록과 인쇄 양식에 바로 반영되며, 과거 저장된 회의록은 당시 이름으로 보존됩니다.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label class="field-label" for="unitNameInput">조직 이름</label>
+          <input type="text" id="unitNameInput" maxlength="40" placeholder="예: 안나회" oninput="updateUnitPreview()" />
+        </div>
+        <div>
+          <label class="field-label" for="unitKindSelect">조직 단위</label>
+          <select id="unitKindSelect" onchange="updateUnitPreview()">
+            <option value="부서">부서</option>
+            <option value="교구">교구</option>
+            <option value="구역">구역</option>
+          </select>
+        </div>
+        <div id="unitPreviewBox" style="padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid var(--border); font-size:12.5px; color:var(--text); line-height:1.6;"></div>
+      </div>
+      <div id="unitSettingsError" class="login-error"></div>
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closeUnitSettingsModal()">취소</button>
+        <button type="button" id="unitSaveBtn" class="btn btn-primary" onclick="onSaveUnitSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 토스트 메시지 -->
   <div id="toast" class="toast"></div>
 
@@ -1862,7 +1897,7 @@
 
   <!-- 인쇄 전용 뷰 (A4 원본 HWP 양식 재현) -->
   <div id="printView">
-    <h1 class="print-title">안나회 회의록</h1>
+    <h1 id="printHeaderTitle" class="print-title">안나회 회의록</h1>
     <table class="print-table">
       <colgroup>
         <col style="width: 13%;" />
@@ -1880,7 +1915,7 @@
           <td colspan="4" rowspan="2" class="center" style="font-size:15px;font-weight:700;" id="pTitle"></td>
           <th rowspan="2">결<br />재</th>
           <th>작성자</th>
-          <th>부서장</th>
+          <th id="printLeaderHeader">부서장</th>
         </tr>
         <tr>
           <td class="center" style="height:38px;" id="pAuthor"></td>
@@ -2023,9 +2058,9 @@
     const DEMO_SAMPLE_MEETING = null;
 
     /* ==================== 환경 판별 · 기본 URL 자동 연결 ==================== */
-    const GAS_API_URL_KEY = 'jeju_daekwang_anna_gas_api_url_v3';
+    const GAS_API_URL_KEY = 'jeju_daekwang_anna_gas_api_url_v4';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxfI7rks1WjnNr9BU__axwjSSuGz1ZtWwIAbAd_UkRZWsOWW5adv7oi6RdpA99Iwx4n/exec';
-    const EXPECTED_API_VERSION = '2026-12-30-anna-v3-auth2';
+    const EXPECTED_API_VERSION = '2026-12-31-anna-v4-unit';
 
     function isValidGasExecUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/i.test(String(url || '').trim());
@@ -2221,7 +2256,16 @@
       aiConfigured: false,
       aiModel: 'gemini-3.5-flash-lite',
       adminId: '',
-      adminLabel: ''
+      adminLabel: '',
+      unitSettings: {
+        unitName: '안나회',
+        unitKind: '부서',
+        docTitle: '안나회 회의록',
+        activityLabel: '부서 활동',
+        leaderLabel: '부서장',
+        defaultTitle: '정기 부서 회의'
+      },
+      currentUnitMeta: null
     };
 
     let appInitialized = false;
@@ -2325,6 +2369,10 @@
           state.meetings = res.meetings || [];
           state.aiConfigured = Boolean(res.aiConfigured);
           state.aiModel = res.aiModel || 'gemini-3.5-flash-lite';
+          if (res.unitName || res.unitKind) {
+            state.unitSettings = normalizeUnitMeta(res);
+          }
+          applyUnitMetaToUI(state.currentUnitMeta || state.unitSettings);
           updateAiHints();
           hideAppError();
           afterCloudDataLoaded(res);
@@ -2926,6 +2974,8 @@
 
     function applyMeetingToForm(data) {
       state.currentId = data.id || '';
+      state.currentUnitMeta = data.unitMeta ? normalizeUnitMeta(data.unitMeta) : null;
+      applyUnitMetaToUI(state.currentUnitMeta || state.unitSettings);
       state.savedAt = data.savedAt || '';
       document.getElementById('meetingTitle').value = data.title || '';
       document.getElementById('meetingDateTime').value = data.dateTime || '';
@@ -2988,6 +3038,8 @@
     function startBlankForm(silent) {
       state.currentId = '';
       state.savedAt = '';
+      state.currentUnitMeta = null;
+      applyUnitMetaToUI(state.unitSettings);
       state.checkedSet = new Set();
       document.getElementById('meetingSelect').value = '';
       document.getElementById('meetingTitle').value = '';
@@ -3266,8 +3318,10 @@
       const extraCount = extraList.length;
       const absent = Math.max(0, total - present);
 
+      const activeMeta = state.currentUnitMeta || state.unitSettings;
+      applyUnitMetaToUI(activeMeta);
       document.getElementById('pTitle').textContent =
-        document.getElementById('meetingTitle').value.trim() || DEFAULT_TITLE;
+        document.getElementById('meetingTitle').value.trim() || activeMeta.defaultTitle || DEFAULT_TITLE;
       document.getElementById('pAuthor').textContent =
         document.getElementById('authorInput').value.trim();
       document.getElementById('pLeaderApproval').textContent =
@@ -3288,7 +3342,7 @@
       const activity = document.getElementById('activityText').value.trim();
       const discussion = document.getElementById('discussionText').value.trim();
       const content =
-        '1. ' + ACTIVITY_LABEL + '\n' +
+        '1. ' + (activeMeta.activityLabel || ACTIVITY_LABEL) + '\n' +
         (activity ? activity.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '') +
         '\n\n2. 논의 사항\n' +
         (discussion ? discussion.split('\n').map(function (l) { return '  ' + l; }).join('\n') : '');
@@ -3818,6 +3872,11 @@
         closeApiModal();
         return;
       }
+      const unitModal = document.getElementById('unitSettingsModal');
+      if (unitModal && !unitModal.classList.contains('hidden')) {
+        closeUnitSettingsModal();
+        return;
+      }
       const pwModal = document.getElementById('passwordModal');
       if (pwModal && !pwModal.classList.contains('hidden')) {
         closePasswordModal();
@@ -3873,7 +3932,7 @@
       const verOk = Boolean(serverVer) && (
         !expectedVersion ||
         serverVer === expectedVersion ||
-        serverVer === '2026-12-30-anna-v3-auth2'
+        serverVer === '2026-12-31-anna-v4-unit'
       );
       if (!verOk) {
         return {
@@ -4605,6 +4664,8 @@
         chip.textContent = loggedIn ? (state.adminLabel || state.adminId) : '';
         chip.classList.toggle('hidden', !loggedIn);
       }
+      const unitBtn = document.getElementById('unitSettingsBtn');
+      if (unitBtn) unitBtn.classList.toggle('hidden', !loggedIn);
       if (pwBtn) pwBtn.classList.toggle('hidden', !loggedIn);
       if (outBtn) outBtn.classList.toggle('hidden', !loggedIn);
     }
@@ -4849,6 +4910,116 @@
         }
       });
     })();
+
+    /* ==================== 조직 이름·단위 동적 변경 (v4-unit) ==================== */
+    function normalizeUnitMeta(src) {
+      const s = src || {};
+      const name = String(s.unitName || '').trim() || '안나회';
+      const rawKind = String(s.unitKind || '').trim();
+      const kind = (rawKind === '교구' || rawKind === '구역' || rawKind === '부서') ? rawKind : '부서';
+      return {
+        unitName: name,
+        unitKind: kind,
+        docTitle: String(s.docTitle || '').trim() || (name + ' 회의록'),
+        activityLabel: String(s.activityLabel || '').trim() || (kind + ' 활동'),
+        leaderLabel: String(s.leaderLabel || '').trim() || (kind + '장'),
+        defaultTitle: String(s.defaultTitle || '').trim() || ('정기 ' + kind + ' 회의')
+      };
+    }
+
+    function applyUnitMetaToUI(meta) {
+      const m = normalizeUnitMeta(meta);
+      try { document.title = '제주대광교회 ' + m.docTitle; } catch (e) {}
+      const hdr = document.getElementById('appHeaderTitle');
+      if (hdr) hdr.textContent = m.docTitle;
+      const pHdr = document.getElementById('printHeaderTitle');
+      if (pHdr) pHdr.textContent = m.docTitle;
+      const ldrLbl = document.getElementById('leaderApprovalLabel');
+      if (ldrLbl) ldrLbl.textContent = m.leaderLabel + ' (결재)';
+      const pLdr = document.getElementById('printLeaderHeader');
+      if (pLdr) pLdr.textContent = m.leaderLabel;
+      const actLbl = document.getElementById('activityFieldLabel');
+      if (actLbl) actLbl.textContent = '1. ' + m.activityLabel;
+      const aiTitle = document.getElementById('aiBoxTitle-activity');
+      if (aiTitle) aiTitle.textContent = '🎙️ 실시간 녹음 · 텍스트 · 파일 AI 요약 (1. ' + m.activityLabel + ')';
+      const titleInput = document.getElementById('meetingTitle');
+      if (titleInput) titleInput.placeholder = '예: 3월 ' + m.defaultTitle;
+    }
+
+    function updateUnitPreview() {
+      const nameEl = document.getElementById('unitNameInput');
+      const kindEl = document.getElementById('unitKindSelect');
+      const box = document.getElementById('unitPreviewBox');
+      if (!box) return;
+      const m = normalizeUnitMeta({
+        unitName: nameEl ? nameEl.value : '',
+        unitKind: kindEl ? kindEl.value : '부서'
+      });
+      box.textContent = '미리보기 — 제목: ' + m.docTitle + ' · 결재란: ' + m.leaderLabel + ' · 활동란: 1. ' + m.activityLabel;
+    }
+
+    function openUnitSettingsModal() {
+      if (!state.pin || !state.adminId) {
+        showLoginOverlay('먼저 로그인해 주세요.');
+        return;
+      }
+      const nameEl = document.getElementById('unitNameInput');
+      const kindEl = document.getElementById('unitKindSelect');
+      const errEl = document.getElementById('unitSettingsError');
+      if (nameEl) nameEl.value = state.unitSettings.unitName || '안나회';
+      if (kindEl) kindEl.value = state.unitSettings.unitKind || '부서';
+      if (errEl) errEl.textContent = '';
+      updateUnitPreview();
+      const modal = document.getElementById('unitSettingsModal');
+      if (modal) modal.classList.remove('hidden');
+      if (nameEl) setTimeout(function () { try { nameEl.focus(); } catch (e) {} }, 60);
+    }
+
+    function closeUnitSettingsModal() {
+      const modal = document.getElementById('unitSettingsModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onSaveUnitSettings() {
+      const nameEl = document.getElementById('unitNameInput');
+      const kindEl = document.getElementById('unitKindSelect');
+      const errEl = document.getElementById('unitSettingsError');
+      const btn = document.getElementById('unitSaveBtn');
+      const name = nameEl ? String(nameEl.value || '').trim() : '';
+      const kind = kindEl ? String(kindEl.value || '').trim() : '부서';
+      if (!name) {
+        if (errEl) errEl.textContent = '조직 이름을 입력해 주세요.';
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      if (btn) btn.disabled = true;
+      getGasRunner()
+        .withSuccessHandler(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            if (res && (res.error === 'AUTH_REQUIRED' || res.error === 'PIN_INVALID')) {
+              closeUnitSettingsModal();
+              handleAuthRequired(res.message);
+              return;
+            }
+            if (errEl) errEl.textContent = (res && res.message) || '저장에 실패했습니다.';
+            return;
+          }
+          state.unitSettings = normalizeUnitMeta(res);
+          if (!state.currentId) {
+            state.currentUnitMeta = null;
+            applyUnitMetaToUI(state.unitSettings);
+          }
+          closeUnitSettingsModal();
+          showToast(res.message || '조직 이름·단위가 저장되었습니다.', 'success');
+        })
+        .withFailureHandler(function (err) {
+          if (btn) btn.disabled = false;
+          if (errEl) errEl.textContent = (err && err.message) || '저장 중 오류가 발생했습니다.';
+        })
+        .updateUnitSettings(state.pin, name, kind);
+    }
 
     /* ==================== 공통 UI ==================== */
 
