@@ -1323,6 +1323,151 @@
         padding-bottom: calc(86px + env(safe-area-inset-bottom));
       }
     }
+  
+    /* === PC 헤더 2줄 통일 수정 (제목 세로 찌그러짐 방지 · 모바일 640px 이하 보존) === */
+    @media (min-width: 641px) {
+      .app-header-inner {
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 16px;
+      }
+      .app-header-inner > div:first-child,
+      .header-top-row,
+      .header-brand,
+      .app-header-brand,
+      .header-title-wrap,
+      .header-title-row,
+      .church-label-row {
+        flex: 0 0 auto;
+        min-width: max-content;
+      }
+      .header-title-row,
+      .church-label-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .church-label,
+      .app-title {
+        white-space: nowrap;
+        flex-shrink: 0;
+        min-width: max-content;
+      }
+      .header-actions,
+      .header-menu-wrap {
+        display: flex;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 6px 8px;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+      .header-desktop-actions,
+      .desktop-header-btns {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 6px 8px;
+        min-width: 0;
+      }
+      .header-actions .btn,
+      .header-actions .conn-pill,
+      .header-actions .conn-badge,
+      .header-actions .auth-chip,
+      .header-actions .admin-chip,
+      .header-actions .admin-pill,
+      .desktop-header-btns .btn,
+      .desktop-header-btns .header-conn-badge,
+      .header-desktop-actions .btn,
+      .header-desktop-actions .admin-pill {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+    }
+  
+    /* === 모바일(640px 이하) 깔끔한 표시·넘침 방지·safe-area·모달 스크롤 통일 === */
+    @media (max-width: 640px) {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+      .app-header,
+      .app-header-inner,
+      .container,
+      main.container,
+      .card {
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .header-title-row,
+      .church-label-row,
+      .header-top-row {
+        min-width: 0;
+        max-width: 100%;
+        align-items: center;
+      }
+      .app-title {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .church-label,
+      .conn-pill,
+      .conn-badge,
+      .header-conn-badge,
+      .mobile-menu-btn,
+      .header-menu-toggle,
+      .mobile-menu-toggle {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      input[type="text"],
+      input[type="password"],
+      input[type="url"],
+      input[type="search"],
+      input[type="number"],
+      input[type="date"],
+      input[type="time"],
+      select,
+      textarea {
+        font-size: 16px;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .bottom-bar {
+        max-width: 100%;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+      }
+      .bottom-bar-inner {
+        max-width: 100%;
+        gap: 8px;
+        box-sizing: border-box;
+      }
+      .bottom-bar .btn {
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .modal-backdrop {
+        padding: 12px;
+        box-sizing: border-box;
+      }
+      .modal-card,
+      .modal-card-wide {
+        width: 100%;
+        max-width: calc(100vw - 24px);
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        box-sizing: border-box;
+      }
+    }
   </style>
 </head>
 <body>
