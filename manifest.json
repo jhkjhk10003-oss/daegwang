@@ -3,8 +3,8 @@
   "short_name": "제주대광교회",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF7EE",
-  "theme_color": "#1B2A4A",
+  "background_color": "#0E1D3A",
+  "theme_color": "#0E1D3A",
   "icons": [
     {
       "src": "/icon-192.png",
