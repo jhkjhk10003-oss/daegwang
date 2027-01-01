@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제주대광교회 | 다음 주 주보 자료 업로드 (AI 자동입력)</title>
+  <style>
+    :root {
+      --navy: #0E1D3A;
+      --navy-deep: #091327;
+      --navy-soft: #1B315E;
+      --gold: #C9A24B;
+      --gold-bg: #FBF6EA;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #4B5563;
+      --border: #D8DFE9;
+      --ok-bg: #E7F6EC;
+      --ok-text: #0F5132;
+      --ok-border: #B7E4C7;
+      --warn-bg: #FEF3C7;
+      --warn-text: #7C2D12;
+      --warn-border: #FCD34D;
+      --err-bg: #FEE2E2;
+      --err-text: #7F1D1D;
+      --err-border: #FCA5A5;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(14, 29, 58, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* PC 2줄 헤더 */
+    .site-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 2px 12px rgba(9, 19, 39, 0.25);
+    }
+
+    .header-top {
+      background: var(--navy-deep);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .top-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .top-links a {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 12.5px;
+    }
+
+    .top-links a:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+
+    .header-main {
+      padding: 18px 0 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-title-wrap h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .status-pill.done {
+      background: #14532D;
+      border-color: #4ADE80;
+      color: #ECFDF5;
+    }
+
+    .status-pill.pending {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #F3F4F6;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D1D5DB;
+      flex-shrink: 0;
+    }
+
+    .status-pill.done .status-dot {
+      background: #4ADE80;
+    }
+
+    /* 본문 레이아웃 */
+    .container {
+      max-width: 980px;
+      margin: 22px auto 48px;
+      padding: 0 20px;
+    }
+
+    /* 입력 방식 3가지 안내 바 */
+    .mode-guide {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .mode-chip strong {
+      display: block;
+      color: var(--navy);
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    /* 탭 바 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--navy);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--navy-soft); }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(14, 29, 58, 0.08);
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .tab-badge.private {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .tab-btn.active .tab-badge.private {
+      background: #991B1B;
+      color: #FFFFFF;
+    }
+
+    /* 카드 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .card-hint {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .privacy-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--gold-bg);
+      border: 1px solid #E6CF96;
+      color: #5C4008;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* 선택 입력(직접 타이핑) 아코디언/박스 */
+    .direct-box {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      background: #F8FAFC;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .direct-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #EEF2F8;
+      user-select: none;
+    }
+
+    .direct-box summary::-webkit-details-marker { display: none; }
+
+    .direct-box-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0E1D3A;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .direct-box-body {
+      padding: 14px;
+      border-top: 1px solid #CBD5E1;
+    }
+
+    .direct-box-note {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid .field { margin-bottom: 0; }
+
+    label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .label-sub {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 15px;
+      color: var(--text);
+      background: #FFFFFF;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(14, 29, 58, 0.12);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .compact-ta {
+      min-height: 76px;
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap input { padding-right: 60px; }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: #EEF2F8;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    /* 파일 업로드 */
+    .dropzone {
+      border: 2px dashed #9EB0CC;
+      background: #F8FAFD;
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--navy);
+      background: #EEF3FA;
+    }
+
+    .dropzone strong {
+      display: block;
+      color: var(--navy);
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .file-input-hidden { display: none; }
+
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EEF2F8;
+      border: 1px solid #CBD5E1;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 100%;
+    }
+
+    .file-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+
+    .file-chip button {
+      border: 0;
+      background: transparent;
+      color: #6B7280;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .file-chip button:hover { color: #B91C1C; }
+
+    /* 버튼 */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--navy-soft); }
+
+    .btn-save {
+      background: #0F5132;
+      color: #FFFFFF;
+    }
+
+    .btn-save:hover:not(:disabled) { background: #146C43; }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-outline:hover:not(:disabled) { background: #EEF2F8; }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* 알림 */
+    .alert {
+      display: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert.show { display: block; }
+    .alert.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .alert.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .alert.err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+
+    /* 미리보기 및 수정 카드 */
+    .preview-card {
+      border: 2px solid var(--navy);
+      display: none;
+    }
+
+    .preview-card.show { display: block; }
+
+    .preview-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: #F4F6FA;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+
+    .count-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #E8EEF7;
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 6px;
+    }
+
+    .offering-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .offering-grid textarea { min-height: 82px; }
+
+    /* 로딩 바 */
+    .loading-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #EEF3FA;
+      border: 1px solid #C6D5EC;
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .loading-bar.show { display: flex; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(14, 29, 58, 0.2);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .site-footer {
+      max-width: 980px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* 모바일 (<=640px, 390px 대응) */
+    @media (max-width: 640px) {
+      .header-inner, .container, .site-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .top-bar {
+        padding: 6px 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .header-main { padding: 14px 0 16px; }
+      .header-title-wrap h1 { font-size: 20px; }
+      .status-strip { width: 100%; }
+
+      .status-pill {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      .mode-guide {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .tab-bar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .tab-btn {
+        justify-content: space-between;
+        padding: 12px 14px;
+        font-size: 14.5px;
+      }
+
+      .card { padding: 16px; }
+      .form-grid, .offering-grid { grid-template-columns: 1fr; }
+      .btn-row .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top">
+      <div class="header-inner top-bar">
+        <a class="top-brand" href="https://daegwang.vercel.app/" target="_blank" rel="noopener">
+          ⛪ 제주대광교회
+        </a>
+        <nav class="top-links" aria-label="바로가기">
+          <a href="https://daegwang.vercel.app/" target="_blank" rel="noopener">공식 홈페이지</a>
+          <span aria-hidden="true">|</span>
+          <span>주보자료 AI 자동입력 v1</span>
+        </nav>
+      </div>
+    </div>
+
+    <div class="header-inner header-main">
+      <div class="header-title-wrap">
+        <h1>다음 주 주보 자료 업로드</h1>
+        <p class="header-subtitle">파일 첨부만, 직접 타이핑만, 또는 둘 다 함께 올려도 AI가 한 번에 깔끔하게 정리합니다.</p>
+      </div>
+
+      <div class="status-strip" aria-live="polite">
+        <div id="badgeWorship" class="status-pill pending">
+          <span class="status-dot"></span>
+          <span id="badgeWorshipText">예배·소식: 확인 중</span>
+        </div>
+        <div id="badgeOffering" class="status-pill pending">
+          <span class="status-dot"></span>
+          <span id="badgeOfferingText">헌금자 명단: 확인 중</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="mode-guide" aria-label="입력 방법 안내">
+      <div class="mode-chip">
+        <strong>① 파일 첨부만</strong>
+        사진 · PDF · TXT · CSV만 올려도 AI가 자동 추출합니다.
+      </div>
+      <div class="mode-chip">
+        <strong>② 직접 타이핑만</strong>
+        자유 메모나 항목별 입력칸에 직접 적어도 바로 정리됩니다.
+      </div>
+      <div class="mode-chip">
+        <strong>③ 첨부 + 타이핑 병행</strong>
+        사진 올리고 추가 메모·수정만 적으면 합쳐서 정리합니다.
+      </div>
+    </div>
+
+    <div id="globalAlert" class="alert" role="alert"></div>
+    <div id="loadingBar" class="loading-bar" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="loadingText">처리 중입니다...</span>
+    </div>
+
+    <!-- 상단 2개 탭 -->
+    <div class="tab-bar" role="tablist" aria-label="담당 구분">
+      <button type="button" id="tabWorship" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelWorship">
+        <span>📋 예배 · 교회소식 담당</span>
+        <span class="tab-badge">공개 주보용</span>
+      </button>
+      <button type="button" id="tabOffering" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelOffering">
+        <span>🙏 헌금자 명단 담당</span>
+        <span class="tab-badge private">비공개 보호</span>
+      </button>
+    </div>
+
+    <!-- 탭 1: 예배 · 교회소식 담당 -->
+    <section id="panelWorship" class="panel active" role="tabpanel" aria-labelledby="tabWorship">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">예배 · 교회소식 자료 입력 / 업로드</h2>
+          <span id="worshipDateNote" style="font-size:13px;color:var(--muted);font-weight:600;"></span>
+        </div>
+        <p class="card-hint">파일을 첨부하거나 아래 칸에 직접 타이핑하세요. (둘 중 하나만 입력해도 정상 동작합니다.)</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="worshipIssueDate">다음 주 주보 발행일 <span class="label-sub">(기본: 다가오는 주일)</span></label>
+            <input type="date" id="worshipIssueDate" />
+          </div>
+          <div class="field">
+            <label for="worshipPin">담당 비밀번호</label>
+            <div class="pw-wrap">
+              <input type="password" id="worshipPin" autocomplete="current-password" placeholder="담당자 비밀번호 입력" />
+              <button type="button" class="pw-toggle" data-target="worshipPin">표시</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="worshipText">자유 입력 메모 <span class="label-sub">(선택 · 카톡 복붙 / 추가 메모)</span></label>
+          <textarea id="worshipText" placeholder="예) 2027년 1월 3일 주일예배&#10;설교: 새 일을 행하시는 하나님 (사 43:18-19) / 설교: ○○○ 목사&#10;찬송: 1장, 28장, 380장 / 대표기도: ○○○ 장로 / 봉헌: ○○○ 집사&#10;[교회소식] 신년감사예배로 드립니다. / 다음 주 정기 제직회"></textarea>
+        </div>
+
+        <!-- 항목별 직접 입력칸 (AI보다 우선 반영/보존) -->
+        <details class="direct-box" open>
+          <summary>
+            <span>✍️ 항목별 직접 타이핑 (선택 입력 · 펼침/접힘)</span>
+            <span class="direct-box-tag">AI보다 우선 반영</span>
+          </summary>
+          <div class="direct-box-body">
+            <p class="direct-box-note">여기에 직접 적은 내용은 AI가 수정·삭제하지 않고 원형 그대로 우선 보존하며, 비워둔 항목만 첨부파일/메모에서 채웁니다.</p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="dw_title">설교 제목</label>
+                <input type="text" id="dw_title" placeholder="직접 입력 (선택)" />
+              </div>
+              <div class="field">
+                <label for="dw_scripture">성경 본문</label>
+                <input type="text" id="dw_scripture" placeholder="예: 사 43:18-19" />
+              </div>
+              <div class="field">
+                <label for="dw_preacher">설교자</label>
+                <input type="text" id="dw_preacher" placeholder="예: ○○○ 목사" />
+              </div>
+              <div class="field">
+                <label for="dw_prayer">대표기도</label>
+                <input type="text" id="dw_prayer" placeholder="예: ○○○ 장로" />
+              </div>
+              <div class="field">
+                <label for="dw_offering">봉사자 / 봉헌위원</label>
+                <input type="text" id="dw_offering" placeholder="예: ○○○ 집사" />
+              </div>
+              <div class="field">
+                <label for="dw_hymns">찬송 <span class="label-sub">(줄바꿈 구분)</span></label>
+                <textarea id="dw_hymns" class="compact-ta" placeholder="예: 1장&#10;28장&#10;380장"></textarea>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px;margin-bottom:10px;">
+              <label for="dw_announcement">교회소식 <span class="label-sub">(한 줄에 하나씩)</span></label>
+              <textarea id="dw_announcement" class="compact-ta" placeholder="직접 입력할 교회소식 (선택)"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="dw_nextWeek">다음 주 예고 / 봉사자 <span class="label-sub">(한 줄에 하나씩)</span></label>
+              <textarea id="dw_nextWeek" class="compact-ta" placeholder="예: 대표기도 ○○○ 장로 / 봉헌 ○○○ 집사"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label>파일 첨부 <span class="label-sub">(선택 · JPG · PNG · WebP · PDF · TXT, 다중 선택 가능)</span></label>
+          <div class="dropzone" id="worshipDropzone" tabindex="0" role="button" aria-label="예배 및 교회소식 파일 업로드">
+            <strong>여기를 클릭하거나 파일을 끌어다 놓으세요</strong>
+            <span>사진, PDF, TXT 다중 업로드 지원 (파일당 최대 8MB)</span>
+          </div>
+          <input type="file" id="worshipFiles" class="file-input-hidden" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.txt,image/jpeg,image/png,image/webp,application/pdf,text/plain" />
+          <div id="worshipFileList" class="file-list"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnAnalyzeWorship" class="btn btn-primary">AI 분석 후 주보 초안 전송</button>
+          <button type="button" id="btnLoadWorshipDraft" class="btn btn-outline">기존 저장 초안 불러오기</button>
+        </div>
+      </div>
+
+      <!-- 예배 · 교회소식 미리보기 및 수정 카드 -->
+      <div id="worshipPreviewCard" class="card preview-card">
+        <div class="card-title-row">
+          <h2 class="card-title">AI 분석 결과 미리보기 · 수정 (예배·소식)</h2>
+          <span class="tab-badge">수정 후 최종 저장</span>
+        </div>
+        <div id="worshipPreviewMeta" class="preview-meta"></div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="w_worshipDate">예배 날짜</label>
+            <input type="date" id="w_worshipDate" />
+          </div>
+          <div class="field">
+            <label for="w_title">설교 제목</label>
+            <input type="text" id="w_title" />
+          </div>
+          <div class="field">
+            <label for="w_scripture">성경 본문</label>
+            <input type="text" id="w_scripture" />
+          </div>
+          <div class="field">
+            <label for="w_preacher">설교자</label>
+            <input type="text" id="w_preacher" />
+          </div>
+          <div class="field">
+            <label for="w_prayer">대표기도</label>
+            <input type="text" id="w_prayer" />
+          </div>
+          <div class="field">
+            <label for="w_offering">봉헌 / 봉사자</label>
+            <input type="text" id="w_offering" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="w_hymns">찬송 <span class="label-sub">(한 줄에 하나씩)</span></label>
+          <textarea id="w_hymns" class="compact-ta"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="w_worshipOrder">예배 순서 메모 <span class="label-sub">(선택, 한 줄에 하나씩)</span></label>
+          <textarea id="w_worshipOrder" class="compact-ta"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="w_announcement">교회소식 <span class="label-sub">(한 줄에 하나씩)</span></label>
+          <textarea id="w_announcement" style="min-height:110px;"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="w_nextWeek">다음 주 예고 / 봉사자 <span class="label-sub">(한 줄에 하나씩)</span></label>
+          <textarea id="w_nextWeek" class="compact-ta"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnSaveWorship" class="btn btn-save">주보관리 앱에 최종 저장</button>
+          <button type="button" id="btnReanalyzeWorship" class="btn btn-outline">재분석</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 헌금자 명단 담당 -->
+    <section id="panelOffering" class="panel" role="tabpanel" aria-labelledby="tabOffering">
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">헌금자 명단 자료 입력 / 업로드</h2>
+          <span class="tab-badge private">🔒 비공개 처리</span>
+        </div>
+
+        <div class="privacy-banner" role="note">
+          <span>🔒</span>
+          <span>
+            <strong>비공개 개인정보 보호 안내:</strong>
+            헌금자 명단은 공개 홈페이지(<code>Home.html</code>) 및 공개 주보 화면에 절대 노출되지 않으며,
+            관리자 전용 시트(<code>AI_초안</code>)의 비공개 영역에만 예배·소식 파트와 분리 저장됩니다.
+          </span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="offeringIssueDate">다음 주 주보 발행일 <span class="label-sub">(예배 담당과 동일 주일)</span></label>
+            <input type="date" id="offeringIssueDate" />
+          </div>
+          <div class="field">
+            <label for="offeringPin">담당 비밀번호 <span class="label-sub">(별도 또는 공통)</span></label>
+            <div class="pw-wrap">
+              <input type="password" id="offeringPin" autocomplete="current-password" placeholder="헌금자 담당 비밀번호 입력" />
+              <button type="button" class="pw-toggle" data-target="offeringPin">표시</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="offeringText">자유 형식 명단 붙여넣기 <span class="label-sub">(선택 · 카톡/엑셀 복붙, 금액 제외 권장)</span></label>
+          <textarea id="offeringText" placeholder="예)&#10;십일조: 홍길동, 김철수, 이영희&#10;감사: 박민수(무명) 최지훈&#10;주일: 정성우, 한지민&#10;선교: 김영수 / 건축: 오민지"></textarea>
+        </div>
+
+        <!-- 헌금 종류별 직접 입력칸 (AI보다 우선 반영/보존) -->
+        <details class="direct-box" open>
+          <summary>
+            <span>✍️ 헌금 종류별 직접 타이핑 (선택 입력 · 펼침/접힘)</span>
+            <span class="direct-box-tag">AI보다 우선 반영</span>
+          </summary>
+          <div class="direct-box-body">
+            <p class="direct-box-note">여기에 직접 적은 이름은 누락 없이 원형 그대로 보존되며, 첨부 파일/자유 메모에서 추가로 찾은 이름이 중복 없이 병합됩니다. (쉼표 또는 줄바꿈 구분)</p>
+            <div class="offering-grid">
+              <div class="field">
+                <label for="do_tithe">십일조</label>
+                <textarea id="do_tithe" class="compact-ta" placeholder="예: 홍길동, 김철수"></textarea>
+              </div>
+              <div class="field">
+                <label for="do_thanks">감사헌금</label>
+                <textarea id="do_thanks" class="compact-ta" placeholder="예: 박민수, 최지훈"></textarea>
+              </div>
+              <div class="field">
+                <label for="do_sunday">주일헌금</label>
+                <textarea id="do_sunday" class="compact-ta" placeholder="예: 정성우, 한지민"></textarea>
+              </div>
+              <div class="field">
+                <label for="do_mission">선교헌금</label>
+                <textarea id="do_mission" class="compact-ta" placeholder="예: 김영수"></textarea>
+              </div>
+              <div class="field">
+                <label for="do_building">건축 / 벽돌헌금</label>
+                <textarea id="do_building" class="compact-ta" placeholder="예: 오민지"></textarea>
+              </div>
+              <div class="field">
+                <label for="do_special">특별헌금</label>
+                <textarea id="do_special" class="compact-ta" placeholder="절기/장학/목적헌금 등"></textarea>
+              </div>
+            </div>
+            <div class="field" style="margin-top:12px;margin-bottom:0;">
+              <label for="do_other">기타헌금</label>
+              <textarea id="do_other" class="compact-ta" placeholder="기타 헌금자 이름 (선택)"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label>파일 첨부 <span class="label-sub">(선택 · 사진 JPG/PNG/WebP · PDF · CSV · TXT, 다중 선택 가능)</span></label>
+          <div class="dropzone" id="offeringDropzone" tabindex="0" role="button" aria-label="헌금자 명단 파일 업로드">
+            <strong>여기를 클릭하거나 파일을 끌어다 놓으세요</strong>
+            <span>사진, PDF, CSV, TXT 다중 업로드 지원 (파일당 최대 8MB)</span>
+          </div>
+          <input type="file" id="offeringFiles" class="file-input-hidden" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.csv,.txt,image/jpeg,image/png,image/webp,application/pdf,text/csv,text/plain" />
+          <div id="offeringFileList" class="file-list"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnAnalyzeOffering" class="btn btn-primary">AI 분석 후 헌금자 초안 전송</button>
+          <button type="button" id="btnLoadOfferingDraft" class="btn btn-outline">기존 저장 초안 불러오기</button>
+        </div>
+      </div>
+
+      <!-- 헌금자 명단 미리보기 및 수정 카드 -->
+      <div id="offeringPreviewCard" class="card preview-card">
+        <div class="card-title-row">
+          <h2 class="card-title">
+            AI 분석 결과 미리보기 · 수정 (헌금자 명단)
+            <span id="offeringTotalCount" class="count-pill">총 0명</span>
+          </h2>
+          <span class="tab-badge private">비공개 저장</span>
+        </div>
+        <div id="offeringPreviewMeta" class="preview-meta"></div>
+
+        <div class="offering-grid">
+          <div class="field">
+            <label for="o_tithe">십일조 <span id="cnt_tithe" class="count-pill">0명</span></label>
+            <textarea id="o_tithe" data-off-cat="tithe" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+          <div class="field">
+            <label for="o_thanks">감사헌금 <span id="cnt_thanks" class="count-pill">0명</span></label>
+            <textarea id="o_thanks" data-off-cat="thanks" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+          <div class="field">
+            <label for="o_sunday">주일헌금 <span id="cnt_sunday" class="count-pill">0명</span></label>
+            <textarea id="o_sunday" data-off-cat="sunday" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+          <div class="field">
+            <label for="o_mission">선교헌금 <span id="cnt_mission" class="count-pill">0명</span></label>
+            <textarea id="o_mission" data-off-cat="mission" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+          <div class="field">
+            <label for="o_building">건축 / 벽돌헌금 <span id="cnt_building" class="count-pill">0명</span></label>
+            <textarea id="o_building" data-off-cat="building" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+          <div class="field">
+            <label for="o_special">특별헌금 <span id="cnt_special" class="count-pill">0명</span></label>
+            <textarea id="o_special" data-off-cat="special" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:4px;">
+          <label for="o_other">기타헌금 <span id="cnt_other" class="count-pill">0명</span></label>
+          <textarea id="o_other" data-off-cat="other" style="min-height:74px;" placeholder="쉼표(,) 또는 줄바꿈으로 구분"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnSaveOffering" class="btn btn-save">주보관리 앱에 최종 저장</button>
+          <button type="button" id="btnReanalyzeOffering" class="btn btn-outline">재분석</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    제주대광교회 주보자료 AI 자동입력 시스템 v1.0 · 파일 첨부 / 직접 타이핑 / 병행 입력 모두 지원
+  </footer>
+
+  <script>
+    /**
+     * 설정 (배포 후 API_URL 1줄만 새 웹 앱 /exec 주소로 교체하면 바로 동작합니다)
+     */
+    const APP_CONFIG = {
+      API_URL: 'httpsscript.google.commacrossAKfycbxQnZ6WSnrIA3KDwt_0P8K_AJpXsWnKKQs8a9CSkuCfqkLM7k7eB6MwDIxDdxH3G8cUexec',
+      MAX_FILES: 10,
+      MAX_FILE_BYTES: 8 * 1024 * 1024
+    };
+
+    const OFFERING_CATS = ['tithe', 'thanks', 'sunday', 'mission', 'building', 'special', 'other'];
+
+    const state = {
+      activeTab: 'worship',
+      worshipFiles: [],
+      offeringFiles: [],
+      lastSavedFilesWorship: [],
+      lastSavedFilesOffering: []
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getUpcomingSundayKst() {
+      const now = new Date();
+      const kstNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+      const day = kstNow.getDay();
+      const addDays = day === 0 ? 0 : 7 - day;
+      kstNow.setDate(kstNow.getDate() + addDays);
+      const y = kstNow.getFullYear();
+      const m = String(kstNow.getMonth() + 1).padStart(2, '0');
+      const d = String(kstNow.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + d;
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + 'B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + 'KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + 'MB';
+    }
+
+    function showAlert(type, message) {
+      const box = $('globalAlert');
+      box.className = 'alert show ' + type;
+      box.textContent = message;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearAlert() {
+      const box = $('globalAlert');
+      box.className = 'alert';
+      box.textContent = '';
+    }
+
+    function setLoading(isLoading, text) {
+      const bar = $('loadingBar');
+      if (isLoading) {
+        $('loadingText').textContent = text || '처리 중입니다...';
+        bar.classList.add('show');
+      } else {
+        bar.classList.remove('show');
+      }
+      const btnIds = [
+        'btnAnalyzeWorship', 'btnLoadWorshipDraft', 'btnSaveWorship', 'btnReanalyzeWorship',
+        'btnAnalyzeOffering', 'btnLoadOfferingDraft', 'btnSaveOffering', 'btnReanalyzeOffering'
+      ];
+      btnIds.forEach(function (id) {
+        const el = $(id);
+        if (el) el.disabled = isLoading;
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const isWorship = tab === 'worship';
+      $('tabWorship').classList.toggle('active', isWorship);
+      $('tabWorship').setAttribute('aria-selected', isWorship ? 'true' : 'false');
+      $('tabOffering').classList.toggle('active', !isWorship);
+      $('tabOffering').setAttribute('aria-selected', !isWorship ? 'true' : 'false');
+      $('panelWorship').classList.toggle('active', isWorship);
+      $('panelOffering').classList.toggle('active', !isWorship);
+      clearAlert();
+    }
+
+    function syncIssueDates(sourceId) {
+      const val = $(sourceId).value;
+      if (!val) return;
+      $('worshipIssueDate').value = val;
+      $('offeringIssueDate').value = val;
+      $('worshipDateNote').textContent = '기준 발행일: ' + val;
+      refreshStatus(val);
+    }
+
+    function updateStatusBadge(id, textId, label, info) {
+      const pill = $(id);
+      const textEl = $(textId);
+      if (info && info.submitted) {
+        pill.className = 'status-pill done';
+        textEl.textContent = label + ': 접수 완료';
+        pill.title = '최근 저장: ' + (info.updatedAt || '');
+      } else {
+        pill.className = 'status-pill pending';
+        textEl.textContent = label + ': 미접수';
+        pill.title = '';
+      }
+    }
+
+    async function refreshStatus(issueDate) {
+      if (!issueDate) return;
+      try {
+        const url = APP_CONFIG.API_URL + '?action=status&issueDate=' + encodeURIComponent(issueDate);
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (data && data.ok) {
+          updateStatusBadge('badgeWorship', 'badgeWorshipText', '예배·소식', data.worship);
+          updateStatusBadge('badgeOffering', 'badgeOfferingText', '헌금자 명단', data.offering);
+        } else {
+          updateStatusBadge('badgeWorship', 'badgeWorshipText', '예배·소식', null);
+          updateStatusBadge('badgeOffering', 'badgeOfferingText', '헌금자 명단', null);
+        }
+      } catch (err) {
+        $('badgeWorshipText').textContent = '예배·소식: 연결 대기';
+        $('badgeOfferingText').textContent = '헌금자 명단: 연결 대기';
+      }
+    }
+
+    function addFilesToState(part, fileList) {
+      const targetKey = part === 'worship' ? 'worshipFiles' : 'offeringFiles';
+      const arr = state[targetKey];
+      const incoming = Array.from(fileList || []);
+      for (let i = 0; i < incoming.length; i++) {
+        const file = incoming[i];
+        if (arr.length >= APP_CONFIG.MAX_FILES) {
+          showAlert('warn', '파일은 최대 ' + APP_CONFIG.MAX_FILES + '개까지만 첨부할 수 있습니다.');
+          break;
+        }
+        if (file.size > APP_CONFIG.MAX_FILE_BYTES) {
+          showAlert('err', '파일 크기 제한(8MB)을 초과했습니다: ' + file.name);
+          continue;
+        }
+        const dup = arr.some(function (f) { return f.name === file.name && f.size === file.size; });
+        if (!dup) arr.push(file);
+      }
+      renderFileList(part);
+    }
+
+    function removeFileFromState(part, index) {
+      const targetKey = part === 'worship' ? 'worshipFiles' : 'offeringFiles';
+      state[targetKey].splice(index, 1);
+      renderFileList(part);
+    }
+
+    function renderFileList(part) {
+      const arr = part === 'worship' ? state.worshipFiles : state.offeringFiles;
+      const container = $(part === 'worship' ? 'worshipFileList' : 'offeringFileList');
+      if (arr.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = arr.map(function (f, idx) {
+        return (
+          '<span class="file-chip">' +
+            '<span class="file-chip-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>' +
+            '<span style="color:#64748B;font-weight:500;">(' + formatBytes(f.size) + ')</span>' +
+            '<button type="button" data-part="' + part + '" data-idx="' + idx + '" aria-label="파일 삭제">×</button>' +
+          '</span>'
+        );
+      }).join('');
+    }
+
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const result = String(reader.result || '');
+          const idx = result.indexOf('base64,');
+          resolve(idx >= 0 ? result.slice(idx + 7) : result);
+        };
+        reader.onerror = function () {
+          reject(new Error('파일 읽기 실패: ' + file.name));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(APP_CONFIG.API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('서버 응답을 JSON으로 해석하지 못했습니다. Apps Script 배포 버전과 API_URL을 확인해 주세요.');
+      }
+    }
+
+    function splitLines(text) {
+      return String(text || '')
+        .split(/\r?\n/)
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean);
+    }
+
+    function splitNames(text) {
+      const raw = String(text || '')
+        .split(/[\r\n,]+/)
+        .map(function (s) { return s.replace(/\s+/g, ' ').trim(); })
+        .filter(Boolean);
+      const seen = {};
+      const out = [];
+      for (let i = 0; i < raw.length; i++) {
+        if (seen[raw[i]]) continue;
+        seen[raw[i]] = true;
+        out.push(raw[i]);
+      }
+      return out;
+    }
+
+    function readDirectWorshipFields() {
+      return {
+        worshipDate: $('worshipIssueDate').value || '',
+        title: $('dw_title').value.trim(),
+        scripture: $('dw_scripture').value.trim(),
+        preacher: $('dw_preacher').value.trim(),
+        prayer: $('dw_prayer').value.trim(),
+        offering: $('dw_offering').value.trim(),
+        hymns: splitLines($('dw_hymns').value),
+        announcement: splitLines($('dw_announcement').value),
+        nextWeek: splitLines($('dw_nextWeek').value)
+      };
+    }
+
+    function readDirectOfferingFields() {
+      const obj = {};
+      OFFERING_CATS.forEach(function (cat) {
+        obj[cat] = splitNames($('do_' + cat).value);
+      });
+      return obj;
+    }
+
+    function hasAnyDirectValue(part, obj) {
+      if (part === 'worship') {
+        return Boolean(
+          obj.title || obj.scripture || obj.preacher || obj.prayer || obj.offering ||
+          (obj.hymns && obj.hymns.length) ||
+          (obj.announcement && obj.announcement.length) ||
+          (obj.nextWeek && obj.nextWeek.length)
+        );
+      }
+      return OFFERING_CATS.some(function (cat) {
+        return obj[cat] && obj[cat].length > 0;
+      });
+    }
+
+    function formatInputModeLabel(mode) {
+      if (mode === 'file_only') return '파일 첨부만';
+      if (mode === 'text_only') return '직접 타이핑만';
+      if (mode === 'combined') return '첨부 + 직접 타이핑 병행';
+      return '통합 분석';
+    }
+
+    function fillWorshipPreview(draft, metaText) {
+      $('w_worshipDate').value = draft.worshipDate || $('worshipIssueDate').value;
+      $('w_title').value = draft.title || '';
+      $('w_scripture').value = draft.scripture || '';
+      $('w_preacher').value = draft.preacher || '';
+      $('w_prayer').value = draft.prayer || '';
+      $('w_offering').value = draft.offering || '';
+      $('w_hymns').value = Array.isArray(draft.hymns) ? draft.hymns.join('\n') : '';
+      $('w_worshipOrder').value = Array.isArray(draft.worshipOrder) ? draft.worshipOrder.join('\n') : '';
+      $('w_announcement').value = Array.isArray(draft.announcement) ? draft.announcement.join('\n') : '';
+      $('w_nextWeek').value = Array.isArray(draft.nextWeek) ? draft.nextWeek.join('\n') : '';
+      $('worshipPreviewMeta').textContent = metaText;
+      $('worshipPreviewCard').classList.add('show');
+      $('worshipPreviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function readWorshipPreview() {
+      return {
+        worshipDate: $('w_worshipDate').value || $('worshipIssueDate').value,
+        title: $('w_title').value.trim(),
+        scripture: $('w_scripture').value.trim(),
+        preacher: $('w_preacher').value.trim(),
+        prayer: $('w_prayer').value.trim(),
+        offering: $('w_offering').value.trim(),
+        hymns: splitLines($('w_hymns').value),
+        worshipOrder: splitLines($('w_worshipOrder').value),
+        announcement: splitLines($('w_announcement').value),
+        nextWeek: splitLines($('w_nextWeek').value)
+      };
+    }
+
+    function updateOfferingCounts() {
+      let total = 0;
+      OFFERING_CATS.forEach(function (cat) {
+        const names = splitNames($('o_' + cat).value);
+        $('cnt_' + cat).textContent = names.length + '명';
+        total += names.length;
+      });
+      $('offeringTotalCount').textContent = '총 ' + total + '명';
+    }
+
+    function fillOfferingPreview(draft, metaText) {
+      OFFERING_CATS.forEach(function (cat) {
+        const arr = Array.isArray(draft[cat]) ? draft[cat] : [];
+        $('o_' + cat).value = arr.join(', ');
+      });
+      updateOfferingCounts();
+      $('offeringPreviewMeta').textContent = metaText;
+      $('offeringPreviewCard').classList.add('show');
+      $('offeringPreviewCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function readOfferingPreview() {
+      const obj = {};
+      OFFERING_CATS.forEach(function (cat) {
+        obj[cat] = splitNames($('o_' + cat).value);
+      });
+      return obj;
+    }
+
+    async function handleAnalyze(part, skipDriveSave) {
+      clearAlert();
+      const isWorship = part === 'worship';
+      const issueDate = $(isWorship ? 'worshipIssueDate' : 'offeringIssueDate').value;
+      const pin = $(isWorship ? 'worshipPin' : 'offeringPin').value.trim();
+      const text = $(isWorship ? 'worshipText' : 'offeringText').value.trim();
+      const directFields = isWorship ? readDirectWorshipFields() : readDirectOfferingFields();
+      const hasDirect = hasAnyDirectValue(part, directFields);
+      const files = isWorship ? state.worshipFiles : state.offeringFiles;
+
+      if (!issueDate) {
+        showAlert('err', '다음 주 주보 발행일을 선택해 주세요.');
+        return;
+      }
+      if (!pin) {
+        showAlert('err', '담당 비밀번호를 입력해 주세요.');
+        return;
+      }
+      if (!text && !hasDirect && files.length === 0) {
+        showAlert('err', '파일 첨부, 자유 메모, 또는 항목별 직접 입력 중 하나 이상을 입력해 주세요.');
+        return;
+      }
+
+      setLoading(true, 'Gemini AI로 자료를 분석·병합하고 있습니다... (직접 입력한 항목은 원형 그대로 우선 보존됩니다)');
+      try {
+        const encodedFiles = [];
+        for (let i = 0; i < files.length; i++) {
+          encodedFiles.push({
+            name: files[i].name,
+            mimeType: files[i].type || 'application/octet-stream',
+            base64: await fileToBase64(files[i])
+          });
+        }
+
+        const res = await postApi({
+          action: 'analyze',
+          part: part,
+          issueDate: issueDate,
+          pin: pin,
+          text: text,
+          directFields: directFields,
+          files: encodedFiles,
+          skipDriveSave: !!skipDriveSave
+        });
+
+        if (!res || !res.ok) {
+          throw new Error((res && res.error) ? res.error : 'AI 분석에 실패했습니다.');
+        }
+
+        const modeLabel = formatInputModeLabel(res.inputMode);
+        const savedNames = Array.isArray(res.savedFiles) ? res.savedFiles.map(function (f) { return f.name; }) : [];
+        if (isWorship) {
+          if (savedNames.length > 0) state.lastSavedFilesWorship = savedNames;
+          fillWorshipPreview(
+            res.draft || {},
+            '입력 방식: ' + modeLabel +
+            ' · 모델: ' + (res.model || 'gemini-2.5-flash') +
+            ' · 분석 시각: ' + (res.analyzedAt || '') +
+            (res.preservedDirectFields ? ' · 직접 입력 항목 우선 보존됨' : '') +
+            (state.lastSavedFilesWorship.length ? ' · 보관 파일: ' + state.lastSavedFilesWorship.join(', ') : '')
+          );
+        } else {
+          if (savedNames.length > 0) state.lastSavedFilesOffering = savedNames;
+          fillOfferingPreview(
+            res.draft || {},
+            '입력 방식: ' + modeLabel +
+            ' · 모델: ' + (res.model || 'gemini-2.5-flash') +
+            ' · 분석 시각: ' + (res.analyzedAt || '') +
+            (res.preservedDirectFields ? ' · 직접 입력 명단 우선 보존됨' : '') +
+            ' · 비공개 시트 저장 대기' +
+            (state.lastSavedFilesOffering.length ? ' · 보관 파일: ' + state.lastSavedFilesOffering.join(', ') : '')
+          );
+        }
+        showAlert('ok', 'AI 분석이 완료되었습니다. 아래 미리보기 카드에서 내용을 확인·수정한 뒤 [주보관리 앱에 최종 저장]을 눌러 주세요.');
+      } catch (err) {
+        showAlert('err', err.message || 'AI 분석 중 오류가 발생했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function handleSave(part) {
+      clearAlert();
+      const isWorship = part === 'worship';
+      const issueDate = $(isWorship ? 'worshipIssueDate' : 'offeringIssueDate').value;
+      const pin = $(isWorship ? 'worshipPin' : 'offeringPin').value.trim();
+
+      if (!pin) {
+        showAlert('err', '최종 저장을 위해 담당 비밀번호를 입력해 주세요.');
+        return;
+      }
+
+      const draft = isWorship ? readWorshipPreview() : readOfferingPreview();
+      const files = isWorship
+        ? (state.lastSavedFilesWorship.length ? state.lastSavedFilesWorship : state.worshipFiles.map(function (f) { return f.name; }))
+        : (state.lastSavedFilesOffering.length ? state.lastSavedFilesOffering : state.offeringFiles.map(function (f) { return f.name; }));
+
+      setLoading(true, '주보관리 시트(AI_초안)에 안전하게 병합 저장하고 있습니다...');
+      try {
+        const res = await postApi({
+          action: 'save',
+          part: part,
+          issueDate: issueDate,
+          pin: pin,
+          draft: draft,
+          files: files
+        });
+
+        if (!res || !res.ok) {
+          throw new Error((res && res.error) ? res.error : '저장에 실패했습니다.');
+        }
+
+        if (res.status) {
+          updateStatusBadge('badgeWorship', 'badgeWorshipText', '예배·소식', res.status.worship);
+          updateStatusBadge('badgeOffering', 'badgeOfferingText', '헌금자 명단', res.status.offering);
+        } else {
+          refreshStatus(issueDate);
+        }
+
+        showAlert('ok', res.message || '주보관리 앱 초안 시트에 최종 저장되었습니다.');
+      } catch (err) {
+        showAlert('err', err.message || '저장 중 오류가 발생했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function handleLoadDraft(part) {
+      clearAlert();
+      const isWorship = part === 'worship';
+      const issueDate = $(isWorship ? 'worshipIssueDate' : 'offeringIssueDate').value;
+      const pin = $(isWorship ? 'worshipPin' : 'offeringPin').value.trim();
+
+      if (!pin) {
+        showAlert('err', '저장된 초안을 불러오려면 담당 비밀번호를 입력해 주세요.');
+        return;
+      }
+
+      setLoading(true, '저장된 초안을 불러오는 중입니다...');
+      try {
+        const res = await postApi({
+          action: 'getDraft',
+          part: part,
+          issueDate: issueDate,
+          pin: pin
+        });
+        if (!res || !res.ok) {
+          throw new Error((res && res.error) ? res.error : '초안 조회 실패');
+        }
+        if (!res.found || !res.draft) {
+          showAlert('warn', issueDate + ' 기준으로 저장된 ' + (isWorship ? '예배·소식' : '헌금자 명단') + ' 초안이 아직 없습니다.');
+          return;
+        }
+        if (isWorship) {
+          state.lastSavedFilesWorship = res.files || [];
+          fillWorshipPreview(res.draft, '불러온 저장본 · 최근 저장: ' + (res.updatedAt || ''));
+        } else {
+          state.lastSavedFilesOffering = res.files || [];
+          fillOfferingPreview(res.draft, '불러온 비공개 저장본 · 최근 저장: ' + (res.updatedAt || ''));
+        }
+        showAlert('ok', '기존 저장 초안을 불러왔습니다. 수정 후 다시 [주보관리 앱에 최종 저장]할 수 있습니다.');
+      } catch (err) {
+        showAlert('err', err.message || '초안 불러오기 중 오류가 발생했습니다.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function bindDropzone(dropzoneId, inputId, part) {
+      const dz = $(dropzoneId);
+      const input = $(inputId);
+      dz.addEventListener('click', function () { input.click(); });
+      dz.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.click();
+        }
+      });
+      dz.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dz.classList.add('dragover');
+      });
+      dz.addEventListener('dragleave', function () {
+        dz.classList.remove('dragover');
+      });
+      dz.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files) {
+          addFilesToState(part, e.dataTransfer.files);
+        }
+      });
+      input.addEventListener('change', function () {
+        addFilesToState(part, input.files);
+        input.value = '';
+      });
+    }
+
+    function init() {
+      const nextSunday = getUpcomingSundayKst();
+      $('worshipIssueDate').value = nextSunday;
+      $('offeringIssueDate').value = nextSunday;
+      $('worshipDateNote').textContent = '기준 발행일: ' + nextSunday;
+
+      $('tabWorship').addEventListener('click', function () { switchTab('worship'); });
+      $('tabOffering').addEventListener('click', function () { switchTab('offering'); });
+
+      $('worshipIssueDate').addEventListener('change', function () { syncIssueDates('worshipIssueDate'); });
+      $('offeringIssueDate').addEventListener('change', function () { syncIssueDates('offeringIssueDate'); });
+
+      document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = $(btn.getAttribute('data-target'));
+          const show = target.type === 'password';
+          target.type = show ? 'text' : 'password';
+          btn.textContent = show ? '숨김' : '표시';
+        });
+      });
+
+      bindDropzone('worshipDropzone', 'worshipFiles', 'worship');
+      bindDropzone('offeringDropzone', 'offeringFiles', 'offering');
+
+      document.body.addEventListener('click', function (e) {
+        const btn = e.target.closest('.file-chip button');
+        if (!btn) return;
+        const part = btn.getAttribute('data-part');
+        const idx = Number(btn.getAttribute('data-idx'));
+        removeFileFromState(part, idx);
+      });
+
+      OFFERING_CATS.forEach(function (cat) {
+        $('o_' + cat).addEventListener('input', updateOfferingCounts);
+      });
+
+      $('btnAnalyzeWorship').addEventListener('click', function () { handleAnalyze('worship', false); });
+      $('btnReanalyzeWorship').addEventListener('click', function () { handleAnalyze('worship', true); });
+      $('btnSaveWorship').addEventListener('click', function () { handleSave('worship'); });
+      $('btnLoadWorshipDraft').addEventListener('click', function () { handleLoadDraft('worship'); });
+
+      $('btnAnalyzeOffering').addEventListener('click', function () { handleAnalyze('offering', false); });
+      $('btnReanalyzeOffering').addEventListener('click', function () { handleAnalyze('offering', true); });
+      $('btnSaveOffering').addEventListener('click', function () { handleSave('offering'); });
+      $('btnLoadOfferingDraft').addEventListener('click', function () { handleLoadDraft('offering'); });
+
+      refreshStatus(nextSunday);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
