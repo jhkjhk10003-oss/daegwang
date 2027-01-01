@@ -166,14 +166,16 @@
     .nav-desktop {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
     .nav-desktop a {
-      padding: 8px 14px;
+      padding: 8px 11px;
       font-size: 14.5px;
       font-weight: 500;
       color: var(--text-secondary);
       border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: color 0.18s ease, background 0.18s ease;
     }
     .nav-desktop a:hover {
@@ -1428,6 +1430,7 @@
       padding: 5px 11px;
       border-radius: 7px;
       font-size: 12px;
+      white-space: nowrap;
       transition: all 0.16s ease;
     }
     .admin-link:hover {
@@ -1729,8 +1732,8 @@
     .nav-desktop a::after {
       content: '';
       position: absolute;
-      left: 14px;
-      right: 14px;
+      left: 11px;
+      right: 11px;
       bottom: 3px;
       height: 2px;
       border-radius: 2px;
@@ -3360,6 +3363,7 @@
         <a href="#news">교회소식</a>
         <a href="#bulletins">지난 주보</a>
         <a href="https://daegwang.vercel.app/board.html" target="_top" rel="noopener">자유게시판</a>
+        <a href="upload.html">주보 접수</a>
         <a href="#location">오시는 길</a>
       </nav>
 
@@ -3394,6 +3398,7 @@
         <a href="#news" class="drawer-link">교회소식</a>
         <a href="#bulletins" class="drawer-link">지난 주보</a>
         <a href="https://daegwang.vercel.app/board.html" target="_top" rel="noopener" class="drawer-link">자유게시판</a>
+        <a href="upload.html" class="drawer-link">주보자료 접수</a>
         <a href="#location" class="drawer-link">오시는 길</a>
       </nav>
       <div class="drawer-foot">
@@ -4022,7 +4027,10 @@
       </div>
       <div class="footer-bottom">
         <span>© <span id="currentYear">2026</span> 제주대광교회 (Jeju Dae Kwang Presbyterian Church). All rights reserved.</span>
-        <a href="https://script.google.com/macros/s/AKfycbyDomQV7vSq1ITr9xr1RSzOJ2uCgOxGcPhfaCOzqUioR2fULjvYnBBIav5d-UWlOFRqWw/exec?page=admin" target="_blank" rel="noopener noreferrer" class="admin-link">관리자(주보 작성)</a>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a href="upload.html" class="admin-link">주보자료 접수</a>
+          <a href="https://script.google.com/macros/s/AKfycbyDomQV7vSq1ITr9xr1RSzOJ2uCgOxGcPhfaCOzqUioR2fULjvYnBBIav5d-UWlOFRqWw/exec?page=admin" target="_blank" rel="noopener noreferrer" class="admin-link">관리자(주보 작성)</a>
+        </div>
       </div>
     </div>
   </footer>
